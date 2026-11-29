@@ -906,9 +906,40 @@ toast((L=="ar")?"تم إرسال طلب الإلغاء":"Cancellation request se
 if(window.trk){var _trk=window.trk;window.trk=function(id){var r=_trk.apply(this,arguments);var v=(typeof id=="string"&&id)?id:(document.getElementById("tid")?document.getElementById("tid").value:"");
 if(r&&r.then)return r.then(function(x){try{F1.cxlUI(v)}catch(e){}return x});try{F1.cxlUI(v)}catch(e){}return r}}
 })()}catch(e){console.warn("feat-round1",e)}
+/* feat-round2: price-drop badge, remembers seen prices locally (Nov 30 build) */
+try{(function(){
+var KEY="rq_pv1";
+function loadM(){try{return JSON.parse(localStorage.getItem(KEY)||"{}")}catch(e){return{}}}
+function saveM(m){try{localStorage.setItem(KEY,JSON.stringify(m))}catch(e){}}
+function scan(){try{if(!prods||!prods.length)return;var m=loadM(),n=Date.now(),ch=0;
+prods.forEach(function(p){var pr=+p.price||0;if(!pr)return;var rec=m[p.id];
+if(rec&&rec.p>pr){rec.d=n;rec.p=pr;ch=1}
+else if(rec&&rec.p<pr){delete rec.d;rec.p=pr;ch=1}
+else if(!rec){m[p.id]={p:pr,t:n};ch=1}
+var r=m[p.id];if(r&&r.d&&n-r.d<7*864e5)p.__drop=1;else if(p.__drop)delete p.__drop});
+if(ch)saveM(m);
+var g=document.getElementById("grid");if(!g)return;
+g.querySelectorAll(".card").forEach(function(c){var oc=c.getAttribute("onclick")||"",mm=oc.match(/showP\('([^']+)'\)/);if(!mm)return;
+var p=prods.find(function(x){return x.id==mm[1]});if(!p)return;
+var old=c.querySelector(".pdb");if(old)old.remove();
+if(p.__drop){var ph=c.querySelector(".ph");if(!ph)return;var sp=document.createElement("span");sp.className="pdb";sp.textContent=(L=="ar")?"نزل سعره":"Price drop";ph.appendChild(sp)}})}catch(e){}};
+var _shop2=shop;shop=function(){var r=_shop2.apply(this,arguments);try{scan()}catch(e){}return r};
+})()}catch(e){console.warn("feat-round2",e)}
+/* feat-round3: copy order serial button on tracking view (Nov 30 build) */
+try{(function(){
+function addCopy(){try{var tr=document.getElementById("tr");if(!tr)return;var b=tr.querySelector(".mrh b");if(!b||b.parentNode.querySelector(".cpbtn"))return;
+var btn=document.createElement("button");btn.className="cpbtn";btn.type="button";btn.textContent=(L=="ar")?"نسخ":"Copy";
+btn.onclick=function(){try{if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(b.textContent.trim());else{var r=document.createRange();r.selectNode(b);var sel=getSelection();sel.removeAllRanges();sel.addRange(r);document.execCommand("copy");sel.removeAllRanges()}toast((L=="ar")?"اتنسخ رقم الطلب":"Order number copied")}catch(e){}};
+b.parentNode.appendChild(btn)}catch(e){}}
+if(window.trk){var _t3=window.trk;window.trk=function(id){var r=_t3.apply(this,arguments);if(r&&r.then)return r.then(function(x){try{addCopy()}catch(e){}return x});try{addCopy()}catch(e){}return r}}
+})()}catch(e){console.warn("feat-round3",e)}
+
+
 
 </script>
 <style>
+.cpbtn{border:1px solid var(--l);background:var(--p);color:var(--t);border-radius:8px;padding:2px 10px;font-size:.75rem;cursor:pointer;font-family:inherit;margin-inline-start:8px}
+.pdb{position:absolute;top:10px;inset-inline-end:10px;background:#1f8a4c;color:#fff;padding:2px 10px;border-radius:8px;font-size:.75rem;font-weight:700;z-index:2}
 .salec{position:absolute;bottom:8px;inset-inline-start:8px;background:var(--o);color:#fff;font-size:.72rem;font-weight:700;padding:3px 9px;border-radius:999px;z-index:2}
 .salep{display:inline-block;background:var(--o);color:#fff;font-weight:700;font-size:.85rem;padding:5px 12px;border-radius:999px;margin:2px 0 8px}
 .cxlwrap{margin-top:10px}
