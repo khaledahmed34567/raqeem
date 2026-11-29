@@ -1002,6 +1002,91 @@ try{history.replaceState(null,"",location.pathname)}catch(e){}
 }catch(e){}},500)}
 }catch(e){}
 })()}catch(e){console.warn("feat-round6",e)}
+/* feat-round8: download order receipt as a text file (Nov 30 build) */
+try{(function(){
+window.dlRcpt=function(id){try{getDoc(doc(db,"orders",id)).then(function(s2){if(!s2.exists())return;var o=s2.data();if(!o)return;
+var ar=(L=="ar"),cur=ar?"ج.م":"EGP",lines=[];
+lines.push(ar?"ايصال طلب - متجر رقيم":"Order receipt - Raqeem Store");
+lines.push((ar?"رقم الطلب: ":"Order: ")+id);
+try{lines.push((ar?"التاريخ: ":"Date: ")+new Date(o.at||Date.now()).toLocaleString(ar?"ar-EG":"en-US"))}catch(e){}
+if(o.name)lines.push((ar?"الاسم: ":"Name: ")+o.name);
+if(o.phone)lines.push((ar?"الموبايل: ":"Phone: ")+o.phone);
+lines.push("");
+lines.push(ar?"المنتجات:":"Items:");
+(o.items||[]).forEach(function(it){lines.push("- "+(it.name||it.id)+" x"+(it.q||1)+" = "+((it.price||0)*(it.q||1))+" "+cur)});
+lines.push("");
+if(o.sub!=null)lines.push((ar?"المجموع: ":"Subtotal: ")+o.sub+" "+cur);
+if(o.disc)lines.push((ar?"الخصم: ":"Discount: ")+"-"+o.disc+" "+cur+(o.coupon?" ("+o.coupon+")":""));
+if(o.delivery!=null)lines.push((ar?"التوصيل: ":"Delivery: ")+o.delivery+" "+cur);
+if(o.total!=null)lines.push((ar?"الاجمالي: ":"Total: ")+o.total+" "+cur);
+var ps={unpaid:ar?"غير مدفوع":"Unpaid",pending:ar?"قيد المراجعة":"Under review",approved:ar?"مقبول":"Approved"}[o.payStatus]||(o.payStatus||"");
+var payL=(o.pay=="cod")?(ar?"كاش عند الاستلام":"Cash on delivery"):(o.pay||"");
+lines.push((ar?"الدفع: ":"Payment: ")+payL+(ps?" - "+ps:""));
+var bl=new Blob([lines.join("\n")],{type:"text/plain;charset=utf-8"});var u=URL.createObjectURL(bl);var l=document.createElement("a");l.href=u;l.download="raqeem-receipt-"+id+".txt";document.body.appendChild(l);l.click();l.remove();setTimeout(function(){URL.revokeObjectURL(u)},4000);
+toast(ar?"اتنزل الايصال":"Receipt downloaded")}).catch(function(){})}catch(e){}};
+function addRc(id){try{var tr=document.getElementById("tr");if(!tr||tr.querySelector(".rcbtn"))return;
+var an=tr.querySelector(".reobtn")||tr.querySelector(".btn");if(!an)return;
+var b=document.createElement("button");b.className="btn g rcbtn";b.style.marginTop="10px";b.style.marginInlineStart="8px";b.textContent=(L=="ar")?"نزّل الإيصال":"Download receipt";
+b.onclick=function(){window.dlRcpt(id)};an.parentNode.insertBefore(b,an.nextSibling)}catch(e){}}
+if(window.trk){var _t8=window.trk;window.trk=function(id){var r=_t8.apply(this,arguments);
+var v=(typeof id=="string"&&id)?id:(document.getElementById("tid")?document.getElementById("tid").value:"");
+if(r&&r.then)return r.then(function(x){try{addRc(v)}catch(e){}return x});try{addRc(v)}catch(e){}return r}}
+})()}catch(e){console.warn("feat-round8",e)}
+/* feat-round9: move a cart item to favorites (Nov 30 build) */
+try{(function(){
+window.mvFav=function(id){try{
+var p=prods.find(function(x){return x.id==id});
+if(WL.indexOf(id)<0){WL.push(id);try{localStorage.rq_w=JSON.stringify(WL)}catch(e){}try{wlPush()}catch(e){}}
+var ix=cart.findIndex(function(c){return c.id==id});
+if(ix>-1)cart.splice(ix,1);
+save();try{cartUI()}catch(e){}try{openC()}catch(e){}
+toast(L=="ar"?((p?nm(p,"name"):"")+" اتنقلت للمفضلة"):"Moved to favorites")}catch(e){}};
+function tag9(){try{var cb=document.getElementById("cb");if(!cb)return;
+cb.querySelectorAll(".li").forEach(function(li){try{
+if(li.querySelector(".mvf"))return;
+var qb=li.querySelector('.q button[onclick^="qty("]');if(!qb)return;
+var m=/qty\('([^']+)'/.exec(qb.getAttribute("onclick")||"");if(!m)return;
+var b=document.createElement("button");b.type="button";b.className="rmx mvf";b.title=(L=="ar"?"انقلها للمفضلة":"Move to favorites");b.style.marginInlineStart="4px";b.textContent="\u2665";
+b.onclick=function(){window.mvFav(m[1])};
+var rx=li.querySelector(".rmx:not(.mvf)");if(rx&&rx.parentNode)rx.parentNode.insertBefore(b,rx.nextSibling);
+}catch(e){}})}catch(e){}}
+new MutationObserver(function(){tag9()}).observe(document.body,{childList:true,subtree:true});
+tag9();
+})()}catch(e){console.warn("feat-round9",e)}
+/* feat-round10: share favorites as a link; open a shared favorites list (Nov 30 build) */
+try{(function(){
+window.shWL=function(){try{
+if(!WL.length)return;
+var u=location.origin+location.pathname+"?wl="+WL.join(",");
+function done(){toast(L=="ar"?"اتنسخ رابط المفضلة - ابعته لأي حد":"Favorites link copied - send it to anyone")}
+if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(u).then(done,function(){});else{var t=document.createElement("textarea");t.value=u;document.body.appendChild(t);t.select();document.execCommand("copy");t.remove();done()}
+}catch(e){}};
+function tag10(){try{var ch=document.getElementById("chips");if(!ch)return;
+var old=document.getElementById("rqshw");
+var want=favO&&WL.length>0;
+if(old&&!want){old.remove();return}
+if(old||!want)return;
+var b=document.createElement("button");b.type="button";b.className="chip";b.id="rqshw";b.textContent=(L=="ar"?"شارك المفضلة":"Share favorites");
+b.onclick=function(){window.shWL()};
+ch.appendChild(b)}catch(e){}}
+new MutationObserver(function(){tag10()}).observe(document.body,{childList:true,subtree:true});
+tag10();
+try{
+var mw=/[?&]wl=([0-9A-Za-z_,-]+)/.exec(location.search);
+if(mw){var ids=mw[1].split(",").filter(function(x){return x}),tw=0;
+var twv=setInterval(function(){try{
+if(!LD){if(++tw>40)clearInterval(twv);return}
+clearInterval(twv);
+var ok=ids.filter(function(id){return prods.some(function(p){return p.id==id})});
+if(!ok.length)return;
+var added=0;ok.forEach(function(id){if(WL.indexOf(id)<0){WL.push(id);added++}});
+if(added){try{localStorage.rq_w=JSON.stringify(WL)}catch(e){}try{wlPush()}catch(e){}}
+favO=true;shop();
+toast(L=="ar"?"وصلتك مفضلة مشتركة - دي المنتجات اللي اتبعتتلك":"A shared favorites list - these are the products sent to you");
+try{history.replaceState(null,"",location.pathname)}catch(e){}
+}catch(e){}},500)}
+}catch(e){}
+})()}catch(e){console.warn("feat-round10",e)}
 
 
 
