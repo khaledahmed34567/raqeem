@@ -860,5 +860,60 @@ const n=WHC.pz.length,sg=360/n,pi=j.prize&&j.prize.id?WHC.pz.findIndex(x=>x.id==
 WHS={status:"locked",prize:j.prize||WHC.pz[idx],idx,at:Date.now(),need:j.need||WHC.thr,extra:Math.max(0,Number(j.extra!=null?j.extra:(WHS&&WHS.extra>0?WHS.extra-1:0))||0)};await whView();toast(wl("كسبت: ","You won: ")+wpl(WHS.prize))}catch(e){if(bt)bt.disabled=false;if(m)m.textContent=/auth|unauthorized/.test(String(e&&e.message))?wl("سجّل دخولك من جديد وجرب تاني.","Please sign in again and retry."):/rate/.test(String(e&&e.message))?wl("استنى شوية وجرب تاني.","Please wait a moment and try again."):/email_not_verified/.test(String(e&&e.message))?wl("فعّل إيميلك الأول.","Please verify your email first."):/^off$/.test(String(e&&e.message))?wl("العجلة مقفولة دلوقتي.","The wheel is closed right now."):wl("حصل خطأ، جرب تاني.","Something went wrong, try again.");if(m&&/email_not_verified/.test(String(e&&e.message)))m.innerHTML=wl("فعّل إيميلك الأول.","Please verify your email first.")+' <button class="btn" style="padding:4px 12px;margin-inline-start:6px" onclick="resendV()">'+wl("ابعت رسالة التفعيل","Send verification email")+'</button>'}WHB=false};
 window.whUse=()=>{const c=WHS&&WHS.coupon;if(!c)return;try{const e=$("ovWH");if(e)e.classList.remove("on")}catch(x){}try{openC()}catch(x){}setTimeout(()=>{const i=$("cpi");if(i){i.value=c;try{applyC()}catch(x){}}else toast(wl("الكوبون: ","Coupon: ")+c)},350)};
 window.whClaim=async()=>{if(WHB)return;WHB=true;const m=$("whm"),bt=$("whs");if(bt)bt.disabled=true;try{const j=await whPost("/wheel/claim");if(j&&j.ok){WHS=Object.assign({},WHS,{status:"claimed"},j.coupon?{coupon:String(j.coupon)}:{});try{await loadBal()}catch(x){}await whView();toast(wl("اتفتحت الجايزة!","Prize unlocked!"))}else{if(bt)bt.disabled=false;if(m)m.textContent=j&&j.error=="email_not_verified"?wl("لازم تفعّل بريدك الإلكتروني الأول.","Please verify your email first."):j&&j.error=="not_yet"?wl("لسه مفيش طلب مدفوع ومؤكد بالقيمة المطلوبة. الطلب لازم يتأكد دفعه الأول.","No confirmed paid order of the required value yet. The order payment must be confirmed first."):wl("حصل خطأ، جرب تاني.","Something went wrong, try again.")}}catch(e){if(bt)bt.disabled=false;if(m)m.textContent=wl("حصل خطأ، جرب تاني.","Something went wrong, try again.")}WHB=false};
-</script></body></html>
+
+/* feat-round1: flash-sale countdown, order cancel request, back-in-stock admin ticket via existing notify button (Nov 30 build) */
+try{(function(){
+var F1={};
+F1.sEnd=function(p){var e=p&&p.saleEnd;if(!e)return 0;var t=(typeof e=="number")?e:Date.parse(e);return isFinite(t)?t:0};
+F1.fmt=function(ms){var s=Math.max(0,Math.floor(ms/1000)),d=Math.floor(s/86400),h=Math.floor(s%86400/3600),m=Math.floor(s%3600/60),ss=s%60;
+function z(n){return (n<10?"0":"")+n}
+var hm=z(h)+":"+z(m)+":"+z(ss);
+return (L=="ar")?(d?"ينتهي العرض خلال "+d+" يوم و "+hm:"ينتهي العرض خلال "+hm):(d?"Sale ends in "+d+"d "+hm:"Sale ends in "+hm)};
+setInterval(function(){var n=Date.now();document.querySelectorAll("[data-saleend]").forEach(function(el){var r=(+el.getAttribute("data-saleend"))-n;if(r<=0){el.style.display="none";return}el.textContent=F1.fmt(r)})},1000);
+F1.grid=function(){try{var n=Date.now(),g=document.getElementById("grid");if(!g||!prods)return;
+g.querySelectorAll(".card").forEach(function(c){var oc=c.getAttribute("onclick")||"",m=oc.match(/showP\('([^']+)'\)/);if(!m)return;
+var p=prods.find(function(x){return x.id==m[1]}),e=p&&F1.sEnd(p);
+if(!e||e<=n||!(+p.disc>0)||c.querySelector("[data-saleend]"))return;
+var ph=c.querySelector(".ph");if(!ph)return;var s=document.createElement("span");s.className="salec";s.setAttribute("data-saleend",e);s.textContent=F1.fmt(e-n);ph.appendChild(s)})}catch(e){}};
+F1.page=function(id){try{var p=(prods||[]).find(function(x){return x.id==id});if(!p)return;
+var pb=document.getElementById("pb");if(!pb)return;
+var e=F1.sEnd(p),n=Date.now();
+if(e>n&&+p.disc>0){var pr=pb.querySelector(".pr");if(pr&&!pb.querySelector("[data-saleend]")){var s=document.createElement("span");s.className="salep";s.setAttribute("data-saleend",e);s.textContent=F1.fmt(e-n);pr.insertAdjacentElement("afterend",s)}}}catch(e){}};
+window.nsReq=async function(p){try{if(!me)return showAuth("login");
+var label=nm(p,"name")+" ("+p.id+")";
+await addDoc(collection(db,"tickets"),{name:(prof&&prof.f1)||"",phone:(prof&&prof.f2)||"",email:me.email||"",msg:((L=="ar")?"أبلغني عند توفر المنتج: ":"Notify me when this product is available: ")+label,at:Date.now()});
+toast((L=="ar")?"هنبلغك أول ما تتوفر":"We will let you know once it is back")}catch(e){toast(er(e))}};
+if(window.bsWatch){var _bs=window.bsWatch;window.bsWatch=function(id,b){try{if(typeof bsHas=="function"&&!bsHas(id)&&me){window.nsReq((prods||[]).find(function(x){return x.id==id})||{id:id,name:id})}}catch(e){}return _bs.apply(this,arguments)}}
+var _shop1=shop;shop=function(){var r=_shop1.apply(this,arguments);try{F1.grid()}catch(e){}return r};
+if(window.showP){var _sp=window.showP;window.showP=function(id){var r=_sp.apply(this,arguments);if(r&&r.then)return r.then(function(x){try{F1.page(id)}catch(e){}return x});try{F1.page(id)}catch(e){}return r}}
+/* cancel request on unshipped orders */
+F1.cxlUI=function(id){try{id=(id||"").trim();var tr=document.getElementById("tr");if(!tr)return;
+tr.querySelectorAll(".cxlwrap").forEach(function(x){x.remove()});
+if(!id||!me)return;
+getDoc(doc(db,"orders",id)).then(function(s){if(!s.exists())return;var o=s.data();if(!o||!Array.isArray(o.items))return;if(o.uid&&me&&o.uid!=me.uid)return;
+tr.querySelectorAll(".cxlwrap").forEach(function(x){x.remove()});
+if(o.canceled)return;
+var key="rq_cxl_"+id,pend=null;try{pend=localStorage.getItem(key)}catch(e){}
+if((+o.status||0)>=2&&!pend)return;
+var w=document.createElement("div");w.className="cxlwrap";
+if(pend){w.innerHTML='<div class="cxld">'+((L=="ar")?"طلب الإلغاء وصل للإدارة وقيد المراجعة.":"Cancellation request sent and under review.")+"</div>"}
+else{var b=document.createElement("button");b.className="btn g cxlbtn";b.textContent=(L=="ar")?"اطلب إلغاء الطلب":"Request cancellation";b.onclick=function(){window.cxlAsk(id,o)};w.appendChild(b)}
+tr.appendChild(w)}).catch(function(){})}catch(e){}};
+window.cxlAsk=async function(id,o){var r=prompt((L=="ar")?"سبب الإلغاء؟ (هيوصل للإدارة مع رقم طلبك)":"Cancellation reason? (sent to the store with your order number)");if(r===null)return;r=r.trim().slice(0,300);if(!r)return;
+try{await addDoc(collection(db,"tickets"),{name:(prof&&prof.f1)||"",phone:(prof&&prof.f2)||"",email:me.email||"",msg:((L=="ar")?"طلب إلغاء الطلب ":"Cancellation request for order ")+ser(id,o)+((L=="ar")?" - السبب: ":" - Reason: ")+r,at:Date.now()});
+try{localStorage.setItem("rq_cxl_"+id,"1")}catch(e){}
+toast((L=="ar")?"تم إرسال طلب الإلغاء":"Cancellation request sent");F1.cxlUI(id)}catch(e){toast(er(e))}};
+if(window.trk){var _trk=window.trk;window.trk=function(id){var r=_trk.apply(this,arguments);var v=(typeof id=="string"&&id)?id:(document.getElementById("tid")?document.getElementById("tid").value:"");
+if(r&&r.then)return r.then(function(x){try{F1.cxlUI(v)}catch(e){}return x});try{F1.cxlUI(v)}catch(e){}return r}}
+})()}catch(e){console.warn("feat-round1",e)}
+
+</script>
+<style>
+.salec{position:absolute;bottom:8px;inset-inline-start:8px;background:var(--o);color:#fff;font-size:.72rem;font-weight:700;padding:3px 9px;border-radius:999px;z-index:2}
+.salep{display:inline-block;background:var(--o);color:#fff;font-weight:700;font-size:.85rem;padding:5px 12px;border-radius:999px;margin:2px 0 8px}
+.cxlwrap{margin-top:10px}
+.cxld{color:var(--m);font-size:.9rem;margin-top:8px}
+</style>
+
+</body></html>
 
