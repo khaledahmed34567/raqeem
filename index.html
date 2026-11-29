@@ -933,6 +933,42 @@ btn.onclick=function(){try{if(navigator.clipboard&&navigator.clipboard.writeText
 b.parentNode.appendChild(btn)}catch(e){}}
 if(window.trk){var _t3=window.trk;window.trk=function(id){var r=_t3.apply(this,arguments);if(r&&r.then)return r.then(function(x){try{addCopy()}catch(e){}return x});try{addCopy()}catch(e){}return r}}
 })()}catch(e){console.warn("feat-round3",e)}
+/* feat-round4: reorder button on tracking view (Nov 30 build) */
+try{(function(){
+window.reOrd=function(id){try{getDoc(doc(db,"orders",id)).then(function(s2){if(!s2.exists())return;var o=s2.data();if(!o||!Array.isArray(o.items))return;
+var added=0;(o.items||[]).forEach(function(it){var pid=it.id||it.pid;if(!pid)return;
+var p=prods.find(function(x){return x.id==pid});if(!p)return;
+if(typeof soldO=="function"&&soldO(pid))return;
+var st=(typeof stN=="function")?stN(p):null;if(st!==null&&st<=0)return;
+var q=Math.min(8,+it.q||1);
+var ex=cart.find(function(c){return c.id==pid});
+var room=8-(ex?ex.q:0);var can=Math.min(q,room);if(st!==null)can=Math.min(can,Math.max(0,st-(ex?ex.q:0)));
+if(can<=0)return;
+if(ex)ex.q+=can;else cart.push({id:pid,q:can});added+=can});
+if(added>0){save();openC();toast((L=="ar")?"رجعنا المتاح من طلبك للسلة":"Available items from your order are back in the cart")}
+else toast((L=="ar")?"مفيش منتجات متاحة من الطلب ده دلوقتي":"No items from this order are available right now")}).catch(function(){})}catch(e){}};
+function addRe(id){try{var tr=document.getElementById("tr");if(!tr||tr.querySelector(".reobtn"))return;
+var inv=tr.querySelector(".btn");if(!inv)return;
+var b=document.createElement("button");b.className="btn g reobtn";b.style.marginTop="10px";b.textContent=(L=="ar")?"اطلب تاني":"Reorder";
+b.onclick=function(){window.reOrd(id)};inv.parentNode.insertBefore(b,inv.nextSibling)}catch(e){}}
+if(window.trk){var _t4=window.trk;window.trk=function(id){var r=_t4.apply(this,arguments);
+var v=(typeof id=="string"&&id)?id:(document.getElementById("tid")?document.getElementById("tid").value:"");
+if(r&&r.then)return r.then(function(x){try{addRe(v)}catch(e){}return x});try{addRe(v)}catch(e){}return r}}
+})()}catch(e){console.warn("feat-round4",e)}
+/* feat-round5: gentle cart reminder, once per session per cart state (Nov 30 build) */
+try{(function(){
+var shownFor="";
+function cartKey(){try{return cart.map(function(c){return c.id+"x"+c.q}).join(",")}catch(e){return""}}
+setTimeout(function(){try{
+if(document.hidden||!cart||!cart.length)return;
+var key=cartKey();if(!key||key==shownFor)return;shownFor=key;
+var n=0;cart.forEach(function(c){n+=+c.q||1});
+toast((L=="ar")?("لسه عندك "+n+" في السلة - كمّل طلبك من أيقونة السلة فوق"):("You still have "+n+" in your cart - finish your order from the cart icon above"));
+}catch(e){}},90000);
+setInterval(function(){try{if(!cart||!cart.length)shownFor=""}catch(e){}},30000);
+})()}catch(e){console.warn("feat-round5",e)}
+
+
 
 
 
