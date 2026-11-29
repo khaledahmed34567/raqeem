@@ -916,6 +916,7 @@ prods.forEach(function(p){var pr=+p.price||0;if(!pr)return;var rec=m[p.id];
 if(rec&&rec.p>pr){rec.d=n;rec.p=pr;ch=1}
 else if(rec&&rec.p<pr){delete rec.d;rec.p=pr;ch=1}
 else if(!rec){m[p.id]={p:pr,t:n};ch=1}
+var rr=m[p.id];if(rr&&(rr.lo==null||pr<rr.lo)){rr.lo=pr;ch=1}
 var r=m[p.id];if(r&&r.d&&n-r.d<7*864e5)p.__drop=1;else if(p.__drop)delete p.__drop});
 if(ch)saveM(m);
 var g=document.getElementById("grid");if(!g)return;
@@ -925,6 +926,44 @@ var old=c.querySelector(".pdb");if(old)old.remove();
 if(p.__drop){var ph=c.querySelector(".ph");if(!ph)return;var sp=document.createElement("span");sp.className="pdb";sp.textContent=(L=="ar")?"نزل سعره":"Price drop";ph.appendChild(sp)}})}catch(e){}};
 var _shop2=shop;shop=function(){var r=_shop2.apply(this,arguments);try{scan()}catch(e){}return r};
 })()}catch(e){console.warn("feat-round2",e)}
+/* feat-round12: lowest price you've seen on the product page (Nov 30 build) */
+try{(function(){
+function low(id){try{var m=JSON.parse(localStorage.getItem("rq_pv1")||"{}");var r=m[id];return r&&r.lo&&r.lo< (r.p||1/0) ?r.lo:null}catch(e){return null}}
+if(window.showP){var _s12=window.showP;window.showP=function(id){var r=_s12.apply(this,arguments);
+setTimeout(function(){try{
+var pq=document.getElementById("pq");if(!pq)return;
+var old=document.getElementById("rqlo");if(old)old.remove();
+var lo=low(id);if(!lo)return;
+var d=document.createElement("div");d.id="rqlo";d.style.cssText="font-size:12.5px;color:var(--m,#9b948c);margin:4px 0";
+d.textContent=(L=="ar")?("أقل سعر وصله قبل كده: "+lo+" ج.م"):("Lowest price you've seen: "+lo+" EGP");
+var row=pq.closest("div")||pq;row.parentNode.insertBefore(d,row);
+}catch(e){}},60);
+return r}}
+})()}catch(e){console.warn("feat-round12",e)}
+/* feat-round13: rate your order on the tracking view once delivered (Nov 30 build) */
+try{(function(){
+window.rateOrd=function(id,n){try{
+setDoc(doc(db,"orders",id),{orderRating:n,orderRatedAt:Date.now()},{merge:true}).then(function(){
+var w=document.querySelector("#tr .orw");if(w)w.innerHTML='<div style="color:var(--m,#9b948c);font-size:13px">'+(L=="ar"?("شكرًا! تقييمك: "+"★".repeat(n)):("Thanks! Your rating: "+"★".repeat(n)))+"</div>";
+}).catch(function(){})}catch(e){}};
+function addRt(id){try{var tr=document.getElementById("tr");if(!tr||tr.querySelector(".orw"))return;
+getDoc(doc(db,"orders",id)).then(function(s2){try{
+if(!s2.exists())return;var o=s2.data();if(!o||o.status<3)return;
+var tr2=document.getElementById("tr");if(!tr2||tr2.querySelector(".orw"))return;
+var w=document.createElement("div");w.className="orw";w.style.cssText="margin-top:12px;text-align:center";
+if(o.orderRating){w.innerHTML='<div style="color:var(--m,#9b948c);font-size:13px">'+(L=="ar"?"تقييمك للطلب: ":"Your rating: ")+"★".repeat(+o.orderRating||0)+"</div>"}
+else{var h='<div style="font-size:13.5px;margin-bottom:6px">'+(L=="ar"?"اتسلمت طلبك؟ قيّم تجربتك":"Got your order? Rate your experience")+"</div>";
+for(var i=1;i<=5;i++)h+='<button type="button" class="ors" data-n="'+i+'" style="background:none;border:none;font-size:24px;cursor:pointer;color:#f5a623;padding:0 3px">★</button>';
+w.innerHTML=h;
+w.querySelectorAll(".ors").forEach(function(b){b.onmouseenter=function(){var n=+b.getAttribute("data-n");w.querySelectorAll(".ors").forEach(function(x){x.style.opacity=(+x.getAttribute("data-n"))<=n?"1":".35"})};
+b.onclick=function(){window.rateOrd(id,+b.getAttribute("data-n"))}})}
+var an=tr2.querySelector(".rcbtn")||tr2.querySelector(".reobtn")||tr2.querySelector(".btn");
+if(an&&an.parentNode)an.parentNode.appendChild(w);
+}catch(e){}}).catch(function(){})}catch(e){}}
+if(window.trk){var _t13=window.trk;window.trk=function(id){var r=_t13.apply(this,arguments);
+var v=(typeof id=="string"&&id)?id:(document.getElementById("tid")?document.getElementById("tid").value:"");
+if(r&&r.then)return r.then(function(x){try{addRt(v)}catch(e){}return x});try{addRt(v)}catch(e){}return r}}
+})()}catch(e){console.warn("feat-round13",e)}
 /* feat-round3: copy order serial button on tracking view (Nov 30 build) */
 try{(function(){
 function addCopy(){try{var tr=document.getElementById("tr");if(!tr)return;var b=tr.querySelector(".mrh b");if(!b||b.parentNode.querySelector(".cpbtn"))return;
@@ -1087,6 +1126,17 @@ try{history.replaceState(null,"",location.pathname)}catch(e){}
 }catch(e){}},500)}
 }catch(e){}
 })()}catch(e){console.warn("feat-round10",e)}
+/* feat-round11: back-to-top button on long pages (Nov 30 build) */
+try{(function(){
+var b=document.createElement("button");b.type="button";b.id="rqtop";
+b.setAttribute("aria-label","الرجوع لأعلى");
+b.style.cssText="position:fixed;bottom:96px;inset-inline-start:14px;z-index:60;width:44px;height:44px;border-radius:50%;border:1px solid var(--bd,#43342b);background:var(--in,#211813);color:var(--t,#e9e6e1);cursor:pointer;display:none;align-items:center;justify-content:center;box-shadow:0 4px 14px rgba(0,0,0,.4);opacity:.92";
+b.innerHTML='<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 14l6-6 6 6"/></svg>';
+b.onclick=function(){try{window.scrollTo({top:0,behavior:"smooth"})}catch(e){window.scrollTo(0,0)}};
+document.body.appendChild(b);
+var on=false;
+addEventListener("scroll",function(){try{var w=scrollY>700;if(w!=on){on=w;b.style.display=on?"flex":"none"}}catch(e){}},{passive:true});
+})()}catch(e){console.warn("feat-round11",e)}
 
 
 
