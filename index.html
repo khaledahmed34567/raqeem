@@ -2706,6 +2706,35 @@ try{new MutationObserver(later).observe(document.body,{childList:true,subtree:tr
 setTimeout(sweep,800);
 })()}catch(e){if(window.console)console.warn("feat-round177-raqeem",e)}
 
+/* feat-round178-raqeem: filter chips announce their on/off state, unlabeled navigation areas get names */
+try{(function(){
+var tm=0;
+function ar(){try{return L==="ar"}catch(e){return document.documentElement.lang==="ar"}}
+function sweep(){
+  tm=0;
+  try{
+    var c=document.getElementById("chips");
+    if(c){
+      var b=c.querySelectorAll("button.chip,.chip");
+      for(var i=0;i<b.length;i++){
+        var on=b[i].classList.contains("on")?"true":"false";
+        if(b[i].getAttribute("aria-pressed")!==on)b[i].setAttribute("aria-pressed",on);
+      }
+    }
+    var ns=document.querySelectorAll("nav:not([aria-label])");
+    for(var j=0;j<ns.length;j++){
+      var n=ns[j],lab;
+      if(n.closest("footer")||n.classList.contains("fl"))lab=ar()?"روابط أسفل الصفحة":"Footer links";
+      else lab=ar()?"التنقل الرئيسي":"Main navigation";
+      n.setAttribute("aria-label",lab);
+    }
+  }catch(x){}
+}
+function later(){if(!tm)tm=setTimeout(sweep,150)}
+try{new MutationObserver(later).observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:["class"]})}catch(e){}
+sweep();
+})()}catch(e){if(window.console)console.warn("feat-round178-raqeem",e)}
+
 /*howto*/(function(){
 var V={ar:"vid/raqeem-guide-ar.mp4",en:"vid/raqeem-guide-en.mp4"};
 Object.assign(T.ar,{hw:"كيفية الاستخدام",hwt:"شرح استخدام رقيم",hwa:"العربية",hwe:"English",hwl:"فيديو شرح مفصل لكل خطوات الموقع"});
