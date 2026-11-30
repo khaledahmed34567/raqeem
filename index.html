@@ -3520,6 +3520,11 @@ setTimeout(load,1200);
 
 /*r215 shipping calculator remembers the last area*/
 {const o0=window.openSH;if(typeof o0=="function")window.openSH=function(){const r=o0.apply(this,arguments);try{const s=JSON.parse(localStorage.rq_shsel||"null"),m=$("shm"),v=$("shv");if(s&&typeof s.m=="string"&&m&&[].some.call(m.options,x=>x.value==s.m)){m.value=s.m;v.innerHTML=vopts(s.m,"").replace(/<option value="" selected>[^<]*<\/option>/,'<option value="">'+(L=="ar"?"اختر القرية (اختياري)":"Village (optional)")+'</option>');if(typeof s.v=="string"&&s.v&&[].some.call(v.options,x=>x.value==s.v))v.value=s.v;shCalc()}const b=$("ovSH");if(b&&!b.__r215){b.__r215=1;b.addEventListener("change",()=>{try{const a=$("shm"),c=$("shv");if(!a)return;if(a.value)localStorage.rq_shsel=JSON.stringify({m:a.value,v:c&&c.value||""});else localStorage.removeItem("rq_shsel")}catch(e){}})}}catch(e){}return r}}
+/*r216 order note kept as a draft for the current cart*/
+{const K="rq_onote",sig=()=>{try{return cart.map(x=>x.id+":"+x.q).sort().join(",")}catch(e){return""}};
+const chk=()=>{const n=document.getElementById("onote");if(!n||n.__r216)return;n.__r216=1;try{const d=JSON.parse(localStorage.getItem(K)||"null");if(!d)return;if(typeof d.v!="string"||!d.v||Date.now()-d.t>2592e5||d.s!==sig()||!sig()){localStorage.removeItem(K);return}if(!n.value)n.value=d.v.slice(0,200)}catch(e){}};
+document.addEventListener("input",e=>{const n=e.target;if(!n||n.id!="onote")return;try{if(n.value.trim())localStorage.setItem(K,JSON.stringify({v:n.value,s:sig(),t:Date.now()}));else localStorage.removeItem(K)}catch(x){}});
+try{new MutationObserver(chk).observe(document.body,{childList:true,subtree:true})}catch(e){}chk()}
 /*howto*/(function(){
 var V={ar:"vid/raqeem-guide-ar.mp4",en:"vid/raqeem-guide-en.mp4"};
 Object.assign(T.ar,{hw:"كيفية الاستخدام",hwt:"شرح استخدام رقيم",hwa:"العربية",hwe:"English",hwl:"فيديو شرح مفصل لكل خطوات الموقع"});
