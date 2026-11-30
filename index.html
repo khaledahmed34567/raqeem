@@ -3644,6 +3644,30 @@ var pb=el("pb");if(pb)new MutationObserver(function(){paint()}).observe(pb,{chil
 var ov=el("ovP");if(ov)new MutationObserver(function(){paint()}).observe(ov,{attributes:true,attributeFilter:["class"]});
 })()}catch(e){if(window.console)console.warn("rq226",e)}
 
+/*rq227 grid / list view toggle*/
+try{(function(){
+var VK="rq_view";
+function el(i){return document.getElementById(i)}
+function cur(){try{return localStorage.getItem(VK)=="list"?"list":"grid"}catch(e){return"grid"}}
+function css(){if(el("rqViewCss"))return;var s=document.createElement("style");s.id="rqViewCss";
+s.textContent="#rqView{display:flex;flex:none;border:1px solid var(--l);border-radius:12px;overflow:hidden;background:var(--p)}#rqView button{width:44px;border:0;background:none;color:var(--m);cursor:pointer;display:flex;align-items:center;justify-content:center;padding:0}#rqView button[aria-pressed=true]{background:var(--o);color:#fff}#rqView svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}#grid.rqlist{grid-template-columns:1fr!important;gap:10px!important}#grid.rqlist .card{display:flex;align-items:stretch}#grid.rqlist .card .ph{width:120px;min-height:120px;flex:none;aspect-ratio:auto}#grid.rqlist .card .ci{flex:1;min-width:0;display:flex;flex-direction:column;justify-content:center}";
+document.head.appendChild(s)}
+function apply(v){var g=el("grid");if(g&&g.classList.contains("rqlist")!=(v=="list"))g.classList.toggle("rqlist",v=="list");var b=el("rqView");if(b){[].forEach.call(b.querySelectorAll("button"),function(x){var s=x.getAttribute("data-v")==v?"true":"false";if(x.getAttribute("aria-pressed")!=s)x.setAttribute("aria-pressed",s)})}}
+function build(){try{
+if(el("rqView")){apply(cur());return}
+var sel=el("qsort"),g=el("grid");if(!sel||!g)return;
+css();
+var A=L=="ar";
+var d=document.createElement("div");d.id="rqView";d.setAttribute("role","group");
+d.innerHTML='<button type="button" data-v="grid" aria-label="'+(A?"عرض شبكي":"Grid view")+'"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="6.5" height="6.5" rx="1"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1"/></svg></button><button type="button" data-v="list" aria-label="'+(A?"عرض قائمة":"List view")+'"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>';
+d.addEventListener("click",function(e){var b=e.target.closest("button[data-v]");if(!b)return;var v=b.getAttribute("data-v");try{if(v=="list")localStorage.setItem(VK,"list");else localStorage.removeItem(VK)}catch(x){}apply(v)});
+sel.parentNode.insertBefore(d,sel.nextSibling);
+apply(cur());
+}catch(e){}}
+build();setTimeout(build,1200);
+var sh=el("shop");if(sh)new MutationObserver(function(){if(!el("rqView"))build()}).observe(sh,{childList:true,subtree:true});
+})()}catch(e){if(window.console)console.warn("rq227",e)}
+
 /*howto*/(function(){
 var V={ar:"vid/raqeem-guide-ar.mp4",en:"vid/raqeem-guide-en.mp4"};
 Object.assign(T.ar,{hw:"كيفية الاستخدام",hwt:"شرح استخدام رقيم",hwa:"العربية",hwe:"English",hwl:"فيديو شرح مفصل لكل خطوات الموقع"});
