@@ -3518,6 +3518,8 @@ if(typeof o==="function")window.sendS=async function(){var r;try{r=await o.apply
 setTimeout(load,1200);
 }catch(e){}})();
 
+/*r215 shipping calculator remembers the last area*/
+{const o0=window.openSH;if(typeof o0=="function")window.openSH=function(){const r=o0.apply(this,arguments);try{const s=JSON.parse(localStorage.rq_shsel||"null"),m=$("shm"),v=$("shv");if(s&&typeof s.m=="string"&&m&&[].some.call(m.options,x=>x.value==s.m)){m.value=s.m;v.innerHTML=vopts(s.m,"").replace(/<option value="" selected>[^<]*<\/option>/,'<option value="">'+(L=="ar"?"اختر القرية (اختياري)":"Village (optional)")+'</option>');if(typeof s.v=="string"&&s.v&&[].some.call(v.options,x=>x.value==s.v))v.value=s.v;shCalc()}const b=$("ovSH");if(b&&!b.__r215){b.__r215=1;b.addEventListener("change",()=>{try{const a=$("shm"),c=$("shv");if(!a)return;if(a.value)localStorage.rq_shsel=JSON.stringify({m:a.value,v:c&&c.value||""});else localStorage.removeItem("rq_shsel")}catch(e){}})}}catch(e){}return r}}
 /*howto*/(function(){
 var V={ar:"vid/raqeem-guide-ar.mp4",en:"vid/raqeem-guide-en.mp4"};
 Object.assign(T.ar,{hw:"كيفية الاستخدام",hwt:"شرح استخدام رقيم",hwa:"العربية",hwe:"English",hwl:"فيديو شرح مفصل لكل خطوات الموقع"});
