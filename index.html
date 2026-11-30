@@ -2346,7 +2346,7 @@ var t=setInterval(function(){
 setTimeout(function(){try{check()}catch(e){}},1500);
 })()}catch(e){if(window.console)console.warn("feat-round167-raqeem",e)}
 
-/* feat-round168-raqeem: recently viewed products inside the empty cart (Nov 30 build) */
+/* feat-round168-raqeem: recently viewed products inside the empty cart (polished, Nov 30 build) */
 try{(function(){
 var last="";
 function ar(){try{return (document.documentElement.lang||"").slice(0,2)==="ar"||document.body.classList.contains("ar")}catch(e){return true}}
@@ -2364,6 +2364,29 @@ function nameOf(p){
 }
 function clean(x){return String(x==null?"":x).replace(/[<>]/g,"")}
 function safeUrl(u){return String(u==null?"":u).replace(/['"\\()\s]/g,"")}
+function style(){
+  try{
+    if(document.getElementById("rqrv-css"))return;
+    var st=document.createElement("style");
+    st.id="rqrv-css";
+    st.textContent=
+      "#rqRvMini{margin-top:14px;border-top:1px solid var(--l,#2c221d);padding-top:12px}"
+      +"#rqRvMini .rqrv-h{display:flex;align-items:center;gap:6px;color:var(--m,#9b948c);font-size:11.5px;font-weight:600;letter-spacing:.02em;margin:0 0 4px}"
+      +"#rqRvMini .rqrv-h svg{width:13px;height:13px;opacity:.85}"
+      +"#rqRvMini .rqrv-i{display:flex;align-items:center;gap:10px;width:100%;text-align:start;background:transparent;border:0;border-radius:12px;padding:7px 6px;cursor:pointer;color:inherit;font-family:inherit;transition:background .18s ease,transform .18s ease}"
+      +"#rqRvMini .rqrv-i:hover{background:rgba(255,255,255,.055)}"
+      +"#rqRvMini .rqrv-i:active{transform:scale(.994)}"
+      +"#rqRvMini .rqrv-i:focus-visible{outline:2px solid var(--o,#e8530e);outline-offset:2px}"
+      +"#rqRvMini .rqrv-th{width:44px;height:44px;border-radius:10px;flex:none;background-size:cover;background-position:center;background-color:var(--l,#2c221d);border:1px solid var(--l,#2c221d);box-shadow:0 1px 2px rgba(0,0,0,.25) inset}"
+      +"#rqRvMini .rqrv-tx{flex:1;min-width:0;display:block}"
+      +"#rqRvMini .rqrv-tx b{display:block;font-size:13px;font-weight:600;color:var(--t,#e9e6e1);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.35}"
+      +"#rqRvMini .rqrv-tx small{display:block;margin-top:3px;font-size:11.5px;color:var(--o,#e8530e);font-weight:600}"
+      +"#rqRvMini .rqrv-ch{flex:none;color:var(--m,#9b948c);opacity:.6;transition:opacity .18s ease,transform .18s ease}"
+      +"#rqRvMini .rqrv-i:hover .rqrv-ch{opacity:.95;transform:translateX(-2px)}"
+      +"@media (prefers-reduced-motion:reduce){#rqRvMini .rqrv-i,#rqRvMini .rqrv-ch{transition:none}}";
+    document.head.appendChild(st);
+  }catch(e){}
+}
 function paint(){
   try{
     var cb=document.getElementById("cb");if(!cb)return;
@@ -2381,16 +2404,17 @@ function paint(){
     var old=document.getElementById("rqRvMini");
     if(old)old.remove();
     if(!ids.length)return;
+    style();
     var box=document.createElement("div");
     box.id="rqRvMini";
-    box.style.cssText="margin-top:16px;border-top:1px solid var(--l,#2a2521);padding-top:12px";
-    var h='<div style="font-size:12.5px;color:var(--m,#8b8073);margin-bottom:8px">'+tr("شوهدت مؤخرًا","Recently viewed")+'</div>';
+    var h='<div class="rqrv-h"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.2 2"/></svg><span>'+tr("شوهدت مؤخرًا","Recently viewed")+'</span></div>';
     h+=ids.map(function(id){
       var p=list.filter(function(x){return x&&x.id===id})[0]||{};
-      return '<button type="button" data-p="'+clean(id)+'" style="display:flex;gap:10px;align-items:center;width:100%;text-align:start;background:transparent;border:0;border-radius:10px;padding:6px 4px;cursor:pointer;color:inherit;font-family:inherit">'
-        +'<span style="width:40px;height:40px;border-radius:8px;flex:none;background-image:url(\''+safeUrl(p.img)+'\');background-size:cover;background-position:center;background-color:var(--l,#221d19)"></span>'
-        +'<span style="flex:1;min-width:0"><b style="display:block;font-size:12.5px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">'+clean(nameOf(p))+'</b>'
-        +'<small style="color:var(--m,#8b8073);font-size:11.5px">'+clean(priceOf(p))+'</small></span></button>';
+      return '<button type="button" class="rqrv-i" data-p="'+clean(id)+'">'
+        +'<span class="rqrv-th" style="background-image:url(\''+safeUrl(p.img)+'\')"></span>'
+        +'<span class="rqrv-tx"><b>'+clean(nameOf(p))+'</b><small>'+clean(priceOf(p))+'</small></span>'
+        +'<svg class="rqrv-ch" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>'
+        +'</button>';
     }).join("");
     box.innerHTML=h;
     box.addEventListener("click",function(ev){
@@ -2416,6 +2440,7 @@ function hook(){
 if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",hook);else hook();
 setTimeout(queue,1200);
 })()}catch(e){if(window.console)console.warn("feat-round168-raqeem",e)}
+
 /* feat-round169-raqeem: drop cart items whose product no longer exists (Nov 30 build) */
 try{(function(){
 var done=false,tries=0;
