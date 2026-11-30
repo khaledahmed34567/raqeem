@@ -3568,6 +3568,52 @@ el.innerHTML='<div style="display:flex;align-items:center;justify-content:space-
 try{const g=document.getElementById("grid");if(g)new MutationObserver(run).observe(g,{childList:true})}catch(e){}
 setTimeout(run,1200)}
 
+/*rq225 search suggestions*/
+try{(function(){
+var RK="rq_recent",sg=null,sel=-1,items=[];
+function arL(){return L=="ar"}
+function rd(){try{var a=JSON.parse(localStorage.getItem(RK)||"[]");return Array.isArray(a)?a.filter(function(x){return typeof x=="string"&&x}).slice(0,6):[]}catch(e){return[]}}
+function save(v){try{v=String(v||"").trim();if(v.length<2)return;var a=rd().filter(function(x){return x.toLowerCase()!=v.toLowerCase()});a.unshift(v.slice(0,60));localStorage.setItem(RK,JSON.stringify(a.slice(0,6)))}catch(e){}}
+function css(){if(document.getElementById("rqSgCss"))return;var s=document.createElement("style");s.id="rqSgCss";
+s.textContent="#rqSg{position:absolute;top:100%;margin-top:6px;z-index:40;background:var(--p);border:1px solid var(--l);border-radius:14px;box-shadow:0 12px 30px rgba(0,0,0,.55);padding:6px;max-height:360px;overflow-y:auto}#rqSg .sgh{display:flex;justify-content:space-between;align-items:center;padding:6px 10px;font-size:.8rem;color:var(--m)}#rqSg .sgh button{background:none;border:0;color:var(--o);font:inherit;cursor:pointer;padding:2px 4px}#rqSg .sgi{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:10px;cursor:pointer;color:var(--t)}#rqSg .sgi.on,#rqSg .sgi:hover{background:var(--l)}#rqSg .sgi i{width:40px;height:40px;border-radius:8px;background-size:cover;background-position:center;flex:none;background-color:var(--l)}#rqSg .sgi span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#rqSg .sgi b{color:var(--o);font-weight:600;white-space:nowrap}";
+document.head.appendChild(s)}
+function close(){if(sg){sg.remove();sg=null}sel=-1;items=[]}
+function pos(inp){var par=inp.parentNode;if(getComputedStyle(par).position=="static")par.style.position="relative";
+sg.style.insetInlineStart=inp.offsetLeft+"px";sg.style.width=inp.offsetWidth+"px"}
+function draw(){try{
+var inp=document.getElementById("qs");if(!inp)return;
+if(document.activeElement!==inp){close();return}
+var v=inp.value.trim(),h="",list=[];
+if(!v){var rc=rd();if(!rc.length){close();return}
+list=rc.map(function(x){return{r:x}});
+h='<div class="sgh"><span>'+(arL()?"عمليات بحث سابقة":"Recent searches")+'</span><button type="button" data-clr="1">'+(arL()?"مسح":"Clear")+'</button></div>';
+list.forEach(function(it,i){h+='<div class="sgi" data-i="'+i+'"><span>'+esc(it.r)+'</span></div>'})}
+else{var ps=(typeof prods!=="undefined"?prods:[]).filter(function(p){try{return smatch(p,v)}catch(e){return false}}).slice(0,5);
+if(!ps.length){close();return}
+list=ps.map(function(p){return{p:p}});
+list.forEach(function(it,i){var p=it.p;h+='<div class="sgi" data-i="'+i+'"><i style="background-image:url(\''+String(p.img||"").replace(/['"\\()]/g,"")+'\')"></i><span>'+esc(nm(p,"name"))+'</span><b>'+pr(p)+' '+t("egp")+'</b></div>'})}
+css();
+if(!sg){sg=document.createElement("div");sg.id="rqSg";sg.setAttribute("role","listbox");inp.parentNode.appendChild(sg);
+sg.addEventListener("mousedown",function(e){e.preventDefault()});
+sg.addEventListener("click",function(e){
+if(e.target.closest("[data-clr]")){try{localStorage.removeItem(RK)}catch(x){}close();return}
+var r=e.target.closest(".sgi");if(!r)return;pick(+r.getAttribute("data-i"))})}
+items=list;sel=-1;sg.innerHTML=h;pos(inp);setTimeout(function(){if(sg)pos(inp)},60);
+}catch(e){}}
+function pick(i){var it=items[i];if(!it)return;var inp=document.getElementById("qs");
+if(it.p){save(inp.value);var id=it.p.id;close();inp.blur();window.showP(id)}
+else{inp.value=it.r;close();window.setQ(it.r);save(it.r);inp.blur()}}
+function mark(){if(!sg)return;[].forEach.call(sg.querySelectorAll(".sgi"),function(x,i){x.classList.toggle("on",i==sel)})}
+document.addEventListener("focusin",function(e){if(e.target&&e.target.id=="qs")draw()});
+document.addEventListener("input",function(e){if(e.target&&e.target.id=="qs")draw()});
+document.addEventListener("focusout",function(e){if(e.target&&e.target.id=="qs")setTimeout(function(){if(document.activeElement!==e.target)close()},120)});
+document.addEventListener("keydown",function(e){var inp=document.getElementById("qs");if(!inp||e.target!==inp)return;
+if(e.key=="Escape"){close();return}
+if(e.key=="Enter"){if(sg&&sel>-1){e.preventDefault();pick(sel)}else{save(inp.value);close()}return}
+if(sg&&(e.key=="ArrowDown"||e.key=="ArrowUp")){e.preventDefault();var n=items.length;sel=e.key=="ArrowDown"?(sel+1)%n:(sel<=0?n-1:sel-1);mark()}});
+document.addEventListener("click",function(e){var b=e.target&&e.target.closest?e.target.closest("button.pfout"):null;if(!b)return;try{localStorage.removeItem(RK)}catch(x){}},true);
+})()}catch(e){if(window.console)console.warn("rq225",e)}
+
 /*howto*/(function(){
 var V={ar:"vid/raqeem-guide-ar.mp4",en:"vid/raqeem-guide-en.mp4"};
 Object.assign(T.ar,{hw:"كيفية الاستخدام",hwt:"شرح استخدام رقيم",hwa:"العربية",hwe:"English",hwl:"فيديو شرح مفصل لكل خطوات الموقع"});
