@@ -1772,6 +1772,32 @@ try{if(was&&WL.indexOf(id)<0)showU(id)}catch(e){}
 return r}}
 })()}catch(e){console.warn("feat-round36",e)}
 
+/* feat-round37: copy my address button in the account view (Nov 30 build) */
+try{(function(){
+function cpTxt(x,ok){try{
+if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(x).then(ok,ok)}
+else{var ta=document.createElement("textarea");ta.value=x;document.body.appendChild(ta);ta.select();try{document.execCommand("copy")}catch(e){}ta.remove();ok()}
+}catch(e){ok()}}
+function paint(){try{
+var g=document.querySelector("#ub .pfg");if(!g)return;
+if(document.getElementById("rqCAd"))return;
+var b=document.createElement("button");b.type="button";b.id="rqCAd";
+b.innerHTML=PI.pin+'<div><b></b><span></span></div>';
+b.querySelector("b").textContent=L=="ar"?"انسخ عنوانك":"Copy your address";
+b.querySelector("span").textContent=L=="ar"?"جاهز للصق في واتساب أو أي رسالة":"Ready to paste in WhatsApp or any message";
+b.onclick=function(){try{
+if(!prof||!prof.addr){toast(t("need_acc"));return}
+var x=adt(prof.addr);
+if(!x||!x.trim()){toast(t("need"));return}
+cpTxt(x,function(){toast(t("copied"))});
+}catch(e){}};
+g.appendChild(b);
+}catch(e){}}
+new MutationObserver(function(){paint()}).observe(document.body,{childList:true,subtree:true});
+setInterval(paint,2500);
+paint();
+})()}catch(e){console.warn("feat-round37",e)}
+
 /*howto*/(function(){
 var V={ar:"vid/raqeem-guide-ar.mp4",en:"vid/raqeem-guide-en.mp4"};
 Object.assign(T.ar,{hw:"كيفية الاستخدام",hwt:"شرح استخدام رقيم",hwa:"العربية",hwe:"English",hwl:"فيديو شرح مفصل لكل خطوات الموقع"});
