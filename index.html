@@ -2868,6 +2868,45 @@ var _shop181=shop;
 shop=function(){var r=_shop181.apply(this,arguments);try{paint()}catch(e){}return r};
 })()}catch(e){if(window.console)console.warn("feat-round181-raqeem",e)}
 
+/* feat-round182-raqeem: grid / list view switch for the products, remembered on the device */
+try{(function(){
+var KEY="rq_view",mode="grid";
+try{mode=localStorage.getItem(KEY)==="list"?"list":"grid"}catch(e){}
+var st=document.createElement("style");
+st.textContent="#rqVw{display:inline-flex;gap:4px;margin-inline-start:12px;padding:3px;background:var(--p);border:1px solid var(--l);border-radius:12px}#rqVw button{display:flex;align-items:center;justify-content:center;width:34px;height:30px;border:0;border-radius:9px;background:none;color:var(--m);cursor:pointer;transition:background .2s,color .2s}#rqVw button:hover{color:var(--t)}#rqVw button:focus-visible{outline:2px solid var(--o);outline-offset:1px}#rqVw button[aria-pressed=true]{background:var(--o);color:#fff}#rqVw svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}body.rq-list #grid{grid-template-columns:1fr;gap:12px}body.rq-list #grid .card{display:flex;align-items:stretch}body.rq-list #grid .card:hover{transform:none}body.rq-list #grid .card .ph{width:132px;aspect-ratio:1;flex:none;border-radius:0}body.rq-list #grid .card .ci{flex:1;min-width:0;display:flex;flex-direction:column;justify-content:center;gap:6px;padding:12px 16px}body.rq-list #grid .card .ci h3{margin:0;font-size:1rem}body.rq-list #grid .card .qa{width:36px;height:36px;bottom:8px}@media(min-width:900px){body.rq-list #grid{grid-template-columns:repeat(2,1fr)}}";
+document.head.appendChild(st);
+var G='<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.5"/></svg>';
+var Ls='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg>';
+function apply(){
+  document.body.classList.toggle("rq-list",mode=="list");
+  var w=document.getElementById("rqVw");if(!w)return;
+  var b=w.querySelectorAll("button");
+  for(var i=0;i<b.length;i++)b[i].setAttribute("aria-pressed",b[i].getAttribute("data-v")==mode?"true":"false");
+  var ar=document.documentElement.lang!=="en";
+  w.setAttribute("aria-label",ar?"طريقة عرض المنتجات":"Product view");
+  b[0].setAttribute("aria-label",ar?"عرض شبكة":"Grid view");b[1].setAttribute("aria-label",ar?"عرض قائمة":"List view");
+}
+function make(){
+  try{
+    if(document.getElementById("rqVw"))return;
+    var c=document.getElementById("rcnt");if(!c||!c.parentNode)return;
+    var w=document.createElement("div");w.id="rqVw";w.setAttribute("role","group");
+    w.innerHTML='<button type="button" data-v="grid">'+G+'</button><button type="button" data-v="list">'+Ls+'</button>';
+    w.addEventListener("click",function(e){
+      var b=e.target&&e.target.closest?e.target.closest("button"):null;if(!b)return;
+      mode=b.getAttribute("data-v")=="list"?"list":"grid";
+      try{localStorage.setItem(KEY,mode)}catch(x){}
+      apply();
+    });
+    c.parentNode.appendChild(w);
+    apply();
+  }catch(e){}
+}
+make();apply();
+var _s182=shop;
+shop=function(){var r=_s182.apply(this,arguments);try{make();apply()}catch(e){}return r};
+})()}catch(e){if(window.console)console.warn("feat-round182-raqeem",e)}
+
 /*howto*/(function(){
 var V={ar:"vid/raqeem-guide-ar.mp4",en:"vid/raqeem-guide-en.mp4"};
 Object.assign(T.ar,{hw:"كيفية الاستخدام",hwt:"شرح استخدام رقيم",hwa:"العربية",hwe:"English",hwl:"فيديو شرح مفصل لكل خطوات الموقع"});
