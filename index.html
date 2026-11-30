@@ -2044,6 +2044,32 @@ try{new MutationObserver(paint).observe(document.body,{childList:true,subtree:tr
 setTimeout(paint,900);setTimeout(paint,2500);
 })()}catch(e){console.warn("feat-round45",e)}
 
+/* feat-round46: copy the product name and price together (Nov 30 build) */
+try{(function(){
+function paint(){try{
+var pb=document.getElementById("pb");if(!pb)return;
+var pr=pb.querySelector(".pr");if(!pr)return;
+if(pb.querySelector("#rqCpyNP"))return;
+var b=document.createElement("button");
+b.type="button";b.id="rqCpyNP";b.className="lk";
+b.style.cssText="display:inline-block;margin-inline-start:10px;font-size:.78rem;text-decoration:underline;background:none;border:0;color:inherit;font-family:inherit;cursor:pointer;vertical-align:middle";
+b.textContent=(L=="ar"?"نسخ الاسم والسعر":"Copy name and price");
+b.onclick=function(){try{
+var nameEl=pb.querySelector("h2");
+var nmTxt=nameEl?nameEl.textContent.trim():"";
+var pc=pr.cloneNode(true);
+pc.querySelectorAll("s,.bd,#rqCpyNP").forEach(function(x){try{x.remove()}catch(y){}});
+var priceTxt=String(pc.textContent||"").replace(/\s+/g," ").trim();
+var t=(nmTxt?nmTxt+" — ":"")+priceTxt;
+if(typeof cpy=="function")cpy(t);
+}catch(e){}};
+pr.appendChild(b);
+}catch(e){}}
+if(window.showP){var o=window.showP;window.showP=function(){var r=o.apply(this,arguments);setTimeout(paint,120);setTimeout(paint,700);return r}}
+try{new MutationObserver(paint).observe(document.body,{childList:true,subtree:true})}catch(e){}
+setTimeout(paint,900);
+})()}catch(e){console.warn("feat-round46",e)}
+
 /*howto*/(function(){
 var V={ar:"vid/raqeem-guide-ar.mp4",en:"vid/raqeem-guide-en.mp4"};
 Object.assign(T.ar,{hw:"كيفية الاستخدام",hwt:"شرح استخدام رقيم",hwa:"العربية",hwe:"English",hwl:"فيديو شرح مفصل لكل خطوات الموقع"});
