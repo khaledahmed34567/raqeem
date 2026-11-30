@@ -2786,6 +2786,44 @@ window.addEventListener("scroll",later,{passive:true});window.addEventListener("
 setInterval(upd,800);
 })()}catch(e){if(window.console)console.warn("feat-round179-raqeem",e)}
 
+/* feat-round180-raqeem: cart lines show "unit price x quantity" and the old price struck through when the item is discounted */
+try{(function(){
+function paint(){
+  try{
+    var dr=document.getElementById("dr");if(!dr)return;
+    var rows=dr.querySelectorAll(".li");
+    for(var i=0;i<rows.length;i++){
+      var r=rows[i],btn=r.querySelector('.q button[onclick*="qty("]');if(!btn)continue;
+      var m=/qty\('([^']+)'/.exec(btn.getAttribute("onclick")||"");if(!m)continue;
+      var it=cart.find(function(c){return c.id==m[1]}),p=prods.find(function(x){return x&&x.id==m[1]});
+      if(!it||!p)continue;
+      var host=r.querySelector(".pr");if(!host)continue;
+      var key=it.q+"|"+pr(p)+"|"+(p.disc||0);
+      if(r.getAttribute("data-r180")===key&&r.querySelector(".r180"))continue;
+      var old=r.querySelector(".r180");if(old)old.remove();
+      r.setAttribute("data-r180",key);
+      var u=pr(p),parts=[];
+      if(it.q>1)parts.push(u+" "+t("egp")+" × "+it.q);
+      var w=Number(p.price);
+      if(p.disc&&w>u)parts.push("<s>"+(w*it.q)+"</s>");
+      if(!parts.length)continue;
+      var d=document.createElement("div");d.className="r180";
+      d.setAttribute("style","font-size:11.5px;font-weight:500;color:var(--m,#9b948c);margin-top:2px;display:flex;gap:8px;align-items:center;flex-wrap:wrap");
+      d.innerHTML=parts.join("<span aria-hidden=\"true\">·</span>");
+      host.parentNode.insertBefore(d,host.nextSibling);
+    }
+  }catch(e){}
+}
+try{
+  var o0=window.openC;
+  if(typeof o0==="function"&&!o0.__r180){
+    var f=function(){var r=o0.apply(this,arguments);paint();return r};
+    for(var k in o0){try{f[k]=o0[k]}catch(e){}}
+    f.__r180=1;window.openC=f;
+  }
+}catch(e){}
+})()}catch(e){if(window.console)console.warn("feat-round180-raqeem",e)}
+
 /*howto*/(function(){
 var V={ar:"vid/raqeem-guide-ar.mp4",en:"vid/raqeem-guide-en.mp4"};
 Object.assign(T.ar,{hw:"كيفية الاستخدام",hwt:"شرح استخدام رقيم",hwa:"العربية",hwe:"English",hwl:"فيديو شرح مفصل لكل خطوات الموقع"});
