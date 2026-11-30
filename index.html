@@ -3241,6 +3241,19 @@ if(PLO>0||PHI>0)localStorage.setItem(K,JSON.stringify([PLO,PHI]));else localStor
 var _s196=shop;
 shop=function(){if(!done)restore();var r=_s196.apply(this,arguments);save();return r};
 })()}catch(e){if(window.console)console.warn("feat-round196-raqeem",e)}
+/* feat-round197-raqeem: press C to open the cart (desktop keyboard shortcut, any keyboard layout) (Nov 30 build) */
+try{(function(){
+document.addEventListener("keydown",function(e){try{
+if(e.code!=="KeyC"||e.defaultPrevented||e.ctrlKey||e.metaKey||e.altKey||e.shiftKey||e.isComposing||e.repeat)return;
+var a=document.activeElement,tg=a&&a.tagName;
+if(tg==="INPUT"||tg==="TEXTAREA"||tg==="SELECT"||(a&&a.isContentEditable))return;
+if(document.querySelector(".ov.on"))return;
+var d=document.getElementById("dr");if(!d||d.classList.contains("on"))return;
+if(typeof window.openC!=="function")return;
+e.preventDefault();window.openC();
+}catch(x){}});
+try{var b=document.querySelector('button.ic[aria-label="cart"]');if(b&&!b.title)b.title=(L=="ar"?"السلة (C)":"Cart (C)")}catch(x){}
+})()}catch(e){if(window.console)console.warn("feat-round197-raqeem",e)}
 /*howto*/(function(){
 var V={ar:"vid/raqeem-guide-ar.mp4",en:"vid/raqeem-guide-en.mp4"};
 Object.assign(T.ar,{hw:"كيفية الاستخدام",hwt:"شرح استخدام رقيم",hwa:"العربية",hwe:"English",hwl:"فيديو شرح مفصل لكل خطوات الموقع"});
