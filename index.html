@@ -2070,6 +2070,29 @@ try{new MutationObserver(paint).observe(document.body,{childList:true,subtree:tr
 setTimeout(paint,900);
 })()}catch(e){console.warn("feat-round46",e)}
 
+/* feat-round47: ask about a specific order on WhatsApp from the tracking view (Nov 30 build) */
+try{(function(){
+function ar(){return L=="ar"}
+function paint(){try{
+var o=document.getElementById("ovT");if(!o)return;
+var tr=document.getElementById("tr");if(!tr)return;
+if(o.querySelector("#rqWaOrd"))return;
+var b=document.createElement("button");
+b.type="button";b.id="rqWaOrd";b.className="btn g";
+b.style.cssText="width:100%;margin-top:12px;font-size:.85rem";
+b.textContent=(ar()?"اسأل عن الطلب على واتساب":"Ask about this order on WhatsApp");
+b.onclick=function(){try{
+var id=(document.getElementById("tid").value||"").trim();
+var m=(ar()?"مرحبًا، عايز أستفسر عن طلب رقم ":"Hello, I would like to ask about order ")+(id||"")+(ar()?" — ممكن تحديث الحالة؟":" — could you update me on its status?");
+window.open("https://wa.me/201097916886?text="+encodeURIComponent(m),"_blank","noopener");
+}catch(e){}};
+tr.parentNode.insertBefore(b,tr.nextSibling);
+}catch(e){}}
+if(window.openT){var o=window.openT;window.openT=function(){var r=o.apply(this,arguments);setTimeout(paint,300);setTimeout(paint,1200);return r}}
+try{var ov=document.getElementById("ovT");if(ov)new MutationObserver(function(){try{paint()}catch(e){}}).observe(ov,{childList:true,subtree:true})}catch(e){}
+setTimeout(paint,900);
+})()}catch(e){console.warn("feat-round47",e)}
+
 /*howto*/(function(){
 var V={ar:"vid/raqeem-guide-ar.mp4",en:"vid/raqeem-guide-en.mp4"};
 Object.assign(T.ar,{hw:"كيفية الاستخدام",hwt:"شرح استخدام رقيم",hwa:"العربية",hwe:"English",hwl:"فيديو شرح مفصل لكل خطوات الموقع"});
