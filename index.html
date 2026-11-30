@@ -964,6 +964,31 @@ if(window.trk){var _t13=window.trk;window.trk=function(id){var r=_t13.apply(this
 var v=(typeof id=="string"&&id)?id:(document.getElementById("tid")?document.getElementById("tid").value:"");
 if(r&&r.then)return r.then(function(x){try{addRt(v)}catch(e){}return x});try{addRt(v)}catch(e){}return r}}
 })()}catch(e){console.warn("feat-round13",e)}
+
+/* feat-round14: voice search mic next to the store search box (Nov 30 build) */
+try{(function(){
+function micSVG(){return '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/><line x1="8" y1="23" x2="16" y2="23"/></svg>'}
+function ins(){try{
+if($("qmic"))return;var q=$("qs");if(!q||!q.parentNode)return;
+var b=document.createElement("button");b.type="button";b.id="qmic";b.className="btn g";
+b.setAttribute("aria-label",L=="ar"?"بحث صوتي":"Voice search");b.title=L=="ar"?"بحث صوتي":"Voice search";
+b.style.cssText="padding:8px 12px;flex:none";b.innerHTML=micSVG();b.onclick=window.vSearch;
+q.parentNode.insertBefore(b,q.nextSibling);
+}catch(e){}}
+window.vSearch=function(){try{
+var ar=L=="ar",b=$("qmic");
+var SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+if(!SR){toast(ar?"البحث الصوتي غير مدعوم في متصفحك":"Voice search is not supported in this browser");return}
+var r=new SR();r.lang=ar?"ar-EG":"en-US";r.interimResults=false;r.maxAlternatives=1;
+r.onresult=function(e){try{var tx=(e.results[0]&&e.results[0][0]&&e.results[0][0].transcript)||"";tx=tx.trim();if(!tx)return;var q=$("qs");q.value=tx;window.setQ(tx);q.dispatchEvent(new Event("input",{bubbles:true}))}catch(x){}};
+r.onend=function(){try{if(b)b.style.borderColor=""}catch(e){}};
+r.onerror=function(){try{if(b)b.style.borderColor="";toast(ar?"مش سامعك، جرب تاني":"Could not hear you, try again")}catch(e){}};
+if(b)b.style.borderColor="#e5484d";
+r.start();toast(ar?"اتكلم دلوقتي...":"Speak now...");
+}catch(e){}};
+ins();
+new MutationObserver(function(){ins()}).observe(document.body,{childList:true,subtree:true});
+})()}catch(e){console.warn("feat-round14",e)}
 /* feat-round3: copy order serial button on tracking view (Nov 30 build) */
 try{(function(){
 function addCopy(){try{var tr=document.getElementById("tr");if(!tr)return;var b=tr.querySelector(".mrh b");if(!b||b.parentNode.querySelector(".cpbtn"))return;
