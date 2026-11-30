@@ -3198,6 +3198,25 @@ st.textContent=".tkc .tkdt{margin-inline-start:auto;color:var(--m);font-size:.82
 document.head.appendChild(st);
 })()}catch(e){if(window.console)console.warn("feat-round193-raqeem",e)}
 
+/* feat-round194-raqeem: live character counter under the "report a technical problem" box ("40 / 1000"), turns orange near the limit */
+try{(function(){
+var st=document.createElement("style");
+st.textContent="#ovRP .r194{display:block;margin:-2px 0 10px;text-align:end;direction:ltr;font-size:.78rem;font-weight:700;color:var(--m);font-variant-numeric:tabular-nums}#ovRP .r194.hi{color:var(--o)}";
+document.head.appendChild(st);
+function paint(){
+  try{
+    var n=document.getElementById("rpm");if(!n||n.nextElementSibling&&n.nextElementSibling.classList.contains("r194"))return;
+    var mx=Number(n.getAttribute("maxlength"))||1000;
+    var c=document.createElement("small");c.className="r194";c.setAttribute("aria-hidden","true");
+    function u(){var l=n.value.length;c.textContent=l+" / "+mx;c.classList.toggle("hi",l>=mx-100)}
+    n.addEventListener("input",u);u();
+    n.parentNode.insertBefore(c,n.nextSibling);
+  }catch(e){}
+}
+var _o194=window.openRP;
+if(typeof _o194=="function")window.openRP=function(){var r=_o194.apply(this,arguments);try{if(r&&typeof r.then=="function")r.then(function(){paint()},function(){});else paint()}catch(e){}return r};
+})()}catch(e){if(window.console)console.warn("feat-round194-raqeem",e)}
+
 /*howto*/(function(){
 var V={ar:"vid/raqeem-guide-ar.mp4",en:"vid/raqeem-guide-en.mp4"};
 Object.assign(T.ar,{hw:"كيفية الاستخدام",hwt:"شرح استخدام رقيم",hwa:"العربية",hwe:"English",hwl:"فيديو شرح مفصل لكل خطوات الموقع"});
