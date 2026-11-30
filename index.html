@@ -2092,6 +2092,40 @@ if(window.openT){var o=window.openT;window.openT=function(){var r=o.apply(this,a
 try{var ov=document.getElementById("ovT");if(ov)new MutationObserver(function(){try{paint()}catch(e){}}).observe(ov,{childList:true,subtree:true})}catch(e){}
 setTimeout(paint,900);
 })()}catch(e){console.warn("feat-round47",e)}
+/* feat-round161-raqeem: Esc closes the top open overlay, then the cart drawer, with a desktop Esc hint (Nov 30 build) */
+try{(function(){
+function ar(){return (document.documentElement.lang||"").slice(0,2)==="ar"||document.body.classList.contains("ar")}
+function T(a,b){return ar()?a:b}
+function topOv(){var l=document.querySelectorAll(".ov.on"),n=l.length;return n?l[n-1]:null}
+function drOn(){var d=document.getElementById("dr");return !!(d&&d.classList.contains("on"))}
+function hintDr(){
+  try{
+    var d=document.getElementById("dr");if(!d)return;
+    if(document.getElementById("rqEscHint"))return;
+    if((window.innerWidth||0)<900)return;
+    var row=d.querySelector(".row");if(!row)return;
+    var sp=document.createElement("span");
+    sp.id="rqEscHint";
+    sp.textContent="Esc";
+    sp.style.cssText="font-size:10.5px;line-height:1;padding:3px 5px;border-radius:5px;border:1px solid var(--l,#e3ded4);color:var(--m,#6b6357);background:transparent;font-family:inherit;margin-inline-start:8px;align-self:center;opacity:.85";
+    row.appendChild(sp);
+  }catch(e){}
+}
+if(typeof window.openC=="function"&&!window.openC.__rq161){
+  var _oc=window.openC;
+  var f=function(){var r=_oc.apply(this,arguments);try{hintDr()}catch(e){}return r};
+  f.__rq161=1;window.openC=f;
+}
+document.addEventListener("keydown",function(e){
+  try{
+    if(e.key!=="Escape"||e.defaultPrevented||e.ctrlKey||e.metaKey||e.altKey)return;
+    var ov=topOv();
+    if(ov&&ov.id&&typeof window.cl=="function"){e.preventDefault();window.cl(ov.id);return}
+    if(drOn()&&typeof window.cl=="function"){e.preventDefault();window.cl("dr");return}
+  }catch(x){}
+},false);
+})()}catch(e){if(window.console)console.warn("feat-round161-raqeem",e)}
+
 
 /*howto*/(function(){
 var V={ar:"vid/raqeem-guide-ar.mp4",en:"vid/raqeem-guide-en.mp4"};
