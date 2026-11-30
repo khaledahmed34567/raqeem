@@ -2126,6 +2126,62 @@ document.addEventListener("keydown",function(e){
 },false);
 })()}catch(e){if(window.console)console.warn("feat-round161-raqeem",e)}
 
+/* feat-round162-raqeem: save-to-favorites toggle inside the product window (Nov 30 build) */
+try{(function(){
+function ar(){return (document.documentElement.lang||"").slice(0,2)==="ar"||document.body.classList.contains("ar")}
+function T(a,b){return ar()?a:b}
+var IHEART='<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-2px;margin-inline-end:6px"><path d="M12 20s-7-4.4-7-9.3A4.1 4.1 0 0 1 12 7.6a4.1 4.1 0 0 1 7 3.1C19 15.6 12 20 12 20z"/></svg>';
+var IFILL='<svg viewBox="0 0 24 24" width="15" height="15" fill="currentColor" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-2px;margin-inline-end:6px"><path d="M12 20s-7-4.4-7-9.3A4.1 4.1 0 0 1 12 7.6a4.1 4.1 0 0 1 7 3.1C19 15.6 12 20 12 20z"/></svg>';
+function wl(){try{var a=JSON.parse(localStorage.getItem("rq_w")||"[]");return Array.isArray(a)?a:[]}catch(e){return[]}}
+function paint(btn){
+  try{
+    var pid=btn.getAttribute("data-pid")||"";
+    var on=wl().indexOf(pid)>-1;
+    var lbl=on?T("في المفضلة","Saved"):T("أضف للمفضلة","Save");
+    var html=(on?IFILL:IHEART)+lbl;
+    if(btn.__rq162!==html){btn.innerHTML=html;btn.__rq162=html}
+    btn.setAttribute("aria-pressed",on?"true":"false");
+    btn.style.borderColor=on?"var(--o,#ff6a00)":"";
+    btn.style.color=on?"var(--o,#ff6a00)":"";
+  }catch(e){}
+}
+function inject(){
+  try{
+    var pb=document.getElementById("pb");if(!pb)return;
+    var add=pb.querySelector('button[onclick^="addC("]');if(!add)return;
+    var m=(add.getAttribute("onclick")||"").match(/addC\('([^']+)'\)/);if(!m)return;
+    var pid=m[1];
+    var btn=document.getElementById("rqFavBtn");
+    if(!btn||btn.parentNode!==add.parentNode||btn.getAttribute("data-pid")!==pid){
+      if(btn&&btn.parentNode)btn.parentNode.removeChild(btn);
+      btn=document.createElement("button");
+      btn.type="button";btn.id="rqFavBtn";btn.className="btn g";
+      btn.style.flex="none";
+      btn.setAttribute("data-pid",pid);
+      btn.addEventListener("click",function(ev){
+        try{
+          ev.preventDefault();ev.stopPropagation();
+          var id=btn.getAttribute("data-pid")||"";
+          if(typeof window.togW=="function")window.togW(id);
+          else{
+            var a=wl(),i=a.indexOf(id);
+            if(i>-1)a.splice(i,1);else a.push(id);
+            try{localStorage.setItem("rq_w",JSON.stringify(a))}catch(e){}
+          }
+          paint(btn);
+          try{var on=wl().indexOf(id)>-1;if(typeof toast=="function")toast(on?T("اتحفظ في المفضلة","Saved to favorites"):T("اتشال من المفضلة","Removed from favorites"))}catch(e){}
+        }catch(e){}
+      },false);
+      add.parentNode.insertBefore(btn,add.nextSibling);
+    }
+    paint(btn);
+  }catch(e){}
+}
+var mo=new MutationObserver(function(){try{if(document.getElementById("ovP"))inject()}catch(e){}});
+mo.observe(document.body,{childList:true,subtree:true});
+setTimeout(function(){try{inject()}catch(e){}},900);
+})()}catch(e){if(window.console)console.warn("feat-round162-raqeem",e)}
+
 
 /*howto*/(function(){
 var V={ar:"vid/raqeem-guide-ar.mp4",en:"vid/raqeem-guide-en.mp4"};
