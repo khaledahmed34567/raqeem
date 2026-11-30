@@ -1231,6 +1231,37 @@ var pb=document.getElementById("pb");if(pb)pb.insertBefore(d,pb.firstChild);
 }catch(e){}
 return r};
 })()}catch(e){console.warn("feat-round17",e)}
+
+/* feat-round18: shareable discount link ?coupon=CODE - opens cart, pre-fills and applies the code (Nov 30 build) */
+try{(function(){
+var KEY="rq_cpn_link",prefilled=false,autoTried=false;
+function pend(){try{return sessionStorage.getItem(KEY)||""}catch(e){return""}}
+function setP(v){try{if(v)sessionStorage.setItem(KEY,v);else sessionStorage.removeItem(KEY)}catch(e){}}
+var code="";try{code=String(new URLSearchParams(location.search).get("coupon")||"").toUpperCase().trim().slice(0,32)}catch(e){}
+if(code&&!/^[A-Z0-9_\-]{3,24}$/.test(code))code="";
+if(code){setP(code);try{history.replaceState(null,"",location.pathname)}catch(e){}}
+var oc=window.openC;
+if(typeof oc=="function")window.openC=function(){
+var r=oc.apply(this,arguments);
+try{
+if(cp){setP("");return r}
+var pc=pend();
+if(pc&&!prefilled){var i=document.getElementById("cpi");if(i&&!i.value){i.value=pc;prefilled=true}}
+}catch(e){}
+return r};
+if(!code)return;
+var t0=Date.now(),iv=setInterval(function(){
+if(Date.now()-t0>60000){clearInterval(iv);return}
+if(!LD)return;
+clearInterval(iv);
+try{
+openC();
+var i=document.getElementById("cpi"),ar=L=="ar";
+if(i&&pend()&&!autoTried){autoTried=true;i.value=pend();window.applyC()}
+else if(!i&&pend())toast(ar?"كود الخصم جاهز: "+code+" - أضف منتجات للسلة وهيتطبق":"Discount code ready: "+code+" - add items to the cart to use it");
+}catch(e){}
+},400);
+})()}catch(e){console.warn("feat-round18",e)}
 /* feat-round11: back-to-top button on long pages (Nov 30 build) */
 try{(function(){
 var b=document.createElement("button");b.type="button";b.id="rqtop";
