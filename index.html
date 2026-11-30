@@ -2599,6 +2599,36 @@ addEventListener("popstate",function(){
 });
 })()}catch(e){if(window.console)console.warn("feat-round173-raqeem",e)}
 
+/* feat-round174-raqeem: input hints for support form, coupon and rating name (autocomplete, keyboard type) */
+try{(function(){
+var MAP={
+  s1:{autocomplete:"name"},
+  s2:{autocomplete:"tel",inputmode:"tel",type:"tel",dir:"ltr"},
+  s3:{autocomplete:"email",inputmode:"email",autocapitalize:"off",spellcheck:"false"},
+  rn:{autocomplete:"name"},
+  cpi:{autocomplete:"off",autocapitalize:"characters",spellcheck:"false",autocorrect:"off"},
+  tid:{autocomplete:"off",autocapitalize:"off",spellcheck:"false"}
+},tm=0;
+function sweep(){
+  tm=0;
+  try{
+    for(var id in MAP){
+      var e=document.getElementById(id);
+      if(!e||e.getAttribute("data-r174"))continue;
+      e.setAttribute("data-r174","1");
+      var m=MAP[id];
+      for(var k in m){
+        if(k==="type"){if(e.tagName==="INPUT"&&(!e.type||e.type==="text"))e.setAttribute("type",m[k]);continue}
+        if(!e.hasAttribute(k))e.setAttribute(k,m[k]);
+      }
+    }
+  }catch(x){}
+}
+function later(){if(!tm)tm=setTimeout(sweep,120)}
+try{new MutationObserver(later).observe(document.body,{childList:true,subtree:true})}catch(e){}
+sweep();
+})()}catch(e){if(window.console)console.warn("feat-round174-raqeem",e)}
+
 /*howto*/(function(){
 var V={ar:"vid/raqeem-guide-ar.mp4",en:"vid/raqeem-guide-en.mp4"};
 Object.assign(T.ar,{hw:"كيفية الاستخدام",hwt:"شرح استخدام رقيم",hwa:"العربية",hwe:"English",hwl:"فيديو شرح مفصل لكل خطوات الموقع"});
