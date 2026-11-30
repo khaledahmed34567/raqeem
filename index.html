@@ -1698,6 +1698,47 @@ if(pend&&(!cart||cart.length===0)){last=pend;pend=null;showU()}
 }catch(e){}},700);
 })()}catch(e){console.warn("feat-round34",e)}
 
+/* feat-round35: payment-status filter chips on the orders list (Nov 30 build) */
+try{(function(){
+var cur="all";
+function lbls(){return L=="ar"?[["all","الكل"],["unpaid","غير مدفوعة"],["pending","قيد المراجعة"],["approved","مدفوعة"]]:[["all","All"],["unpaid","Unpaid"],["pending","Under review"],["approved","Paid"]]}
+function apply(){try{
+var mo=document.getElementById("mo");if(!mo)return;
+var cards=mo.querySelectorAll(".mor");
+cards.forEach(function(c){try{
+var sc=c.querySelector(".sc");
+var st=sc?(sc.className.match(/p(unpaid|pending|approved)/)||[])[1]||"":"";
+c.style.display=(cur=="all"||st==cur)?"":"none";
+}catch(e){}});
+}catch(e){}}
+function paint(){try{
+var mo=document.getElementById("mo");if(!mo)return;
+var n=mo.querySelectorAll(".mor").length;
+var row=document.getElementById("rqOF");
+if(n<2){if(row)row.remove();return}
+if(!row){
+row=document.createElement("div");row.id="rqOF";
+row.style.cssText="display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 10px";
+mo.parentNode.insertBefore(row,mo);
+}
+var key=cur+"|"+(L=="ar"?"a":"e")+"|"+row.children.length;
+if(row.getAttribute("data-k")==key)return;
+row.setAttribute("data-k",key);
+row.innerHTML="";
+lbls().forEach(function(lb){try{
+var b=document.createElement("button");b.type="button";
+b.textContent=lb[1];
+b.style.cssText="border-radius:20px;padding:5px 13px;font:inherit;font-size:.8rem;cursor:pointer;border:1px solid "+(cur==lb[0]?"var(--o,#e8530e)":"var(--l,#3a2e28)")+";background:"+(cur==lb[0]?"var(--o,#e8530e)":"transparent")+";color:"+(cur==lb[0]?"#fff":"var(--m,#a89c8f)");
+b.onclick=function(){cur=lb[0];row.setAttribute("data-k","");paint();apply()};
+row.appendChild(b);
+}catch(e){}});
+apply();
+}catch(e){}}
+new MutationObserver(function(){setTimeout(paint,80)}).observe(document.body,{childList:true,subtree:true});
+setInterval(paint,2500);
+paint();
+})()}catch(e){console.warn("feat-round35",e)}
+
 /*howto*/(function(){
 var V={ar:"vid/raqeem-guide-ar.mp4",en:"vid/raqeem-guide-en.mp4"};
 Object.assign(T.ar,{hw:"كيفية الاستخدام",hwt:"شرح استخدام رقيم",hwa:"العربية",hwe:"English",hwl:"فيديو شرح مفصل لكل خطوات الموقع"});
