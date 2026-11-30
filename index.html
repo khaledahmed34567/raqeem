@@ -1390,6 +1390,30 @@ var tr0=document.getElementById("tr");
 if(tr0)new MutationObserver(function(){sync23()}).observe(tr0,{childList:true,subtree:true});
 setTimeout(sync23,1500);
 })()}catch(e){console.warn("feat-round23",e)}
+
+/* feat-round24: share-the-store card in the support section (Nov 30 build) */
+try{(function(){
+var _supR=supR;
+supR=function(){
+var r=_supR.apply(this,arguments);
+try{
+var e=document.getElementById("supi");if(!e||document.getElementById("rqshs"))return r;
+var ar=L=="ar";
+var a=document.createElement("button");a.type="button";a.id="rqshs";a.className="sic";
+a.style.cssText="cursor:pointer;background:none;width:100%;text-align:start;font:inherit;color:inherit";
+a.innerHTML='<span><b>'+(ar?"شارك المتجر":"Share the store")+'</b><small>'+(ar?"ابعت لينك رقيم لأصحابك":"Send the Raqeem link to friends")+'</small></span>';
+a.onclick=function(){try{
+var url=location.origin+location.pathname;
+function done(){var sp=a.querySelector("small");if(sp){var t0=sp.getAttribute("data-t")||sp.textContent;sp.setAttribute("data-t",t0);sp.textContent=ar?"اتنسخ اللينك":"Link copied";setTimeout(function(){sp.textContent=t0},2000)}}
+if(navigator.share){navigator.share({title:"raqeem",url:url}).catch(function(){});return}
+if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(url).then(done);return}
+var ta=document.createElement("textarea");ta.value=url;document.body.appendChild(ta);ta.select();document.execCommand("copy");ta.remove();done();
+}catch(e){}};
+e.appendChild(a);
+}catch(e){}
+return r};
+try{supR()}catch(e){}
+})()}catch(e){console.warn("feat-round24",e)}
 /* feat-round11: back-to-top button on long pages (Nov 30 build) */
 try{(function(){
 var b=document.createElement("button");b.type="button";b.id="rqtop";
