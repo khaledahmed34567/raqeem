@@ -3150,6 +3150,25 @@ var _shop190=shop;
 shop=function(){var r=_shop190.apply(this,arguments);try{paint()}catch(e){}return r};
 })()}catch(e){if(window.console)console.warn("feat-round190-raqeem",e)}
 
+/* feat-round191-raqeem: live character counter under the order note box in the cart ("12 / 200"), turns orange near the limit */
+try{(function(){
+var st=document.createElement("style");
+st.textContent="#dr .r191{display:block;margin-top:4px;text-align:end;direction:ltr;font-size:.78rem;font-weight:700;color:var(--m);font-variant-numeric:tabular-nums}#dr .r191.hi{color:var(--o)}";
+document.head.appendChild(st);
+function paint(){
+  try{
+    var n=document.getElementById("onote");if(!n||n.nextElementSibling&&n.nextElementSibling.classList.contains("r191"))return;
+    var mx=Number(n.getAttribute("maxlength"))||200;
+    var c=document.createElement("small");c.className="r191";c.setAttribute("aria-hidden","true");
+    function u(){var l=n.value.length;c.textContent=l+" / "+mx;c.classList.toggle("hi",l>=mx-20)}
+    n.addEventListener("input",u);u();
+    n.parentNode.insertBefore(c,n.nextSibling);
+  }catch(e){}
+}
+var _o191=window.openC;
+window.openC=function(){var r=_o191.apply(this,arguments);try{paint()}catch(e){}return r};
+})()}catch(e){if(window.console)console.warn("feat-round191-raqeem",e)}
+
 /*howto*/(function(){
 var V={ar:"vid/raqeem-guide-ar.mp4",en:"vid/raqeem-guide-en.mp4"};
 Object.assign(T.ar,{hw:"كيفية الاستخدام",hwt:"شرح استخدام رقيم",hwa:"العربية",hwe:"English",hwl:"فيديو شرح مفصل لكل خطوات الموقع"});
