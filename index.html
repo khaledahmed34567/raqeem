@@ -3551,6 +3551,8 @@ document.addEventListener("click",e=>{const b=e.target&&e.target.closest?e.targe
 {const M={qs:{enterkeyhint:"search"},aiQ:{enterkeyhint:"send"},tid:{enterkeyhint:"search",autocapitalize:"none",autocorrect:"off",spellcheck:"false"},cpi:{enterkeyhint:"done",autocorrect:"off",spellcheck:"false"},pmin:{enterkeyhint:"next"},pmax:{enterkeyhint:"done"}};
 const run=()=>{for(const id in M){const e=document.getElementById(id);if(!e||e.__r221)continue;e.__r221=1;const a=M[id];for(const k in a)if(!e.hasAttribute(k))e.setAttribute(k,a[k])}};
 try{new MutationObserver(run).observe(document.body,{childList:true,subtree:true})}catch(e){}run()}
+/*r222 dark native controls, and anchor jumps stop under the sticky header*/
+{if(!document.getElementById("r222css")){const s=document.createElement("style");s.id="r222css";s.textContent=":root{color-scheme:dark}html{scroll-padding-top:84px}";document.head.appendChild(s)}}
 /*howto*/(function(){
 var V={ar:"vid/raqeem-guide-ar.mp4",en:"vid/raqeem-guide-en.mp4"};
 Object.assign(T.ar,{hw:"كيفية الاستخدام",hwt:"شرح استخدام رقيم",hwa:"العربية",hwe:"English",hwl:"فيديو شرح مفصل لكل خطوات الموقع"});
