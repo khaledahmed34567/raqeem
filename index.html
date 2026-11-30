@@ -3031,6 +3031,31 @@ var _s186=shop;
 shop=function(){var r=_s186.apply(this,arguments);try{paint()}catch(e){}return r};
 })()}catch(e){if(window.console)console.warn("feat-round186-raqeem",e)}
 
+/* feat-round187-raqeem: photo counter ("2 / 4") on the product window photo, follows the arrows, swipes and thumbnails */
+try{(function(){
+var st=document.createElement("style");
+st.textContent="#mn .r187{position:absolute;bottom:10px;left:50%;transform:translateX(-50%);direction:ltr;padding:3px 11px;border-radius:20px;background:rgba(13,10,9,.78);border:1px solid var(--l);color:var(--t);font-size:.78rem;font-weight:700;line-height:1.6;pointer-events:none;font-variant-numeric:tabular-nums}";
+document.head.appendChild(st);
+function upd(){
+  try{
+    var mn=document.getElementById("mn");if(!mn)return;
+    var th=document.querySelectorAll("#pb .th > div"),n=th.length;
+    var b=mn.querySelector(".r187");
+    if(n<2){if(b)b.remove();return}
+    var at=0;for(var i=0;i<n;i++){if(th[i].classList.contains("on")){at=i;break}}
+    var s=(at+1)+" / "+n;
+    if(!b){b=document.createElement("span");b.className="r187";b.setAttribute("aria-hidden","true");mn.appendChild(b)}
+    if(b.textContent!==s)b.textContent=s;
+  }catch(e){}
+}
+function boot(){
+  var pb=document.getElementById("pb");if(!pb){setTimeout(boot,500);return}
+  new MutationObserver(upd).observe(pb,{childList:true,subtree:true,attributes:true,attributeFilter:["class"]});
+  upd();
+}
+if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",boot);else boot();
+})()}catch(e){if(window.console)console.warn("feat-round187-raqeem",e)}
+
 /*howto*/(function(){
 var V={ar:"vid/raqeem-guide-ar.mp4",en:"vid/raqeem-guide-en.mp4"};
 Object.assign(T.ar,{hw:"كيفية الاستخدام",hwt:"شرح استخدام رقيم",hwa:"العربية",hwe:"English",hwl:"فيديو شرح مفصل لكل خطوات الموقع"});
