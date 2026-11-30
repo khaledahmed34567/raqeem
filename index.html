@@ -2673,6 +2673,39 @@ a.addEventListener("focus",txt);
 document.body.insertBefore(a,document.body.firstChild);
 })()}catch(e){if(window.console)console.warn("feat-round176-raqeem",e)}
 
+/* feat-round177-raqeem: product photos get a text label for screen readers */
+try{(function(){
+var tm=0;
+function label(id){
+  try{
+    var p=prods.find(function(x){return x&&x.id==id});
+    if(!p)return "";
+    var n=typeof nm==="function"?nm(p,"name"):p.name;
+    return n?String(n):"";
+  }catch(e){return ""}
+}
+function sweep(){
+  tm=0;
+  try{
+    var cards=document.querySelectorAll('[onclick*="showP("]');
+    for(var i=0;i<cards.length;i++){
+      var c=cards[i],m=/showP\(\\?'([^'\\]+)/.exec(c.getAttribute("onclick")||"");
+      if(!m)continue;
+      var ph=c.querySelector(".ph");
+      if(!ph||ph.getAttribute("data-r177"))continue;
+      var t=label(m[1]);
+      if(!t)continue;
+      ph.setAttribute("data-r177","1");
+      if(!ph.hasAttribute("role"))ph.setAttribute("role","img");
+      if(!ph.hasAttribute("aria-label"))ph.setAttribute("aria-label",t);
+    }
+  }catch(x){}
+}
+function later(){if(!tm)tm=setTimeout(sweep,200)}
+try{new MutationObserver(later).observe(document.body,{childList:true,subtree:true})}catch(e){}
+setTimeout(sweep,800);
+})()}catch(e){if(window.console)console.warn("feat-round177-raqeem",e)}
+
 /*howto*/(function(){
 var V={ar:"vid/raqeem-guide-ar.mp4",en:"vid/raqeem-guide-en.mp4"};
 Object.assign(T.ar,{hw:"كيفية الاستخدام",hwt:"شرح استخدام رقيم",hwa:"العربية",hwe:"English",hwl:"فيديو شرح مفصل لكل خطوات الموقع"});
