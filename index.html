@@ -1451,6 +1451,32 @@ if(v&&!shown)nn.textContent=ar?"لا توجد طلبات مطابقة":"No match
 new MutationObserver(ensure).observe(document.body,{childList:true,subtree:true});
 ensure();
 })()}catch(e){console.warn("feat-round25",e)}
+
+/* feat-round26: order progress bar on each order card (Nov 30 build) */
+try{(function(){
+function paint(){try{
+var mo=document.getElementById("mo");if(!mo)return;
+var cards=mo.querySelectorAll(".mor");
+cards.forEach(function(c){
+if(c.querySelector(".rqpg"))return;
+var b=c.querySelector('button[onclick^="showInv("]');if(!b)return;
+var m=/showInv\('([^']+)'/.exec(b.getAttribute("onclick")||"");if(!m)return;
+var o=window.MO&&window.MO[m[1]];if(!o||o.canceled)return;
+var st=+o.status||0;if(st<0)st=0;if(st>3)st=3;
+var pct=Math.round((st+1)/4*100);
+var d=document.createElement("div");d.className="rqpg";
+d.style.cssText="height:6px;border-radius:4px;background:var(--l);overflow:hidden;margin:8px 0 2px";
+d.setAttribute("role","progressbar");d.setAttribute("aria-valuenow",String(pct));d.setAttribute("aria-valuemin","0");d.setAttribute("aria-valuemax","100");
+var i=document.createElement("i");
+i.style.cssText="display:block;height:100%;border-radius:4px;width:"+pct+"%;background:"+(st==3?"#4cc38a":"var(--o)")+";transition:width .4s";
+d.appendChild(i);
+var mrs=c.querySelector(".mrs");
+if(mrs&&mrs.nextSibling)c.insertBefore(d,mrs.nextSibling);else c.appendChild(d);
+});
+}catch(e){}}
+new MutationObserver(paint).observe(document.body,{childList:true,subtree:true});
+paint();
+})()}catch(e){console.warn("feat-round26",e)}
 /* feat-round11: back-to-top button on long pages (Nov 30 build) */
 try{(function(){
 var b=document.createElement("button");b.type="button";b.id="rqtop";
