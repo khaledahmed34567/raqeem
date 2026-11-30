@@ -2016,6 +2016,34 @@ if(cb&&!cb.getAttribute("title"))cb.setAttribute("title",(L=="ar"?"السلة (�
 }catch(x){}
 })()}catch(e){console.warn("feat-round44",e)}
 
+/* feat-round45: copy all my order numbers at once (Nov 30 build) */
+try{(function(){
+function ids(){
+try{
+var m=window.MO||{};return Object.keys(m).filter(function(k){return k&&String(k).trim()});
+}catch(e){return[]}
+}
+function paint(){try{
+var box=document.getElementById("mo");if(!box)return;
+var host=document.getElementById("rqMoCopy");
+var list=ids();
+if(!list.length){if(host)host.remove();return}
+if(host)return;
+var b=document.createElement("button");
+b.type="button";b.id="rqMoCopy";b.className="btn g";
+b.style.cssText="margin:0 0 12px;padding:7px 14px;font-size:.82rem";
+b.textContent=(L=="ar"?"نسخ أرقام الطلبات ("+list.length+")":"Copy order numbers ("+list.length+")");
+b.onclick=function(){try{
+var t=ids().join("\n");
+if(typeof cpy=="function")cpy(t);
+else if(navigator.clipboard)navigator.clipboard.writeText(t).then(function(){toast(L=="ar"?"تم النسخ":"Copied")}).catch(function(){});
+}catch(e){}};
+box.parentNode.insertBefore(b,box);
+}catch(e){}}
+try{new MutationObserver(paint).observe(document.body,{childList:true,subtree:true})}catch(e){}
+setTimeout(paint,900);setTimeout(paint,2500);
+})()}catch(e){console.warn("feat-round45",e)}
+
 /*howto*/(function(){
 var V={ar:"vid/raqeem-guide-ar.mp4",en:"vid/raqeem-guide-en.mp4"};
 Object.assign(T.ar,{hw:"كيفية الاستخدام",hwt:"شرح استخدام رقيم",hwa:"العربية",hwe:"English",hwl:"فيديو شرح مفصل لكل خطوات الموقع"});
