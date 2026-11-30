@@ -2824,6 +2824,50 @@ try{
 }catch(e){}
 })()}catch(e){if(window.console)console.warn("feat-round180-raqeem",e)}
 
+/* feat-round181-raqeem: active filters bar above the products, each filter is a chip you can remove, plus clear all */
+try{(function(){
+var X='<svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>';
+var st=document.createElement("style");
+st.textContent="#r181{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:0 0 14px}#r181 .r181l{font-size:.82rem;font-weight:700;color:var(--m)}#r181 button{display:inline-flex;align-items:center;gap:7px;font:inherit;font-size:.84rem;font-weight:600;color:var(--t);background:var(--p);border:1px solid var(--bd,var(--l));border-radius:30px;padding:5px 12px;cursor:pointer;transition:border-color .2s,color .2s}#r181 button:hover{border-color:var(--o)}#r181 button:focus-visible{outline:2px solid var(--o);outline-offset:2px}#r181 button svg{opacity:.7}#r181 button:hover svg{opacity:1;color:var(--o)}#r181 button.r181c{background:none;border-color:transparent;color:var(--o);padding-inline:6px}#r181 button.r181c:hover{text-decoration:underline}";
+document.head.appendChild(st);
+function list(){
+  var ar=L=="ar",a=[];
+  if(cat!="all"){var c=cats.find(function(x){return x.id==cat});a.push([ar?"القسم":"Category",c?nm(c,"name"):cat,function(){cat="all"}])}
+  if(offO)a.push([null,ar?"العروض":"Offers",function(){offO=false}]);
+  if(favO)a.push([null,ar?"المفضلة":"Favorites",function(){favO=false}]);
+  if(avO)a.push([null,ar?"المتوفر":"In stock",function(){avO=false}]);
+  if(btO)a.push([null,ar?"طلبتها قبل كده":"Bought before",function(){btO=false}]);
+  if(PLO>0||PHI>0){var s=PLO>0&&PHI>0?PLO+" - "+PHI:PLO>0?(ar?"من ":"From ")+PLO:(ar?"حتى ":"Up to ")+PHI;a.push([ar?"السعر":"Price",s+" "+t("egp"),function(){PLO=0;PHI=0;$("pmin").value="";$("pmax").value=""}])}
+  if(q)a.push([ar?"بحث":"Search",q,function(){q="";var i=$("qs");if(i)i.value=""}]);
+  return a;
+}
+function paint(){
+  try{
+    var old=document.getElementById("r181");if(old)old.remove();
+    var g=document.getElementById("grid");if(!g||!g.parentNode)return;
+    var a=list();if(!a.length)return;
+    var ar=L=="ar",d=document.createElement("div");d.id="r181";d.setAttribute("role","group");d.setAttribute("aria-label",ar?"الفلاتر المفعّلة":"Active filters");
+    var l=document.createElement("span");l.className="r181l";l.textContent=ar?"الفلاتر:":"Filters:";d.appendChild(l);
+    a.forEach(function(x,i){
+      var b=document.createElement("button");b.type="button";b.setAttribute("data-i",i);
+      b.setAttribute("aria-label",(ar?"إزالة ":"Remove ")+(x[0]?x[0]+": ":"")+x[1]);
+      b.innerHTML=(x[0]?"<span style=\"color:var(--m)\"></span>":"")+"<span></span>"+X;
+      var sp=b.querySelectorAll("span");if(x[0])sp[0].textContent=x[0]+":";sp[sp.length-1].textContent=x[1];
+      d.appendChild(b);
+    });
+    if(a.length>1){var c=document.createElement("button");c.type="button";c.className="r181c";c.setAttribute("data-all","1");c.textContent=ar?"مسح الكل":"Clear all";d.appendChild(c)}
+    d.addEventListener("click",function(e){
+      var b=e.target&&e.target.closest?e.target.closest("button"):null;if(!b)return;
+      if(b.getAttribute("data-all")){try{clr()}catch(x){}return}
+      var f=list()[Number(b.getAttribute("data-i"))];if(f){f[2]();shop()}
+    });
+    g.parentNode.insertBefore(d,g);
+  }catch(e){}
+}
+var _shop181=shop;
+shop=function(){var r=_shop181.apply(this,arguments);try{paint()}catch(e){}return r};
+})()}catch(e){if(window.console)console.warn("feat-round181-raqeem",e)}
+
 /*howto*/(function(){
 var V={ar:"vid/raqeem-guide-ar.mp4",en:"vid/raqeem-guide-en.mp4"};
 Object.assign(T.ar,{hw:"كيفية الاستخدام",hwt:"شرح استخدام رقيم",hwa:"العربية",hwe:"English",hwl:"فيديو شرح مفصل لكل خطوات الموقع"});
