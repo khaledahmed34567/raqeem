@@ -1313,6 +1313,32 @@ b.appendChild(btn);
 }catch(e){}
 return r};
 })()}catch(e){console.warn("feat-round20",e)}
+
+/* feat-round21: quick stats line on the account page - orders, approved total, favorites (Nov 30 build) */
+try{(function(){
+var _av=window.authView;
+if(!_av)return;
+window.authView=function(m){
+var r=_av.apply(this,arguments);
+try{
+if(m!="account")return r;
+var b=document.getElementById("ub");if(!b||document.getElementById("rqst"))return r;
+var ar=L=="ar";
+var d=document.createElement("div");d.id="rqst";
+d.style.cssText="margin-top:12px;padding:10px 12px;border:1px solid rgba(255,255,255,.12);border-radius:14px;background:rgba(255,255,255,.03);font-size:.85rem;color:var(--m);text-align:center";
+d.textContent=ar?"جاري حساب إحصائياتك...":"Crunching your stats...";
+b.appendChild(d);
+Promise.resolve(myO()).then(function(os){
+os=os||[];
+var n=os.length,sum=0;
+os.forEach(function(o){if(o&&o.payStatus=="approved"&&typeof o.total=="number")sum+=o.total});
+var wl=0;try{wl=(WL||[]).length}catch(e){}
+var parts=ar?["طلباتك: "+n,"مشترياتك المؤكدة: "+sum+" "+t("egp"),"مفضلتك: "+wl+" "+(wl==1?"منتج":"منتجات")]:["Orders: "+n,"Approved purchases: "+sum+" "+t("egp"),"Favorites: "+wl];
+d.textContent=parts.join(" • ");
+}).catch(function(){try{d.remove()}catch(e){}});
+}catch(e){}
+return r};
+})()}catch(e){console.warn("feat-round21",e)}
 /* feat-round11: back-to-top button on long pages (Nov 30 build) */
 try{(function(){
 var b=document.createElement("button");b.type="button";b.id="rqtop";
