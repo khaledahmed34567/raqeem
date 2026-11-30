@@ -1282,6 +1282,37 @@ g.parentNode.insertBefore(d,g);
 var _shop19=shop;
 shop=function(){var r=_shop19.apply(this,arguments);try{bsStrip()}catch(e){}return r};
 })()}catch(e){console.warn("feat-round19",e)}
+
+/* feat-round20: "download my data" button on the account page - profile + orders as a JSON file (Nov 30 build) */
+try{(function(){
+var _av=window.authView;
+if(!_av)return;
+window.authView=function(m){
+var r=_av.apply(this,arguments);
+try{
+if(m!="account")return r;
+if(document.getElementById("rqexp"))return r;
+var b=document.getElementById("ub");if(!b)return r;
+var ar=L=="ar";
+var btn=document.createElement("button");btn.type="button";btn.id="rqexp";btn.className="btn g";
+btn.style.cssText="width:100%;margin-top:12px";
+btn.textContent=ar?"حمّل بياناتي (ملف)":"Download my data (file)";
+btn.onclick=function(){try{
+btn.disabled=true;
+Promise.resolve(myO()).then(function(orders){
+var data={exportedAt:new Date().toISOString(),profile:prof||null,orders:orders||[]};
+var blob=new Blob([JSON.stringify(data,null,2)],{type:"application/json"});
+var a=document.createElement("a");a.href=URL.createObjectURL(blob);
+a.download="raqeem-data-"+new Date().toISOString().slice(0,10)+".json";
+document.body.appendChild(a);a.click();a.remove();
+setTimeout(function(){try{URL.revokeObjectURL(a.href)}catch(e){}},3000);
+btn.disabled=false;
+}).catch(function(){btn.disabled=false;toast(ar?"تعذر تجهيز الملف":"Could not prepare the file")});
+}catch(e){btn.disabled=false}};
+b.appendChild(btn);
+}catch(e){}
+return r};
+})()}catch(e){console.warn("feat-round20",e)}
 /* feat-round11: back-to-top button on long pages (Nov 30 build) */
 try{(function(){
 var b=document.createElement("button");b.type="button";b.id="rqtop";
