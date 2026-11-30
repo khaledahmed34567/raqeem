@@ -1262,6 +1262,26 @@ else if(!i&&pend())toast(ar?"كود الخصم جاهز: "+code+" - أضف من�
 }catch(e){}
 },400);
 })()}catch(e){console.warn("feat-round18",e)}
+
+/* feat-round19: restock watchlist strip above the product grid - see and remove watched products (Nov 30 build) */
+try{(function(){
+function bsStrip(){
+try{
+var g=document.getElementById("grid");if(!g)return;
+var old=document.getElementById("rqbsw");if(old)old.remove();
+if(!LD)return;
+var ar=L=="ar";
+var l=bsList().map(function(id){return prods.find(function(x){return x.id==id})}).filter(function(p){return p&&(soldO(p.id)||stN(p)===null)});
+if(!l.length)return;
+var d=document.createElement("div");d.id="rqbsw";
+d.style.cssText="margin:10px 0 4px;padding:10px 12px;border:1px solid rgba(255,255,255,.12);border-radius:14px;background:rgba(255,255,255,.03);display:flex;flex-wrap:wrap;align-items:center;gap:8px;font-size:.85rem";
+d.innerHTML='<b style="color:var(--m)">'+(ar?"هنبهك لما يرجع:":"Watching for restock:")+'</b>'+l.map(function(p){return '<span style="display:inline-flex;align-items:center;gap:6px;border:1px solid rgba(255,255,255,.14);border-radius:999px;padding:3px 10px">'+esc(nm(p,"name"))+'<button type="button" data-un="'+p.id+'" aria-label="'+(ar?"إلغاء التنبيه":"Remove")+'" style="background:none;border:0;color:var(--m);cursor:pointer;font-size:1rem;line-height:1">&times;</button></span>'}).join("");
+d.addEventListener("click",function(e){var id=e.target&&e.target.getAttribute&&e.target.getAttribute("data-un");if(!id)return;try{localStorage.setItem("rq_bs",JSON.stringify(bsList().filter(function(x){return x!=id})));bsStrip();toast(ar?"اتلغى التنبيه":"Alert removed")}catch(e2){}});
+g.parentNode.insertBefore(d,g);
+}catch(e){}}
+var _shop19=shop;
+shop=function(){var r=_shop19.apply(this,arguments);try{bsStrip()}catch(e){}return r};
+})()}catch(e){console.warn("feat-round19",e)}
 /* feat-round11: back-to-top button on long pages (Nov 30 build) */
 try{(function(){
 var b=document.createElement("button");b.type="button";b.id="rqtop";
