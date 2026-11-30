@@ -1894,6 +1894,31 @@ if(window.showP){var o=window.showP;window.showP=function(){cur=0;lastSig="";var
 setTimeout(watch,700);setTimeout(watch,2500);
 })()}catch(e){console.warn("feat-round39",e)}
 
+/* feat-round40: remember the last tracking number and prefill it (Nov 30 build) */
+try{(function(){
+function fill(){try{
+var o=document.getElementById("ovT");if(!o||!o.classList.contains("on"))return;
+var t=document.getElementById("tid");if(!t||String(t.value).trim())return;
+var v=localStorage.getItem("rq_lasttrk")||"";
+if(v)t.value=v;
+}catch(e){}}
+function wrapTrk(){try{
+if(typeof window.trk!="function"||window.trk.__rq40)return;
+var o=window.trk;
+var f=function(id){
+try{
+var v=(typeof id=="string"&&id)?id:(document.getElementById("tid")?document.getElementById("tid").value:"");
+v=String(v||"").trim();
+if(v)localStorage.setItem("rq_lasttrk",v);
+}catch(e){}
+return o.apply(this,arguments)};
+f.__rq40=1;window.trk=f;
+}catch(e){}}
+wrapTrk();setTimeout(wrapTrk,1500);setTimeout(wrapTrk,4000);
+try{var ov=document.getElementById("ovT");if(ov)new MutationObserver(fill).observe(ov,{attributes:true,attributeFilter:["class"]})}catch(e){}
+setInterval(fill,1500);
+})()}catch(e){console.warn("feat-round40",e)}
+
 /*howto*/(function(){
 var V={ar:"vid/raqeem-guide-ar.mp4",en:"vid/raqeem-guide-en.mp4"};
 Object.assign(T.ar,{hw:"كيفية الاستخدام",hwt:"شرح استخدام رقيم",hwa:"العربية",hwe:"English",hwl:"فيديو شرح مفصل لكل خطوات الموقع"});
