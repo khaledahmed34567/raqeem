@@ -1663,6 +1663,41 @@ if(gr&&window.MutationObserver){new MutationObserver(function(){setTimeout(rqBad
 setTimeout(rqBadges,1200);
 })()}catch(e){console.warn("feat-round33",e)}
 
+/* feat-round34: undo after clearing the cart (Nov 30 build) */
+try{(function(){
+var pend=null,last=null,tmr=null,bar=null;
+function hideU(){if(tmr){clearTimeout(tmr);tmr=null}if(bar)bar.style.display="none";last=null}
+function ensureU(){if(bar)return;
+bar=document.createElement("div");bar.id="rqUndoC";
+bar.style.cssText="position:fixed;bottom:14px;left:50%;transform:translateX(-50%);z-index:9999;display:none;align-items:center;gap:12px;background:var(--in,#211813);color:var(--t,#e9e6e1);border:1px solid var(--bd,#43342b);border-radius:14px;padding:10px 14px;box-shadow:0 8px 26px rgba(0,0,0,.5);font-size:.9rem;max-width:94vw";
+bar.innerHTML='<span id="rqUndoCT" style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:60vw"></span><button type="button" id="rqUndoCB" style="flex:0 0 auto;background:var(--o,#e8530e);color:#fff;border:0;border-radius:10px;padding:7px 16px;font:inherit;font-weight:700;cursor:pointer"></button>';
+document.body.appendChild(bar);
+document.getElementById("rqUndoCB").addEventListener("click",function(){try{
+if(!last)return;
+cart=last.map(function(c){return{id:c.id,q:c.q}});
+save();
+try{var dr=document.getElementById("dr");if(dr&&dr.classList.contains("on"))openC()}catch(e){}
+hideU();
+toast(L=="ar"?"رجعت سلتك زي ما كانت":"Your cart is back as it was");
+}catch(e){}});
+}
+function showU(){try{
+ensureU();
+document.getElementById("rqUndoCT").textContent=L=="ar"?"اتفرغت السلة":"Cart cleared";
+document.getElementById("rqUndoCB").textContent=L=="ar"?"تراجع":"Undo";
+bar.style.display="flex";
+if(tmr)clearTimeout(tmr);
+tmr=setTimeout(hideU,8000);
+}catch(e){}}
+var orig=window.clrC;
+if(typeof orig=="function"){window.clrC=function(){try{
+if(cart&&cart.length){pend=cart.map(function(c){return{id:c.id,q:c.q}})}
+}catch(e){}return orig.apply(this,arguments)}}
+setInterval(function(){try{
+if(pend&&(!cart||cart.length===0)){last=pend;pend=null;showU()}
+}catch(e){}},700);
+})()}catch(e){console.warn("feat-round34",e)}
+
 /*howto*/(function(){
 var V={ar:"vid/raqeem-guide-ar.mp4",en:"vid/raqeem-guide-en.mp4"};
 Object.assign(T.ar,{hw:"كيفية الاستخدام",hwt:"شرح استخدام رقيم",hwa:"العربية",hwe:"English",hwl:"فيديو شرح مفصل لكل خطوات الموقع"});
