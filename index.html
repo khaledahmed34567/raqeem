@@ -3700,6 +3700,35 @@ if(pb)new MutationObserver(function(){build()}).observe(pb,{childList:true});
 if(o){o.addEventListener("scroll",vis,{passive:true});new MutationObserver(function(){build()}).observe(o,{attributes:true,attributeFilter:["class"]})}
 })()}catch(e){if(window.console)console.warn("rq228",e)}
 
+/*rq229 cart add-ons strip*/
+try{(function(){
+function el(i){return document.getElementById(i)}
+function css(){if(el("rqCSCss"))return;var s=document.createElement("style");s.id="rqCSCss";
+s.textContent="#rqCS .card{cursor:default}#rqCS .ci{padding:10px}#rqCS .ci h3{font-size:.85rem;margin:0 0 4px}#rqCS .pr{font-size:.85rem}#rqCS .pr s{color:var(--m);margin-inline-start:6px;font-size:.78rem}#rqCS .btn{width:100%;margin-top:8px;padding:7px 0;font-size:.85rem}";
+document.head.appendChild(s)}
+function pick(){
+var inC={},cc={};cart.forEach(function(c){inC[c.id]=1;var p=prods.find(function(x){return x.id==c.id});if(p&&p.cat)cc[p.cat]=1});
+var l=prods.filter(function(p){return !inC[p.id]&&!soldO(p.id)&&pr(p)>0});
+l.sort(function(a,b){var ka=cc[a.cat]?1:0,kb=cc[b.cat]?1:0;if(ka!=kb)return kb-ka;return(b.disc||0)-(a.disc||0)});
+return l.slice(0,6)}
+function build(){try{
+var cb=el("cb");if(!cb)return;
+var old=el("rqCS"),rows=cb.querySelectorAll(".li");
+if(!rows.length||!cart.length){if(old)old.remove();return}
+if(old)return;
+var l=pick();if(l.length<2)return;
+css();
+var A=L=="ar",h='<h3>'+(A?"يكمل طلبك":"Goes well with your order")+'</h3><div class="hs">';
+l.forEach(function(p){h+='<div class="card" data-id="'+esc(p.id)+'"><div class="ph" style="background-image:url(\''+String(p.img||"").replace(/['"\\()]/g,"")+'\')">'+(p.disc?'<span class="bd">-'+p.disc+'%</span>':'')+'</div><div class="ci"><h3>'+esc(nm(p,"name"))+'</h3><div class="pr">'+pr(p)+' '+t("egp")+(p.disc?'<s>'+p.price+'</s>':'')+'</div><button type="button" class="btn g" data-a="1">'+(A?"أضف":"Add")+'</button></div></div>'});
+h+='</div>';
+var d=document.createElement("div");d.id="rqCS";d.className="rel";d.innerHTML=h;
+d.addEventListener("click",function(e){var b=e.target.closest("button[data-a]");if(!b)return;var id=b.closest(".card").getAttribute("data-id");
+var n=cart.length;window.qadd(id,b);setTimeout(function(){window.openC()},60)});
+var last=rows[rows.length-1];last.parentNode.insertBefore(d,last.nextSibling);
+}catch(e){}}
+var cb=el("cb");if(cb)new MutationObserver(function(){build()}).observe(cb,{childList:true});
+})()}catch(e){if(window.console)console.warn("rq229",e)}
+
 /*howto*/(function(){
 var V={ar:"vid/raqeem-guide-ar.mp4",en:"vid/raqeem-guide-en.mp4"};
 Object.assign(T.ar,{hw:"كيفية الاستخدام",hwt:"شرح استخدام رقيم",hwa:"العربية",hwe:"English",hwl:"فيديو شرح مفصل لكل خطوات الموقع"});
