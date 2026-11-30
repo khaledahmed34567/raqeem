@@ -3525,6 +3525,14 @@ setTimeout(load,1200);
 const chk=()=>{const n=document.getElementById("onote");if(!n||n.__r216)return;n.__r216=1;try{const d=JSON.parse(localStorage.getItem(K)||"null");if(!d)return;if(typeof d.v!="string"||!d.v||Date.now()-d.t>2592e5||d.s!==sig()||!sig()){localStorage.removeItem(K);return}if(!n.value)n.value=d.v.slice(0,200)}catch(e){}};
 document.addEventListener("input",e=>{const n=e.target;if(!n||n.id!="onote")return;try{if(n.value.trim())localStorage.setItem(K,JSON.stringify({v:n.value,s:sig(),t:Date.now()}));else localStorage.removeItem(K)}catch(x){}});
 try{new MutationObserver(chk).observe(document.body,{childList:true,subtree:true})}catch(e){}chk()}
+/*r217 review comment kept as a draft per product*/
+{const K="rq_rcdraft";let hold=0;
+const pid=n=>{try{const b=n.parentNode.querySelector('button[onclick*="sendR("]'),m=b&&/sendR\('([^']+)'/.exec(b.getAttribute("onclick")||"");return m?m[1]:""}catch(e){return""}};
+const rm=()=>{try{localStorage.removeItem(K)}catch(e){}};
+const chk=()=>{const n=document.getElementById("rc");if(!n||n.__r217)return;n.__r217=1;if(Date.now()<hold)return;const p=pid(n);if(!p)return;try{const d=JSON.parse(localStorage.getItem(K)||"null");if(!d)return;if(d.p!==p||typeof d.v!="string"||!d.v||Date.now()-d.t>6048e5){if(d.p===p)rm();return}if(!n.value)n.value=d.v.slice(0,1000)}catch(e){rm()}};
+document.addEventListener("input",e=>{const n=e.target;if(!n||n.id!="rc")return;const p=pid(n);if(!p)return;try{if(n.value.trim())localStorage.setItem(K,JSON.stringify({p:p,v:n.value,t:Date.now()}));else rm()}catch(x){}});
+document.addEventListener("click",e=>{const b=e.target&&e.target.closest?e.target.closest('button[onclick*="sendR("]'):null;if(!b)return;hold=Date.now()+6000;[1500,5000].forEach(ms=>setTimeout(()=>{const n=document.getElementById("rc");if(!n||!n.value.trim())rm()},ms))},true);
+try{new MutationObserver(chk).observe(document.body,{childList:true,subtree:true})}catch(e){}chk()}
 /*howto*/(function(){
 var V={ar:"vid/raqeem-guide-ar.mp4",en:"vid/raqeem-guide-en.mp4"};
 Object.assign(T.ar,{hw:"كيفية الاستخدام",hwt:"شرح استخدام رقيم",hwa:"العربية",hwe:"English",hwl:"فيديو شرح مفصل لكل خطوات الموقع"});
