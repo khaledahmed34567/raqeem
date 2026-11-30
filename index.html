@@ -3226,6 +3226,21 @@ if(document.hidden){var m=msg();if(!m||saved!==null)return;saved=document.title;
 else if(saved!==null){if(document.title===mine)document.title=saved;saved=null;mine=""}
 }catch(e){}});
 })()}catch(e){if(window.console)console.warn("feat-round195-raqeem",e)}
+/* feat-round196-raqeem: remember the price range (min / max) between visits (Nov 30 build) */
+try{(function(){
+var K="rq_pr",done=false;
+function restore(){done=true;try{
+var a=JSON.parse(localStorage.getItem(K)||"null");if(!Array.isArray(a))return;
+var lo=Math.floor(+a[0])||0,hi=Math.floor(+a[1])||0;
+if(lo<0||hi<0||lo>1e7||hi>1e7||(hi&&lo>hi)||(!lo&&!hi))return;
+PLO=lo;PHI=hi;var x=$("pmin"),y=$("pmax");if(x)x.value=lo?lo:"";if(y)y.value=hi?hi:"";
+}catch(e){}}
+function save(){try{
+if(PLO>0||PHI>0)localStorage.setItem(K,JSON.stringify([PLO,PHI]));else localStorage.removeItem(K);
+}catch(e){}}
+var _s196=shop;
+shop=function(){if(!done)restore();var r=_s196.apply(this,arguments);save();return r};
+})()}catch(e){if(window.console)console.warn("feat-round196-raqeem",e)}
 /*howto*/(function(){
 var V={ar:"vid/raqeem-guide-ar.mp4",en:"vid/raqeem-guide-en.mp4"};
 Object.assign(T.ar,{hw:"كيفية الاستخدام",hwt:"شرح استخدام رقيم",hwa:"العربية",hwe:"English",hwl:"فيديو شرح مفصل لكل خطوات الموقع"});
