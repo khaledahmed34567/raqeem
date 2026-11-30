@@ -2346,7 +2346,76 @@ var t=setInterval(function(){
 setTimeout(function(){try{check()}catch(e){}},1500);
 })()}catch(e){if(window.console)console.warn("feat-round167-raqeem",e)}
 
-
+/* feat-round168-raqeem: recently viewed products inside the empty cart (Nov 30 build) */
+try{(function(){
+var last="";
+function ar(){try{return (document.documentElement.lang||"").slice(0,2)==="ar"||document.body.classList.contains("ar")}catch(e){return true}}
+function tr(a,b){try{return ar()?a:b}catch(e){return a}}
+function rvIds(){
+  try{var a=JSON.parse(localStorage.getItem("rq_rv")||"[]");return Array.isArray(a)?a.filter(function(x){return typeof x=="string"}):[]}catch(e){return[]}
+}
+function priceOf(p){
+  try{if(typeof pr=="function")return pr(p)+" "+(typeof t=="function"?t("egp"):"ج.م")}catch(e){}
+  try{return (p.price||"")+" "+(typeof t=="function"?t("egp"):"ج.م")}catch(e){return ""}
+}
+function nameOf(p){
+  try{if(typeof nm=="function")return nm(p,"name")}catch(e){}
+  return (p&&p.name)||"";
+}
+function clean(x){return String(x==null?"":x).replace(/[<>]/g,"")}
+function safeUrl(u){return String(u==null?"":u).replace(/['"\\()\s]/g,"")}
+function paint(){
+  try{
+    var cb=document.getElementById("cb");if(!cb)return;
+    var list=null;
+    try{if(typeof prods!="undefined"&&prods&&prods.length)list=prods}catch(e){}
+    var emptyTxt=typeof t=="function"?t("empty"):"السلة فاضية";
+    var isEmpty=!!cb.querySelector("p")&&cb.textContent.indexOf(emptyTxt)>-1;
+    var ids=[];
+    if(isEmpty&&list){
+      ids=rvIds().filter(function(id,ix,a){return a.indexOf(id)===ix&&list.some(function(p){return p&&p.id===id})}).slice(0,4);
+    }
+    var sig=(isEmpty?1:0)+"|"+ids.join(",")+"|"+rvIds().join(",")+"|"+(cb.querySelector("#rqRvMini")?1:0);
+    if(sig===last)return;
+    last=sig;
+    var old=document.getElementById("rqRvMini");
+    if(old)old.remove();
+    if(!ids.length)return;
+    var box=document.createElement("div");
+    box.id="rqRvMini";
+    box.style.cssText="margin-top:16px;border-top:1px solid var(--l,#2a2521);padding-top:12px";
+    var h='<div style="font-size:12.5px;color:var(--m,#8b8073);margin-bottom:8px">'+tr("شوهدت مؤخرًا","Recently viewed")+'</div>';
+    h+=ids.map(function(id){
+      var p=list.filter(function(x){return x&&x.id===id})[0]||{};
+      return '<button type="button" data-p="'+clean(id)+'" style="display:flex;gap:10px;align-items:center;width:100%;text-align:start;background:transparent;border:0;border-radius:10px;padding:6px 4px;cursor:pointer;color:inherit;font-family:inherit">'
+        +'<span style="width:40px;height:40px;border-radius:8px;flex:none;background-image:url(\''+safeUrl(p.img)+'\');background-size:cover;background-position:center;background-color:var(--l,#221d19)"></span>'
+        +'<span style="flex:1;min-width:0"><b style="display:block;font-size:12.5px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">'+clean(nameOf(p))+'</b>'
+        +'<small style="color:var(--m,#8b8073);font-size:11.5px">'+clean(priceOf(p))+'</small></span></button>';
+    }).join("");
+    box.innerHTML=h;
+    box.addEventListener("click",function(ev){
+      try{
+        var b=ev.target&&ev.target.closest?ev.target.closest("button[data-p]"):null;
+        if(!b)return;
+        var id=b.getAttribute("data-p");
+        try{cl("dr")}catch(e){}
+        try{showP(id)}catch(e){try{if(typeof window.showP=="function")window.showP(id)}catch(e2){}}
+      }catch(e){}
+    },false);
+    cb.appendChild(box);
+  }catch(e){}
+}
+var qd=0;
+function queue(){if(qd)return;try{qd=setTimeout(function(){qd=0;paint()},40)}catch(e){qd=0;paint()}}
+function hook(){
+  try{
+    var cb=document.getElementById("cb");
+    if(cb)new MutationObserver(queue).observe(cb,{childList:true,subtree:true});
+  }catch(e){}
+}
+if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",hook);else hook();
+setTimeout(queue,1200);
+})()}catch(e){if(window.console)console.warn("feat-round168-raqeem",e)}
 /*howto*/(function(){
 var V={ar:"vid/raqeem-guide-ar.mp4",en:"vid/raqeem-guide-en.mp4"};
 Object.assign(T.ar,{hw:"كيفية الاستخدام",hwt:"شرح استخدام رقيم",hwa:"العربية",hwe:"English",hwl:"فيديو شرح مفصل لكل خطوات الموقع"});
