@@ -1339,6 +1339,27 @@ d.textContent=parts.join(" • ");
 }catch(e){}
 return r};
 })()}catch(e){console.warn("feat-round21",e)}
+
+/* feat-round22: favorites value strip when the favorites filter is on (Nov 30 build) */
+try{(function(){
+function fvStrip(){
+try{
+var g=document.getElementById("grid");if(!g)return;
+var old=document.getElementById("rqfvt");if(old)old.remove();
+if(!LD||!favO)return;
+var ar=L=="ar";
+var l=(WL||[]).map(function(id){return prods.find(function(x){return x.id==id})}).filter(Boolean);
+if(!l.length)return;
+var tot=0,save=0;
+l.forEach(function(p){tot+=pr(p);if(p.disc)save+=p.price-pr(p)});
+var d=document.createElement("div");d.id="rqfvt";
+d.style.cssText="margin:10px 0 4px;padding:10px 12px;border:1px solid rgba(255,255,255,.12);border-radius:14px;background:rgba(255,255,255,.03);font-size:.85rem;color:var(--m);text-align:center";
+d.textContent=ar?("مفضلتك: "+l.length+" "+(l.length==1?"منتج":"منتجات")+" • الإجمالي: "+tot+" "+t("egp")+(save>0?" • هتوفر "+save+" "+t("egp"):"")):("Favorites: "+l.length+" • Total: "+tot+" "+t("egp")+(save>0?" • You save "+save+" "+t("egp"):""));
+g.parentNode.insertBefore(d,g);
+}catch(e){}}
+var _s22=shop;
+shop=function(){var r=_s22.apply(this,arguments);try{fvStrip()}catch(e){}return r};
+})()}catch(e){console.warn("feat-round22",e)}
 /* feat-round11: back-to-top button on long pages (Nov 30 build) */
 try{(function(){
 var b=document.createElement("button");b.type="button";b.id="rqtop";
