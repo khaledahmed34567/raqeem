@@ -3533,6 +3533,13 @@ const chk=()=>{const n=document.getElementById("rc");if(!n||n.__r217)return;n.__
 document.addEventListener("input",e=>{const n=e.target;if(!n||n.id!="rc")return;const p=pid(n);if(!p)return;try{if(n.value.trim())localStorage.setItem(K,JSON.stringify({p:p,v:n.value,t:Date.now()}));else rm()}catch(x){}});
 document.addEventListener("click",e=>{const b=e.target&&e.target.closest?e.target.closest('button[onclick*="sendR("]'):null;if(!b)return;hold=Date.now()+6000;[1500,5000].forEach(ms=>setTimeout(()=>{const n=document.getElementById("rc");if(!n||!n.value.trim())rm()},ms))},true);
 try{new MutationObserver(chk).observe(document.body,{childList:true,subtree:true})}catch(e){}chk()}
+/*r218 problem report text kept as a draft until a report is sent*/
+{const K="rq_rpdraft";const rm=()=>{try{localStorage.removeItem(K)}catch(e){}};
+const chk=()=>{const n=document.getElementById("rpm");if(!n||n.__r218)return;n.__r218=1;try{const d=JSON.parse(localStorage.getItem(K)||"null");if(!d)return;const sent=+localStorage.getItem("rq_rp")||0;if(typeof d.v!="string"||!d.v||typeof d.t!="number"||Date.now()-d.t>6048e5||sent>=d.t){rm();return}if(!n.value)n.value=d.v.slice(0,1000);const s=document.getElementById("rpt");if(s&&typeof d.y=="string"&&[].some.call(s.options,o=>o.value==d.y))s.value=d.y}catch(e){rm()}};
+const sv=()=>{const n=document.getElementById("rpm");if(!n)return;try{if(n.value.trim()){const s=document.getElementById("rpt");localStorage.setItem(K,JSON.stringify({v:n.value,y:s?s.value:"",t:Date.now()}))}else rm()}catch(x){}};
+document.addEventListener("input",e=>{const n=e.target;if(n&&n.id=="rpm")sv()});
+document.addEventListener("change",e=>{const n=e.target;if(n&&n.id=="rpt"&&document.getElementById("rpm")&&document.getElementById("rpm").value.trim())sv()});
+try{new MutationObserver(chk).observe(document.body,{childList:true,subtree:true})}catch(e){}chk()}
 /*howto*/(function(){
 var V={ar:"vid/raqeem-guide-ar.mp4",en:"vid/raqeem-guide-en.mp4"};
 Object.assign(T.ar,{hw:"كيفية الاستخدام",hwt:"شرح استخدام رقيم",hwa:"العربية",hwe:"English",hwl:"فيديو شرح مفصل لكل خطوات الموقع"});
