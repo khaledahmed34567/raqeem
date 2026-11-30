@@ -3435,6 +3435,17 @@ else if(!e.shiftKey&&i===l.length-1){e.preventDefault();l[0].focus()}
 var st=document.createElement("style");st.textContent=".cbar:not(.on){visibility:hidden;transition:transform .35s cubic-bezier(.2,.9,.3,1.2),visibility 0s linear .35s}.cbar.on{visibility:visible}";document.head.appendChild(st);
 }catch(e){}})();
 
+/*r208*/(function(){try{
+var st=document.createElement("style");st.textContent="a[data-r208]:focus-visible{outline:2px solid var(--o,#e8530e);outline-offset:3px;border-radius:6px}";document.head.appendChild(st);
+function sweep(){try{document.querySelectorAll("a:not([href])").forEach(function(a){if(a.getAttribute("data-r208")||!a.onclick)return;a.setAttribute("data-r208","1");if(!a.hasAttribute("tabindex"))a.setAttribute("tabindex","0");if(!a.hasAttribute("role"))a.setAttribute("role","button")})}catch(e){}}
+var q=0;function sch(){if(q)return;q=1;setTimeout(function(){q=0;sweep()},150)}
+new MutationObserver(sch).observe(document.body,{childList:true,subtree:true});sweep();
+document.addEventListener("keydown",function(e){try{
+if(e.key!=="Enter"&&e.key!==" ")return;
+var a=e.target;if(!a||!a.getAttribute||a.getAttribute("data-r208")!=="1"||a!==document.activeElement)return;
+e.preventDefault();a.click()}catch(x){}},true);
+}catch(e){}})();
+
 /*howto*/(function(){
 var V={ar:"vid/raqeem-guide-ar.mp4",en:"vid/raqeem-guide-en.mp4"};
 Object.assign(T.ar,{hw:"كيفية الاستخدام",hwt:"شرح استخدام رقيم",hwa:"العربية",hwe:"English",hwl:"فيديو شرح مفصل لكل خطوات الموقع"});
