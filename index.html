@@ -2283,6 +2283,40 @@ addEventListener("popstate",function(){
 });
 })()}catch(e){if(window.console)console.warn("feat-round165-raqeem",e)}
 
+/* feat-round166-raqeem: shareable category links (?c=<category>) (Nov 30 build) */
+try{(function(){
+function param(k){
+  try{var m=(location.search||"").match(new RegExp("[?&]"+k+"=([^&]+)"));return m?decodeURIComponent(m[1]):""}catch(e){return""}
+}
+function known(id){
+  try{
+    if(typeof cats=="undefined"||!cats)return false;
+    for(var i=0;i<cats.length;i++){if(cats[i]&&cats[i].id===id)return true}
+  }catch(e){}
+  return false;
+}
+function apply(){
+  try{
+    var c=param("c");if(!c)return;
+    if(!known(c))return;
+    if(typeof window.setCat!="function")return;
+    if(window.__rq166done)return;
+    window.__rq166done=1;
+    window.setCat(c);
+    setTimeout(function(){try{var sh=document.getElementById("shop");if(sh&&sh.scrollIntoView)sh.scrollIntoView({block:"start"})}catch(e){}},400);
+  }catch(e){}
+}
+var tries=0;
+var t=setInterval(function(){
+  try{
+    tries++;
+    if(window.__rq166done||tries>40){clearInterval(t);return}
+    apply();
+  }catch(e){clearInterval(t)}
+},250);
+setTimeout(function(){try{apply()}catch(e){}},1200);
+})()}catch(e){if(window.console)console.warn("feat-round166-raqeem",e)}
+
 
 /*howto*/(function(){
 var V={ar:"vid/raqeem-guide-ar.mp4",en:"vid/raqeem-guide-en.mp4"};
