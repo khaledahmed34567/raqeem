@@ -3089,6 +3089,42 @@ var _shop188=shop;
 shop=function(){var r=_shop188.apply(this,arguments);try{paint()}catch(x){}return r};
 })()}catch(e){if(window.console)console.warn("feat-round188-raqeem",e)}
 
+/* feat-round189-raqeem: "In stock" pill under the price in the product window (when stock is unknown or more than 5; low and sold-out products keep their own warning line) */
+try{(function(){
+var st=document.createElement("style");
+st.textContent="#pb .r189{display:inline-flex;align-items:center;gap:7px;margin:0 0 10px;padding:3px 12px;border-radius:20px;border:1px solid rgba(76,195,138,.45);color:#4cc38a;font-size:.8rem;font-weight:700;line-height:1.6}#pb .r189 i{width:7px;height:7px;border-radius:50%;background:#4cc38a;display:inline-block}";
+document.head.appendChild(st);
+function upd(){
+  try{
+    var pb=document.getElementById("pb");if(!pb)return;
+    var b=pb.querySelector(".r189");
+    var add=pb.querySelector('button[onclick^="addC("]');
+    var m=add&&/addC\('([^']+)'\)/.exec(add.getAttribute("onclick")||"");
+    var p=m&&prods.find(function(x){return x.id==m[1]});
+    var n=p?stN(p):null;
+    var show=!!p&&(n===null||n>5);
+    if(!show){if(b)b.remove();return}
+    var ar=L=="ar",tx=ar?"متوفر":"In stock";
+    if(b){if(b.lastChild.textContent!==tx)b.lastChild.textContent=tx;return}
+    var h=pb.querySelector("h2");if(!h)return;
+    var anchor=h.nextElementSibling;
+    var after=anchor&&anchor.nextElementSibling&&anchor.nextElementSibling.classList.contains("sv")?anchor.nextElementSibling:anchor;
+    if(!after)return;
+    b=document.createElement("div");b.className="r189";
+    var d=document.createElement("i");d.setAttribute("aria-hidden","true");
+    var s=document.createTextNode(tx);
+    b.appendChild(d);b.appendChild(s);
+    after.parentNode.insertBefore(b,after.nextSibling);
+  }catch(e){}
+}
+function boot(){
+  var pb=document.getElementById("pb");if(!pb){setTimeout(boot,500);return}
+  new MutationObserver(upd).observe(pb,{childList:true});
+  upd();
+}
+if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",boot);else boot();
+})()}catch(e){if(window.console)console.warn("feat-round189-raqeem",e)}
+
 /*howto*/(function(){
 var V={ar:"vid/raqeem-guide-ar.mp4",en:"vid/raqeem-guide-en.mp4"};
 Object.assign(T.ar,{hw:"كيفية الاستخدام",hwt:"شرح استخدام رقيم",hwa:"العربية",hwe:"English",hwl:"فيديو شرح مفصل لكل خطوات الموقع"});
