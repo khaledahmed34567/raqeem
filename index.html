@@ -1739,6 +1739,39 @@ setInterval(paint,2500);
 paint();
 })()}catch(e){console.warn("feat-round35",e)}
 
+/* feat-round36: undo removing a product from favorites (Nov 30 build) */
+try{(function(){
+var bar=null,tmr=null,lastId=null;
+function hideU(){if(tmr){clearTimeout(tmr);tmr=null}if(bar)bar.style.display="none";lastId=null}
+function ensureU(){if(bar)return;
+bar=document.createElement("div");bar.id="rqUndoW";
+bar.style.cssText="position:fixed;bottom:14px;left:50%;transform:translateX(-50%);z-index:9999;display:none;align-items:center;gap:12px;background:var(--in,#211813);color:var(--t,#e9e6e1);border:1px solid var(--bd,#43342b);border-radius:14px;padding:10px 14px;box-shadow:0 8px 26px rgba(0,0,0,.5);font-size:.9rem;max-width:94vw";
+bar.innerHTML='<span id="rqUndoWT" style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:60vw"></span><button type="button" id="rqUndoWB" style="flex:0 0 auto;background:var(--o,#e8530e);color:#fff;border:0;border-radius:10px;padding:7px 16px;font:inherit;font-weight:700;cursor:pointer"></button>';
+document.body.appendChild(bar);
+document.getElementById("rqUndoWB").addEventListener("click",function(){try{
+if(!lastId)return;
+var id=lastId;hideU();
+if(WL.indexOf(id)<0)window.togW(id);
+toast(L=="ar"?"رجعت للمفضلة":"Back in favorites");
+}catch(e){}});
+}
+function showU(id){try{
+ensureU();lastId=id;
+var p=prods.find(function(x){return x.id==id});
+var n=p?nm(p,"name"):"";
+document.getElementById("rqUndoWT").textContent=(L=="ar"?"اتشالت من المفضلة: ":"Removed from favorites: ")+n;
+document.getElementById("rqUndoWB").textContent=L=="ar"?"تراجع":"Undo";
+bar.style.display="flex";
+if(tmr)clearTimeout(tmr);
+tmr=setTimeout(hideU,6000);
+}catch(e){}}
+var orig=window.togW;
+if(typeof orig=="function"){window.togW=function(id){var was=WL.indexOf(id)>-1;
+var r=orig.apply(this,arguments);
+try{if(was&&WL.indexOf(id)<0)showU(id)}catch(e){}
+return r}}
+})()}catch(e){console.warn("feat-round36",e)}
+
 /*howto*/(function(){
 var V={ar:"vid/raqeem-guide-ar.mp4",en:"vid/raqeem-guide-en.mp4"};
 Object.assign(T.ar,{hw:"كيفية الاستخدام",hwt:"شرح استخدام رقيم",hwa:"العربية",hwe:"English",hwl:"فيديو شرح مفصل لكل خطوات الموقع"});
