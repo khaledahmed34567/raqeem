@@ -2560,6 +2560,45 @@ try{
 sweep();
 })()}catch(e){if(window.console)console.warn("feat-round172-raqeem",e)}
 
+/* feat-round173-raqeem: phone back button closes the cart drawer instead of leaving the store */
+try{(function(){
+var pushed=false,ignore=false;
+function isOn(){try{var d=document.getElementById("dr");return !!(d&&d.classList.contains("on"))}catch(e){return false}}
+try{
+  var o0=window.openC;
+  if(typeof o0==="function"&&!o0.__r173){
+    var f=function(){
+      var r=o0.apply(this,arguments);
+      try{if(!pushed&&isOn()){history.pushState({rqDr:1},"",location.href);pushed=true}}catch(e){}
+      return r;
+    };
+    f.__r173=1;
+    for(var k in o0){try{f[k]=o0[k]}catch(e){}}
+    window.openC=f;
+  }
+  var c0=window.cl;
+  if(typeof c0==="function"&&!c0.__r173){
+    var g=function(id){
+      var r=c0.apply(this,arguments);
+      try{if(pushed&&id==="dr"){pushed=false;ignore=true;history.back()}}catch(e){}
+      return r;
+    };
+    for(var j in c0){try{g[j]=c0[j]}catch(e){}}
+    g.__r173=1;
+    window.cl=g;
+  }
+}catch(e){}
+addEventListener("popstate",function(){
+  try{
+    if(ignore){ignore=false;return}
+    if(pushed){
+      pushed=false;
+      if(isOn()&&typeof window.cl==="function")window.cl("dr");
+    }
+  }catch(e){}
+});
+})()}catch(e){if(window.console)console.warn("feat-round173-raqeem",e)}
+
 /*howto*/(function(){
 var V={ar:"vid/raqeem-guide-ar.mp4",en:"vid/raqeem-guide-en.mp4"};
 Object.assign(T.ar,{hw:"كيفية الاستخدام",hwt:"شرح استخدام رقيم",hwa:"العربية",hwe:"English",hwl:"فيديو شرح مفصل لكل خطوات الموقع"});
