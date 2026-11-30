@@ -3446,6 +3446,21 @@ var a=e.target;if(!a||!a.getAttribute||a.getAttribute("data-r208")!=="1"||a!==do
 e.preventDefault();a.click()}catch(x){}},true);
 }catch(e){}})();
 
+/*r209*/(function(){try{
+var st=document.createElement("style");st.textContent="#rqSkip{position:fixed;top:8px;inset-inline-start:8px;z-index:100000;background:var(--o,#e8530e);color:#fff;font:inherit;font-weight:700;padding:10px 16px;border-radius:10px;text-decoration:none;transform:translateY(-200%)}#rqSkip:focus{transform:none}#shop:focus{outline:none}";document.head.appendChild(st);
+var a=document.createElement("a");a.id="rqSkip";a.href="#shop";
+a.addEventListener("click",function(e){e.preventDefault();var t=document.getElementById("shop");if(!t)return;t.setAttribute("tabindex","-1");try{t.scrollIntoView()}catch(x){}try{t.focus({preventScroll:true})}catch(x){}});
+document.body.insertBefore(a,document.body.firstChild);
+var ids=[["home","h1,h2","rqRegH"],["shop","h2","rqRegS"],["faq","h2","rqRegF"],["sup","h2","rqRegU"]];
+function sync(){try{
+var en=(document.documentElement.lang||"ar").slice(0,2)==="en",t=en?"Skip to products":"تخطي إلى المنتجات";if(a.textContent!==t)a.textContent=t;
+ids.forEach(function(x){var s=document.getElementById(x[0]);if(!s)return;var h=s.querySelector(x[1]);if(!h)return;if(!h.id)h.id=x[2];if(s.getAttribute("aria-labelledby")!==h.id)s.setAttribute("aria-labelledby",h.id)})
+}catch(e){}}
+sync();
+new MutationObserver(sync).observe(document.documentElement,{attributes:true,attributeFilter:["lang"]});
+setTimeout(sync,800);
+}catch(e){}})();
+
 /*howto*/(function(){
 var V={ar:"vid/raqeem-guide-ar.mp4",en:"vid/raqeem-guide-en.mp4"};
 Object.assign(T.ar,{hw:"كيفية الاستخدام",hwt:"شرح استخدام رقيم",hwa:"العربية",hwe:"English",hwl:"فيديو شرح مفصل لكل خطوات الموقع"});
