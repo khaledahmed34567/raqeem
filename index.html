@@ -1180,6 +1180,33 @@ ch.appendChild(b)}catch(e){}}
 new MutationObserver(function(){tag15()}).observe(document.body,{childList:true,subtree:true});
 tag15();
 })()}catch(e){console.warn("feat-round15",e)}
+
+/* feat-round16: remind signed-in customers about unpaid orders (Nov 30 build) */
+try{(function(){
+var tries=0;
+function unpaid(){try{
+if($("rqpay"))return true;
+var meV=null;try{meV=me}catch(e){return false}
+if(!meV)return false;
+myO().then(function(r){try{
+var u=(r||[]).filter(function(o){return o&&o.payStatus=="unpaid"});
+if(!u.length)return;
+if($("rqpay"))return;
+var ar=L=="ar";
+var d=document.createElement("div");d.id="rqpay";
+d.style.cssText="margin:0 5vw 12px;padding:12px 16px;border-radius:14px;background:rgba(245,166,35,.12);border:1px solid rgba(245,166,35,.4);display:flex;align-items:center;gap:12px;flex-wrap:wrap";
+var sp=document.createElement("span");sp.style.cssText="flex:1;min-width:180px";
+sp.textContent=ar?("عندك "+u.length+(u.length==1?" طلب":" طلبات")+" بانتظار الدفع"):("You have "+u.length+" unpaid order"+(u.length>1?"s":""));
+d.appendChild(sp);
+var b=document.createElement("button");b.type="button";b.className="btn";b.textContent=ar?"كمّل الدفع":"Complete payment";
+b.onclick=function(){try{openT(u[0].id)}catch(e){try{trk(u[0].id)}catch(x){}}};
+d.appendChild(b);
+var sh=$("shop");if(sh&&sh.parentNode)sh.parentNode.insertBefore(d,sh);
+}catch(e){}},function(){});
+return true;
+}catch(e){return false}}
+var iv=setInterval(function(){try{if(unpaid()||++tries>25)clearInterval(iv)}catch(e){clearInterval(iv)}},800);
+})()}catch(e){console.warn("feat-round16",e)}
 /* feat-round11: back-to-top button on long pages (Nov 30 build) */
 try{(function(){
 var b=document.createElement("button");b.type="button";b.id="rqtop";
