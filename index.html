@@ -3498,6 +3498,15 @@ if(!e.getAttribute("aria-atomic"))e.setAttribute("aria-atomic","true");return tr
 if(!run()){var mo=new MutationObserver(function(){if(run())mo.disconnect()});mo.observe(document.body,{childList:true,subtree:true})}
 }catch(e){}})();
 
+/*r213*/(function(){try{
+var mq=null;try{mq=window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)")}catch(e){}
+function rm(){try{return !!(mq&&mq.matches)}catch(e){return false}}
+function fx(o){try{if(o&&typeof o==="object"&&o.behavior==="smooth"&&rm()){var c={};for(var k in o)c[k]=o[k];c.behavior="auto";return c}}catch(e){}return o}
+var ws=window.scrollTo;window.scrollTo=function(a,b){try{if(arguments.length===1)return ws.call(window,fx(a))}catch(e){}return ws.apply(window,arguments)};
+var si=Element.prototype.scrollIntoView;Element.prototype.scrollIntoView=function(o){try{return si.call(this,fx(o))}catch(e){}return si.apply(this,arguments)};
+var st=document.createElement("style");st.textContent="@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto!important}}";document.head.appendChild(st);
+}catch(e){}})();
+
 /*howto*/(function(){
 var V={ar:"vid/raqeem-guide-ar.mp4",en:"vid/raqeem-guide-en.mp4"};
 Object.assign(T.ar,{hw:"كيفية الاستخدام",hwt:"شرح استخدام رقيم",hwa:"العربية",hwe:"English",hwl:"فيديو شرح مفصل لكل خطوات الموقع"});
