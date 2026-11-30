@@ -1635,6 +1635,34 @@ paint();
 })()}catch(e){console.warn("feat-round32",e)}
 
 
+/* feat-round33: "in your cart" qty badge on product cards (Nov 30 build) */
+try{(function(){
+var SIG="";
+function qtyOf(id){try{var it=cart.find(function(x){return x.id==id});return it?(+it.q||0):0}catch(e){return 0}}
+function rqBadges(){try{
+var g=document.getElementById("grid");if(!g)return;
+var cards=g.querySelectorAll(".card.rv");
+var sig=cards.length+"|";try{sig+=cart.map(function(x){return x.id+":"+x.q}).join(",")}catch(e){}
+if(sig==SIG)return;SIG=sig;
+var ar=L=="ar";
+cards.forEach(function(c){try{
+var oc=c.getAttribute("onclick")||"";var m=oc.match(/showP\('([^']+)'\)/);if(!m)return;
+var q=qtyOf(m[1]);
+var ci=c.querySelector(".ci");if(!ci)return;
+var b=c.querySelector(".rqic");
+if(q>0){
+if(!b){b=document.createElement("div");b.className="rqic";b.style.cssText="margin-top:4px;font-size:.78rem;color:var(--o);font-weight:700";ci.appendChild(b)}
+var txt=ar?("في سلتك: "+q+" قطعة"):("In your cart: "+q);
+if(b.textContent!=txt)b.textContent=txt;
+}else if(b){b.remove()}
+}catch(e){}})
+}catch(e){SIG=""}}
+setInterval(rqBadges,1500);
+var gr=document.getElementById("grid");
+if(gr&&window.MutationObserver){new MutationObserver(function(){setTimeout(rqBadges,60)}).observe(gr,{childList:true})}
+setTimeout(rqBadges,1200);
+})()}catch(e){console.warn("feat-round33",e)}
+
 /*howto*/(function(){
 var V={ar:"vid/raqeem-guide-ar.mp4",en:"vid/raqeem-guide-en.mp4"};
 Object.assign(T.ar,{hw:"كيفية الاستخدام",hwt:"شرح استخدام رقيم",hwa:"العربية",hwe:"English",hwl:"فيديو شرح مفصل لكل خطوات الموقع"});
