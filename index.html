@@ -3555,6 +3555,19 @@ try{new MutationObserver(run).observe(document.body,{childList:true,subtree:true
 {if(!document.getElementById("r222css")){const s=document.createElement("style");s.id="r222css";s.textContent=":root{color-scheme:dark}html{scroll-padding-top:84px}";document.head.appendChild(s)}}
 /*r223 long unbroken text wraps inside reviews and assistant bubbles; taps skip the double-tap delay*/
 {if(!document.getElementById("r223css")){const s=document.createElement("style");s.id="r223css";s.textContent=".rvw,.aim{overflow-wrap:anywhere}a,button,select,summary,label,input[type=checkbox],input[type=radio],[onclick]{touch-action:manipulation}#zmi{touch-action:pan-y}";document.head.appendChild(s)}}
+/*r224 hot deals strip above the product grid*/
+{const ID="rqDeals";let sig="";
+const calm=()=>{try{return !q&&cat=="all"&&!offO&&!favO&&!avO&&!btO&&!(PLO>0)&&!(PHI>0)}catch(e){return false}};
+const run=()=>{try{const g=document.getElementById("grid");if(!g)return;let el=document.getElementById(ID);
+let l=[];if(LD&&calm())l=prods.filter(p=>p&&p.disc>0&&!soldO(p.id)).sort((a,b)=>b.disc-a.disc).slice(0,8);
+if(l.length<3){if(el)el.remove();sig="";return}
+const ar=L=="ar",s=ar+"|"+l.map(p=>p.id+":"+pr(p)+":"+p.disc).join(",");
+if(el&&sig===s)return;sig=s;
+if(!el){el=document.createElement("div");el.id=ID;el.className="rel";g.parentNode.insertBefore(el,g)}
+el.innerHTML='<div style="display:flex;align-items:center;justify-content:space-between;gap:10px"><h3 style="margin:6px 0 10px">'+(ar?"أقوى العروض":"Hot deals")+'</h3><button type="button" class="chip" onclick="togO()">'+(ar?"كل العروض":"All offers")+'</button></div><div class="hs">'+l.map(mini).join("")+'</div>'}catch(e){}};
+try{const g=document.getElementById("grid");if(g)new MutationObserver(run).observe(g,{childList:true})}catch(e){}
+setTimeout(run,1200)}
+
 /*howto*/(function(){
 var V={ar:"vid/raqeem-guide-ar.mp4",en:"vid/raqeem-guide-en.mp4"};
 Object.assign(T.ar,{hw:"كيفية الاستخدام",hwt:"شرح استخدام رقيم",hwa:"العربية",hwe:"English",hwl:"فيديو شرح مفصل لكل خطوات الموقع"});
