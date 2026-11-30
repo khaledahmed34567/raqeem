@@ -668,7 +668,8 @@ const W={},seen={};
 function watch(id){if(W[id]||!db)return;W[id]=onSnapshot(doc(db,"orders",id),s=>{if(!s.exists())return;const o=s.data(),k=o.status+"|"+o.payStatus+"|"+(o.canceled?1:0),old=seen[id];seen[id]=k;try{if(me&&o.uid==me.uid){const i=BAO.findIndex(x=>x.id==id);if(i>-1)BAO[i]=Object.assign({},BAO[i],o);else BAO.unshift(Object.assign({id},o));baR()}}catch(e){}if(old===undefined||old===k)return;toast(t("oid")+" "+id.slice(0,6)+": "+(o.canceled&&old.split("|")[2]!="1"?cxl():o.payStatus!=old.split("|")[1]?T[L].ps[o.payStatus]:T[L].s[o.status]));if(GW&&GW.id==id&&o.payStatus!="unpaid"){closeGw();showInv(id,o);return}if(INV&&INV.id==id){INV.o=o;if($("ovI").classList.contains("on"))rIn()}},()=>{delete W[id]})}
 async function myO(){if(!me)return[];try{const s=await getDocs(query(collection(db,"orders"),where("uid","==",me.uid)));return s.docs.map(d=>({id:d.id,...d.data()})).filter(o=>Array.isArray(o.items)).sort((a,b)=>b.at-a.at)}catch(e){return[]}}
 function tkTl(o){if(o.canceled)return `<div class="tk"><div class="cu" style="color:#f87171"><span>${cxl()}</span></div></div>${o.cancelReason?`<p class="mt" style="color:var(--m);margin-top:8px"><b>${L=="ar"?"السبب":"Reason"}:</b> ${esc(String(o.cancelReason).slice(0,300))}</p>`:""}`;const n=T[L].s,c=Math.min(+o.status||0,n.length-1);return `<div class="tk">${n.map((x,i)=>`<div class="${i<c?"dn":i==c?"cu":""}"><i>${i<=c?ICK:i+1}</i><span>${x}</span></div>`).join("")}</div>`}
-function tkCard(o){return `<div class="tkc" tabindex="0" role="button" onclick="trk('${o.id}')"><div class="mrh"><b dir="ltr">${esc(ser(o.id,o))}</b><b>${o.total} ${t("egp")}</b></div><div class="mrs"><span class="sc p${esc(String(o.payStatus||"x"))}">${esc((T[L].ps||{})[o.payStatus]||"")}</span></div>${tkTl(o)}<small class="tkm">${t("tkd")} &rsaquo;</small></div>`}
+function tkDt(o){try{var n=Number(o&&o.at);if(!isFinite(n)||n<=0)return"";var d=new Date(n);if(isNaN(d.getTime()))return"";return'<span class="tkdt">'+esc(d.toLocaleDateString(L=="ar"?"ar-EG":"en-GB",{day:"numeric",month:"short",year:"numeric"}))+"</span>"}catch(e){return""}}
+function tkCard(o){return `<div class="tkc" tabindex="0" role="button" onclick="trk('${o.id}')"><div class="mrh"><b dir="ltr">${esc(ser(o.id,o))}</b><b>${o.total} ${t("egp")}</b></div><div class="mrs"><span class="sc p${esc(String(o.payStatus||"x"))}">${esc((T[L].ps||{})[o.payStatus]||"")}</span>${tkDt(o)}</div>${tkTl(o)}<small class="tkm">${t("tkd")} &rsaquo;</small></div>`}
 window.openT=async id=>{op("ovT");$("tid").value=id||localStorage.rq_lo||"";$("tr").innerHTML="";if(id)return trk(id);if(me){$("tr").innerHTML='<p style="color:var(--m)">...</p>';const r=await myO();if(!$("ovT").classList.contains("on"))return;$("tr").innerHTML=r.length?'<div class="tkh">'+t("tko")+'</div>'+r.map(tkCard).join(""):'<p style="color:var(--m)">'+t("noo")+'</p>';window.TKO=r}};
 window.trk=async id=>{id=(typeof id=="string"?id:$("tid").value).trim();$("tid").value=id;if(!id)return;let o=null;try{const s=await getDoc(doc(db,"orders",id));if(s.exists())o=s.data()}catch(e){}
 if(!o){$("tr").innerHTML=`<p>${t("nf")}</p>`;return}watch(id);$("tr").innerHTML=(me&&o.uid==me.uid?`<button class="lk" onclick="openT()">&lsaquo; ${t("back")}</button>`:"")+`<div class="mrh"><b dir="ltr">${esc(ser(id,o))}</b><span class="sc p${esc(String(o.payStatus||"x"))}">${esc((T[L].ps||{})[o.payStatus]||"")}</span></div>${tkTl(o)}<div class="tki">${(o.items||[]).map(x=>`<div><span>${esc(x.name||x.n||"")} × ${+x.q||1}</span><b>${(+x.price||0)*(+x.q||1)} ${t("egp")}</b></div>`).join("")}</div><div class="tot"><div><span>${t("tot")}</span><span>${o.total} ${t("egp")}</span></div><div><span>${t("ps_l")}</span><span>${T[L].ps[o.payStatus]}</span></div></div><button class="btn" style="margin-top:10px" onclick="showInvId('${id}')">${t("inv")}</button>`};
@@ -3189,6 +3190,13 @@ cartUI=function(){var r=_c192.apply(this,arguments);try{paint()}catch(e){}return
 var _o192=window.openC;
 window.openC=function(){var r=_o192.apply(this,arguments);try{paint()}catch(e){}return r};
 })()}catch(e){if(window.console)console.warn("feat-round192-raqeem",e)}
+
+/* feat-round193-raqeem: order date on each order card ("30 نوفمبر 2026"), style for the new date chip */
+try{(function(){
+var st=document.createElement("style");
+st.textContent=".tkc .tkdt{margin-inline-start:auto;color:var(--m);font-size:.82rem;font-weight:600;white-space:nowrap}";
+document.head.appendChild(st);
+})()}catch(e){if(window.console)console.warn("feat-round193-raqeem",e)}
 
 /*howto*/(function(){
 var V={ar:"vid/raqeem-guide-ar.mp4",en:"vid/raqeem-guide-en.mp4"};
