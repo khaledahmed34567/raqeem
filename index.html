@@ -2416,6 +2416,39 @@ function hook(){
 if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",hook);else hook();
 setTimeout(queue,1200);
 })()}catch(e){if(window.console)console.warn("feat-round168-raqeem",e)}
+/* feat-round169-raqeem: drop cart items whose product no longer exists (Nov 30 build) */
+try{(function(){
+var done=false,tries=0;
+function alive(it){return it&&it.id&&prods.some(function(p){return p&&p.id===it.id})}
+function prune(){
+  try{
+    if(done)return;
+    if(typeof prods==="undefined"||!prods||!prods.length)return;
+    done=true;
+    if(!Array.isArray(cart)||!cart.length)return;
+    var ghosts=cart.filter(function(it){return !alive(it)});
+    if(!ghosts.length)return;
+    cart=cart.filter(alive);
+    try{save()}catch(e){}
+    try{toast(L==="ar"?"تمت إزالة منتج لم يعد متوفرًا من السلة":"Removed an item that is no longer available from your cart")}catch(e){}
+    try{if(document.getElementById("dr")&&document.getElementById("dr").classList.contains("on"))openC()}catch(e){}
+  }catch(e){}
+}
+var iv=setInterval(function(){
+  tries++;
+  prune();
+  if(done||tries>40)clearInterval(iv);
+},500);
+try{
+  var oc=window.openC;
+  if(typeof oc==="function"&&!oc.__r169){
+    window.openC=function(){try{prune()}catch(e){}return oc.apply(this,arguments)};
+    window.openC.__r169=1;
+  }
+}catch(e){}
+setTimeout(prune,1500);
+})()}catch(e){if(window.console)console.warn("feat-round169-raqeem",e)}
+
 /*howto*/(function(){
 var V={ar:"vid/raqeem-guide-ar.mp4",en:"vid/raqeem-guide-en.mp4"};
 Object.assign(T.ar,{hw:"كيفية الاستخدام",hwt:"شرح استخدام رقيم",hwa:"العربية",hwe:"English",hwl:"فيديو شرح مفصل لكل خطوات الموقع"});
