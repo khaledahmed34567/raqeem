@@ -3254,6 +3254,19 @@ e.preventDefault();window.openC();
 }catch(x){}});
 try{var b=document.querySelector('button.ic[aria-label="cart"]');if(b&&!b.title)b.title=(L=="ar"?"السلة (C)":"Cart (C)")}catch(x){}
 })()}catch(e){if(window.console)console.warn("feat-round197-raqeem",e)}
+/* feat-round198-raqeem: press F inside an open product window to save / unsave it as a favorite (Nov 30 build) */
+try{(function(){
+document.addEventListener("keydown",function(e){try{
+if(e.code!=="KeyF"||e.defaultPrevented||e.ctrlKey||e.metaKey||e.altKey||e.shiftKey||e.isComposing||e.repeat)return;
+var a=document.activeElement,tg=a&&a.tagName;
+if(tg==="INPUT"||tg==="TEXTAREA"||tg==="SELECT"||(a&&a.isContentEditable))return;
+var ov=document.querySelectorAll(".ov.on"),top=ov.length?ov[ov.length-1]:null;
+if(!top||top.id!=="ovP")return;
+var b=document.getElementById("rqFavBtn");if(!b||b.disabled||!top.contains(b))return;
+e.preventDefault();b.click();
+}catch(x){}});
+try{var _sp=window.showP;if(typeof _sp==="function"&&!_sp.__r198){var f=function(){var r=_sp.apply(this,arguments);try{setTimeout(function(){var b=document.getElementById("rqFavBtn");if(b&&!b.title)b.title=(L=="ar"?"مفتاح F":"Key F")},400)}catch(x){}return r};f.__r198=1;window.showP=f}}catch(x){}
+})()}catch(e){if(window.console)console.warn("feat-round198-raqeem",e)}
 /*howto*/(function(){
 var V={ar:"vid/raqeem-guide-ar.mp4",en:"vid/raqeem-guide-en.mp4"};
 Object.assign(T.ar,{hw:"كيفية الاستخدام",hwt:"شرح استخدام رقيم",hwa:"العربية",hwe:"English",hwl:"فيديو شرح مفصل لكل خطوات الموقع"});
