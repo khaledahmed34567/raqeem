@@ -3404,6 +3404,33 @@ var q=0;function sch(){if(q)return;q=1;requestAnimationFrame(function(){q=0;run(
 new MutationObserver(sch).observe(document.body,{childList:true,subtree:true});run()
 }catch(e){}})();
 
+/*r206*/(function(){try{
+var st=document.createElement("style");st.textContent="html.r206{overflow:hidden;scrollbar-gutter:stable}#aiL{overscroll-behavior:contain}";document.head.appendChild(st);
+var root=document.documentElement,prev=null,was=false;
+function foc(o){return [].filter.call(o.querySelectorAll("button,input"),function(b){return !b.disabled&&b.offsetParent!==null})}
+function sync(){try{
+var o=document.getElementById("aiO");if(!o)return;
+var p=document.getElementById("aiP"),ar=(typeof L!=="undefined"&&L=="ar");
+if(p){p.setAttribute("aria-modal","true");var lb=ar?"مساعد التسوق":"Shopping assistant";if(p.getAttribute("aria-label")!==lb)p.setAttribute("aria-label",lb)}
+var cx=o.querySelector("#aiH button");if(cx){var cl=ar?"إغلاق":"Close";if(cx.getAttribute("aria-label")!==cl)cx.setAttribute("aria-label",cl)}
+var l=document.getElementById("aiL");if(l&&!l.getAttribute("aria-live")){l.setAttribute("role","log");l.setAttribute("aria-live","polite")}
+var on=o.classList.contains("on");
+if(on!==root.classList.contains("r206"))root.classList.toggle("r206",on);
+if(on&&!was){prev=document.activeElement;var q=document.getElementById("aiQ");if(q)try{q.focus({preventScroll:true})}catch(e){}}
+if(!on&&was){var pv=prev;prev=null;if(pv&&pv!==document.body&&document.body.contains(pv)&&pv.offsetParent!==null)try{pv.focus({preventScroll:true})}catch(e){}}
+was=on}catch(e){}}
+function att(){var o=document.getElementById("aiO");if(!o||o.__r206)return;o.__r206=1;new MutationObserver(sync).observe(o,{attributes:true,attributeFilter:["class"]});sync()}
+att();new MutationObserver(att).observe(document.body,{childList:true});
+document.addEventListener("keydown",function(e){try{
+if(e.key!=="Tab"||e.ctrlKey||e.metaKey||e.altKey)return;
+var o=document.getElementById("aiO");if(!o||!o.classList.contains("on"))return;
+var l=foc(o);if(!l.length)return;var a=document.activeElement,i=l.indexOf(a);
+if(i<0){e.preventDefault();l[e.shiftKey?l.length-1:0].focus()}
+else if(e.shiftKey&&i===0){e.preventDefault();l[l.length-1].focus()}
+else if(!e.shiftKey&&i===l.length-1){e.preventDefault();l[0].focus()}
+}catch(x){}},true);
+}catch(e){}})();
+
 /*howto*/(function(){
 var V={ar:"vid/raqeem-guide-ar.mp4",en:"vid/raqeem-guide-en.mp4"};
 Object.assign(T.ar,{hw:"كيفية الاستخدام",hwt:"شرح استخدام رقيم",hwa:"العربية",hwe:"English",hwl:"فيديو شرح مفصل لكل خطوات الموقع"});
