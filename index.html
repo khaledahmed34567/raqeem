@@ -1477,6 +1477,34 @@ if(mrs&&mrs.nextSibling)c.insertBefore(d,mrs.nextSibling);else c.appendChild(d);
 new MutationObserver(paint).observe(document.body,{childList:true,subtree:true});
 paint();
 })()}catch(e){console.warn("feat-round26",e)}
+
+/* feat-round27: items preview line on each order card (Nov 30 build) */
+try{(function(){
+var tries=0;
+function paint(){try{
+var mo=document.getElementById("mo");if(!mo)return;
+var cards=mo.querySelectorAll(".mor");if(!cards.length)return;
+if(!prods||!prods.length){if(tries++<12)setTimeout(paint,800);return}
+cards.forEach(function(c){
+if(c.querySelector(".rqit"))return;
+var b=c.querySelector('button[onclick^="showInv("]');if(!b)return;
+var m=/showInv\('([^']+)'/.exec(b.getAttribute("onclick")||"");if(!m)return;
+var o=window.MO&&window.MO[m[1]];if(!o||!o.items||!o.items.length)return;
+var names=[];
+o.items.forEach(function(it){var p=prods.find(function(x){return x.id==it.id});if(p)names.push(nm(p,"name")+" ×"+(it.q||1))});
+if(!names.length)return;
+var txt=names.slice(0,3).join(" • ");
+if(names.length>3)txt+=" +"+(names.length-3);
+var d=document.createElement("div");d.className="rqit";
+d.style.cssText="font-size:.85rem;color:var(--m);margin-top:6px;line-height:1.6";
+d.textContent=txt;
+var mrh=c.querySelector(".mrh");
+if(mrh&&mrh.nextSibling)c.insertBefore(d,mrh.nextSibling);else c.appendChild(d);
+});
+}catch(e){}}
+new MutationObserver(paint).observe(document.body,{childList:true,subtree:true});
+paint();
+})()}catch(e){console.warn("feat-round27",e)}
 /* feat-round11: back-to-top button on long pages (Nov 30 build) */
 try{(function(){
 var b=document.createElement("button");b.type="button";b.id="rqtop";
