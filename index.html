@@ -3217,6 +3217,15 @@ var _o194=window.openRP;
 if(typeof _o194=="function")window.openRP=function(){var r=_o194.apply(this,arguments);try{if(r&&typeof r.then=="function")r.then(function(){paint()},function(){});else paint()}catch(e){}return r};
 })()}catch(e){if(window.console)console.warn("feat-round194-raqeem",e)}
 
+/* feat-round195-raqeem: tab title nudge while the cart has items and the tab is hidden (Nov 30 build) */
+try{(function(){
+var saved=null,mine="";
+function msg(){var n=0;try{n=cnt()}catch(e){}if(!n)return"";return L=="ar"?("عربتك بتنتظرك ("+n+") | raqeem"):("Your cart is waiting ("+n+") | raqeem")}
+document.addEventListener("visibilitychange",function(){try{
+if(document.hidden){var m=msg();if(!m||saved!==null)return;saved=document.title;mine=m;document.title=m}
+else if(saved!==null){if(document.title===mine)document.title=saved;saved=null;mine=""}
+}catch(e){}});
+})()}catch(e){if(window.console)console.warn("feat-round195-raqeem",e)}
 /*howto*/(function(){
 var V={ar:"vid/raqeem-guide-ar.mp4",en:"vid/raqeem-guide-en.mp4"};
 Object.assign(T.ar,{hw:"كيفية الاستخدام",hwt:"شرح استخدام رقيم",hwa:"العربية",hwe:"English",hwl:"فيديو شرح مفصل لكل خطوات الموقع"});
