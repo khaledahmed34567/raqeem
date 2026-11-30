@@ -3394,6 +3394,16 @@ var l=document.querySelectorAll(".ov.on");
 if(l.length){stop();if(typeof window.cl==="function")window.cl(l[l.length-1].id);return}
 }catch(x){}},true);
 })()}catch(e){if(window.console)console.warn("feat-round204-raqeem",e)}
+/*r205*/(function(){try{
+function ttl(ph){var c=ph.closest(".card"),e=null;if(c)e=c.querySelector("h3");else{var li=ph.closest(".li");if(li&&ph.nextElementSibling)e=ph.nextElementSibling.firstElementChild}return e&&e.textContent.trim()}
+function run(){try{
+document.querySelectorAll(".ph").forEach(function(ph){if(ph.querySelector("button"))return;var s=ttl(ph);if(!s)return;if(ph.getAttribute("role")!=="img")ph.setAttribute("role","img");if(ph.getAttribute("aria-label")!==s)ph.setAttribute("aria-label",s)});
+document.querySelectorAll(".li .q button").forEach(function(b){if(b.getAttribute("aria-label"))return;var x=b.textContent.trim(),ar=(typeof L!=="undefined"&&L=="ar");if(x=="+")b.setAttribute("aria-label",ar?"زيادة الكمية":"increase quantity");else if(x=="-"||x=="\u2212")b.setAttribute("aria-label",ar?"تقليل الكمية":"decrease quantity")})
+}catch(e){}}
+var q=0;function sch(){if(q)return;q=1;requestAnimationFrame(function(){q=0;run()})}
+new MutationObserver(sch).observe(document.body,{childList:true,subtree:true});run()
+}catch(e){}})();
+
 /*howto*/(function(){
 var V={ar:"vid/raqeem-guide-ar.mp4",en:"vid/raqeem-guide-en.mp4"};
 Object.assign(T.ar,{hw:"كيفية الاستخدام",hwt:"شرح استخدام رقيم",hwa:"العربية",hwe:"English",hwl:"فيديو شرح مفصل لكل خطوات الموقع"});
