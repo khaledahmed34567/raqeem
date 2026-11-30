@@ -3056,6 +3056,39 @@ function boot(){
 if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",boot);else boot();
 })()}catch(e){if(window.console)console.warn("feat-round187-raqeem",e)}
 
+/* feat-round188-raqeem: when nothing matches, the empty message also offers the real categories with their product counts, one tap to jump there */
+try{(function(){
+var st=document.createElement("style");
+st.textContent="#grid .empty .r188{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:8px;margin-top:22px;padding-top:18px;border-top:1px solid var(--l)}#grid .empty .r188 .r188l{width:100%;font-size:.84rem;font-weight:700;color:var(--m);margin-bottom:2px}#grid .empty .r188 button{display:inline-flex;align-items:center;gap:8px;font:inherit;font-size:.88rem;font-weight:600;color:var(--t);background:var(--p);border:1px solid var(--l);border-radius:30px;padding:7px 16px;cursor:pointer;transition:border-color .2s,color .2s}#grid .empty .r188 button:hover,#grid .empty .r188 button:focus-visible{border-color:var(--o);color:var(--o);outline:none}#grid .empty .r188 button small{color:var(--m);font-size:.78rem;font-weight:700}";
+document.head.appendChild(st);
+function paint(){
+  try{
+    var e=document.querySelector("#grid .empty");if(!e||e.querySelector(".r188"))return;
+    var ar=L=="ar",n={};
+    prods.forEach(function(p){if(p&&p.cat)n[p.cat]=(n[p.cat]||0)+1});
+    var l=cats.filter(function(c){return n[c.id]>0});
+    if(!l.length)return;
+    var d=document.createElement("div");d.className="r188";
+    var h=document.createElement("span");h.className="r188l";h.textContent=ar?"أو تصفح قسما:":"Or browse a category:";d.appendChild(h);
+    l.forEach(function(c){
+      var b=document.createElement("button");b.type="button";b.setAttribute("data-c",c.id);
+      var s=document.createElement("span");s.textContent=nm(c,"name");
+      var m=document.createElement("small");m.textContent=String(n[c.id]);
+      b.appendChild(s);b.appendChild(m);d.appendChild(b);
+    });
+    d.addEventListener("click",function(ev){
+      var b=ev.target&&ev.target.closest?ev.target.closest("button[data-c]"):null;if(!b)return;
+      var id=b.getAttribute("data-c");
+      try{clr()}catch(x){}
+      try{setCat(id)}catch(x){}
+    });
+    e.appendChild(d);
+  }catch(x){}
+}
+var _shop188=shop;
+shop=function(){var r=_shop188.apply(this,arguments);try{paint()}catch(x){}return r};
+})()}catch(e){if(window.console)console.warn("feat-round188-raqeem",e)}
+
 /*howto*/(function(){
 var V={ar:"vid/raqeem-guide-ar.mp4",en:"vid/raqeem-guide-en.mp4"};
 Object.assign(T.ar,{hw:"كيفية الاستخدام",hwt:"شرح استخدام رقيم",hwa:"العربية",hwe:"English",hwl:"فيديو شرح مفصل لكل خطوات الموقع"});
