@@ -1829,6 +1829,71 @@ if(typeof window.trk=="function")window.trk();
 }catch(e){}},60000);
 })()}catch(e){console.warn("feat-round38",e)}
 
+/* feat-round39: star filter with counts on product reviews (Nov 30 build) */
+try{(function(){
+function ar(){return L=="ar"}
+var cur=0, lastSig="";
+function starN(li){try{
+var sp=li.querySelector("span[style*='f5a623']");
+if(!sp)return 0;
+return sp.textContent.replace(/\s/g,"").length;
+}catch(e){return 0}}
+function updateChips(){
+var host=document.getElementById("rqRf");if(!host)return;
+[].slice.call(host.children).forEach(function(b){
+var v=parseInt(b.getAttribute("data-v")||"0",10),on=(v===cur);
+b.style.background=on?"var(--o,#ff6a00)":"transparent";
+b.style.borderColor=on?"var(--o,#ff6a00)":"var(--l,#2a201b)";
+b.style.color=on?"#fff":"";
+});
+}
+function apply(){
+var box=document.getElementById("rvs");if(!box)return;
+[].slice.call(box.querySelectorAll(".li")).forEach(function(li){
+var n=parseInt(li.getAttribute("data-rqst")||"0",10);
+li.style.display=(cur===0||n===cur)?"":"none";
+});
+updateChips();
+}
+function build(){
+var box=document.getElementById("rvs");if(!box)return;
+var items=[].slice.call(box.querySelectorAll(".li"));
+var host=document.getElementById("rqRf");
+if(!items.length){if(host)host.remove();lastSig="";return}
+var cnt={1:0,2:0,3:0,4:0,5:0};
+items.forEach(function(li){var n=starN(li);li.setAttribute("data-rqst",String(n));if(cnt[n]!=null)cnt[n]++});
+var sig=items.length+"|"+[1,2,3,4,5].map(function(n){return cnt[n]}).join(",");
+if(sig===lastSig&&host){apply();return}
+lastSig=sig;
+if(!host){
+host=document.createElement("div");host.id="rqRf";
+host.style.cssText="display:flex;gap:6px;flex-wrap:wrap;margin:0 0 10px";
+box.parentNode.insertBefore(host,box);
+}
+function chip(v,label){
+var b=document.createElement("button");
+b.type="button";b.setAttribute("data-v",String(v));
+b.style.cssText="border:1.5px solid var(--l,#2a201b);background:transparent;color:inherit;border-radius:99px;padding:5px 11px;font-family:inherit;font-size:.8rem;cursor:pointer";
+b.textContent=label;
+b.onclick=function(){cur=(cur===v?0:v);apply()};
+return b;
+}
+host.innerHTML="";
+host.appendChild(chip(0,(ar()?"الكل ":"All ")+"("+items.length+")"));
+[5,4,3,2,1].forEach(function(n){if(cnt[n])host.appendChild(chip(n,"★"+n+" ("+cnt[n]+")"))});
+apply();
+}
+function watch(){
+if(!document.getElementById("rvs"))return;
+try{
+var mo=new MutationObserver(function(){try{build()}catch(e){}});
+mo.observe(document.body,{childList:true,subtree:true});
+}catch(e){}
+}
+if(window.showP){var o=window.showP;window.showP=function(){cur=0;lastSig="";var r=o.apply(this,arguments);setTimeout(function(){try{build()}catch(e){}},500);setTimeout(function(){try{build()}catch(e){}},1600);return r}}
+setTimeout(watch,700);setTimeout(watch,2500);
+})()}catch(e){console.warn("feat-round39",e)}
+
 /*howto*/(function(){
 var V={ar:"vid/raqeem-guide-ar.mp4",en:"vid/raqeem-guide-en.mp4"};
 Object.assign(T.ar,{hw:"كيفية الاستخدام",hwt:"شرح استخدام رقيم",hwa:"العربية",hwe:"English",hwl:"فيديو شرح مفصل لكل خطوات الموقع"});
