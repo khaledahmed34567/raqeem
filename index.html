@@ -3475,6 +3475,21 @@ function sch(){if(q)return;q=1;setTimeout(run,100)}
 new MutationObserver(sch).observe(document.body,{childList:true,subtree:true});run();
 }catch(e){}})();
 
+/*r211*/(function(){try{
+var q=0;
+function run(){q=0;try{
+var ar=(typeof L!=="undefined"&&L=="ar");
+document.querySelectorAll(".orw").forEach(function(w){
+var bs=w.querySelectorAll("button.ors");
+if(bs.length){if(!w.getAttribute("role"))w.setAttribute("role","group");var g=ar?"قيّم طلبك":"Rate your order";if(w.getAttribute("aria-label")!==g)w.setAttribute("aria-label",g);
+bs.forEach(function(b){var n=b.getAttribute("data-n"),l=ar?("قيّم "+n+" من 5"):("Rate "+n+" out of 5");if(b.getAttribute("aria-label")!==l)b.setAttribute("aria-label",l)})}
+else{var d=w.firstElementChild;if(d){var m=/(\u2605+)\s*$/.exec(d.textContent||"");if(m){var n=m[1].length,l=(ar?"تقييمك للطلب: ":"Your rating: ")+n+(ar?" من 5":" out of 5");if(d.getAttribute("role")!=="img")d.setAttribute("role","img");if(d.getAttribute("aria-label")!==l)d.setAttribute("aria-label",l)}}}});
+document.querySelectorAll("button").forEach(function(b){var m=/^\u2605(\d)\s*\((\d+)\)$/.exec((b.textContent||"").trim());if(!m)return;var l=m[1]+(ar?" نجوم (":" stars (")+m[2]+")";if(b.getAttribute("aria-label")!==l)b.setAttribute("aria-label",l)});
+}catch(e){}}
+function sch(){if(q)return;q=1;setTimeout(run,120)}
+new MutationObserver(sch).observe(document.body,{childList:true,subtree:true});run();
+}catch(e){}})();
+
 /*howto*/(function(){
 var V={ar:"vid/raqeem-guide-ar.mp4",en:"vid/raqeem-guide-en.mp4"};
 Object.assign(T.ar,{hw:"كيفية الاستخدام",hwt:"شرح استخدام رقيم",hwa:"العربية",hwe:"English",hwl:"فيديو شرح مفصل لكل خطوات الموقع"});
