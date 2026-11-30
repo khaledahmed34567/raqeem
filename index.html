@@ -1414,6 +1414,43 @@ e.appendChild(a);
 return r};
 try{supR()}catch(e){}
 })()}catch(e){console.warn("feat-round24",e)}
+
+/* feat-round25: search/filter my orders (Nov 30 build) */
+try{(function(){
+function $(i){return document.getElementById(i)}
+function ensure(){try{
+var mo=$("mo");if(!mo||$("rqmos"))return;
+if(!mo.querySelector(".mor"))return;
+var ar=L=="ar";
+var w=document.createElement("div");w.id="rqmos";w.style.cssText="margin-bottom:10px";
+var inp=document.createElement("input");inp.type="search";inp.id="rqmosi";
+inp.placeholder=ar?"ابحث في طلباتك (منتج أو رقم الطلب)":"Search your orders (product or order #)";
+w.appendChild(inp);
+mo.parentNode.insertBefore(w,mo);
+var nn=document.createElement("p");nn.id="rqmosn";nn.style.cssText="color:var(--m);display:none;margin:0 0 10px";
+mo.parentNode.insertBefore(nn,mo);
+inp.addEventListener("input",function(){try{
+var v=(inp.value||"").trim().toLowerCase();
+var cards=mo.querySelectorAll(".mor");var shown=0;
+cards.forEach(function(c){
+var ok=true;
+if(v){
+var hay=(c.textContent||"").toLowerCase();
+var id="";
+var b=c.querySelector('button[onclick^="showInv("]');
+if(b){var m=/showInv\('([^']+)'/.exec(b.getAttribute("onclick")||"");if(m)id=m[1]}
+if(id&&window.MO&&window.MO[id]){try{(window.MO[id].items||[]).forEach(function(it){var p=prods.find(function(x){return x.id==it.id});if(p)hay+=" "+String(nm(p,"name")).toLowerCase()})}catch(e){}}
+ok=hay.indexOf(v)>-1;
+}
+c.style.display=ok?"":"none";if(ok)shown++;
+});
+nn.style.display=(v&&!shown&&cards.length)?"block":"none";
+if(v&&!shown)nn.textContent=ar?"لا توجد طلبات مطابقة":"No matching orders";
+}catch(e){}});
+}catch(e){}}
+new MutationObserver(ensure).observe(document.body,{childList:true,subtree:true});
+ensure();
+})()}catch(e){console.warn("feat-round25",e)}
 /* feat-round11: back-to-top button on long pages (Nov 30 build) */
 try{(function(){
 var b=document.createElement("button");b.type="button";b.id="rqtop";
