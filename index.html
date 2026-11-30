@@ -2735,6 +2735,57 @@ try{new MutationObserver(later).observe(document.body,{childList:true,subtree:tr
 sweep();
 })()}catch(e){if(window.console)console.warn("feat-round178-raqeem",e)}
 
+/* feat-round179-raqeem: sticky add-to-cart bar in the product window once the main Add button scrolls out of view */
+try{(function(){
+if(document.getElementById("rqBuy"))return;
+var st=document.createElement("style");
+st.textContent="#rqBuy{position:fixed;inset-inline:0;bottom:0;z-index:60;display:flex;align-items:center;gap:12px;padding:10px 14px calc(10px + env(safe-area-inset-bottom,0px));background:var(--p,#1a1310);border-top:1px solid var(--l,#2c221d);box-shadow:0 -10px 28px #0007;transform:translateY(110%);transition:transform .2s ease;pointer-events:none}#rqBuy.on{transform:none;pointer-events:auto}#rqBuy .bi{width:44px;height:44px;border-radius:10px;background:#241a15 center/cover no-repeat;flex:none;border:1px solid var(--l,#2c221d)}#rqBuy .bt{flex:1;min-width:0}#rqBuy .bt b{display:block;font-size:13px;color:var(--t,#e9e6e1);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#rqBuy .bt span{font-size:14px;font-weight:800;color:var(--o,#e8530e)}#rqBuy button{flex:none;display:inline-flex;align-items:center;gap:7px;border:0;border-radius:12px;background:var(--o,#e8530e);color:#fff;font:inherit;font-weight:800;font-size:14px;padding:11px 18px;cursor:pointer;transition:filter .15s,transform .1s}#rqBuy button:hover{filter:brightness(1.1)}#rqBuy button:active{transform:scale(.97)}#rqBuy button:focus-visible{outline:2px solid var(--t,#e9e6e1);outline-offset:2px}#rqBuy svg{width:16px;height:16px;stroke:#fff;fill:none;stroke-width:2.6;stroke-linecap:round}@media (prefers-reduced-motion:reduce){#rqBuy{transition:none}}";
+document.head.appendChild(st);
+var bar=document.createElement("div");bar.id="rqBuy";
+bar.innerHTML='<div class="bi"></div><div class="bt"><b></b><span></span></div><button type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><em style="font-style:normal"></em></button>';
+document.body.appendChild(bar);
+var bi=bar.querySelector(".bi"),bn=bar.querySelector("b"),bp=bar.querySelector("span"),bb=bar.querySelector("button"),be=bar.querySelector("em"),cur="",tm=0;
+function ar(){try{return L==="ar"}catch(e){return document.documentElement.lang==="ar"}}
+function mainBtn(){
+  var pb=document.getElementById("pb");if(!pb)return null;
+  var l=pb.querySelectorAll('button[onclick*="addC("]');
+  for(var i=0;i<l.length;i++){if(!l[i].closest("#rqBuy")&&!l[i].disabled)return l[i]}
+  return null;
+}
+function upd(){
+  tm=0;
+  try{
+    var ov=document.getElementById("ovP"),show=false;
+    if(ov&&ov.classList.contains("on")){
+      var b=mainBtn();
+      if(b){
+        var m=/addC\(\\?'([^'\\]+)/.exec(b.getAttribute("onclick")||"");
+        var r=b.getBoundingClientRect();
+        if(m&&(r.bottom<0||r.top>window.innerHeight)){
+          if(cur!==m[1]){
+            cur=m[1];
+            var p=prods.find(function(x){return x&&x.id==m[1]});
+            if(p){
+              bn.textContent=nm(p,"name");bp.textContent=pr(p)+" "+t("egp");
+              bi.style.backgroundImage="url('"+String(p.img||"").replace(/['"\\()]/g,"")+"')";
+              show=true;
+            }else cur="";
+          }else show=true;
+        }
+      }
+    }
+    be.textContent=ar()?"أضف للسلة":"Add to cart";
+    bar.classList.toggle("on",show);
+    if(!show&&!(ov&&ov.classList.contains("on")))cur="";
+  }catch(e){}
+}
+function later(){if(!tm)tm=setTimeout(upd,60)}
+bb.addEventListener("click",function(){try{if(cur&&typeof window.addC==="function")window.addC(cur)}catch(e){}});
+try{var ov=document.getElementById("ovP");if(ov){ov.addEventListener("scroll",later,{passive:true});new MutationObserver(later).observe(ov,{attributes:true,attributeFilter:["class"],childList:true,subtree:true})}}catch(e){}
+window.addEventListener("scroll",later,{passive:true});window.addEventListener("resize",later);
+setInterval(upd,800);
+})()}catch(e){if(window.console)console.warn("feat-round179-raqeem",e)}
+
 /*howto*/(function(){
 var V={ar:"vid/raqeem-guide-ar.mp4",en:"vid/raqeem-guide-en.mp4"};
 Object.assign(T.ar,{hw:"كيفية الاستخدام",hwt:"شرح استخدام رقيم",hwa:"العربية",hwe:"English",hwl:"فيديو شرح مفصل لكل خطوات الموقع"});
