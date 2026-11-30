@@ -2979,6 +2979,32 @@ var _s184=shop;
 shop=function(){var r=_s184.apply(this,arguments);try{paint()}catch(e){}return r};
 })()}catch(e){if(window.console)console.warn("feat-round184-raqeem",e)}
 
+/* feat-round185-raqeem: "you save N EGP" line on discounted product cards, same green as the product page */
+try{(function(){
+var st=document.createElement("style");
+st.textContent=".card .r185{display:inline-block;margin-top:6px;padding:2px 9px;border-radius:20px;background:rgba(76,195,138,.12);border:1px solid rgba(76,195,138,.3);color:#4cc38a;font-size:.76rem;font-weight:700;line-height:1.6}body.rq-list #grid .card .r185{align-self:flex-start}";
+document.head.appendChild(st);
+function paint(){
+  try{
+    var g=document.getElementById("grid");if(!g)return;
+    var cs=g.querySelectorAll(".card");
+    for(var i=0;i<cs.length;i++){
+      var c=cs[i];if(c.querySelector(".r185"))continue;
+      var m=/showP\('([^']+)'\)/.exec(c.getAttribute("onclick")||"");if(!m)continue;
+      var p=prods.find(function(x){return x&&x.id==m[1]});if(!p||!p.disc)continue;
+      var s=Number(p.price)-pr(p);if(!(s>0))continue;
+      var host=c.querySelector(".ci");if(!host)continue;
+      var d=document.createElement("span");d.className="r185";
+      d.textContent=(L=="ar"?"وفّر ":"Save ")+s+" "+t("egp");
+      var pe=host.querySelector(".pr");
+      if(pe&&pe.nextSibling)host.insertBefore(d,pe.nextSibling);else host.appendChild(d);
+    }
+  }catch(e){}
+}
+var _s185=shop;
+shop=function(){var r=_s185.apply(this,arguments);try{paint()}catch(e){}return r};
+})()}catch(e){if(window.console)console.warn("feat-round185-raqeem",e)}
+
 /*howto*/(function(){
 var V={ar:"vid/raqeem-guide-ar.mp4",en:"vid/raqeem-guide-en.mp4"};
 Object.assign(T.ar,{hw:"كيفية الاستخدام",hwt:"شرح استخدام رقيم",hwa:"العربية",hwe:"English",hwl:"فيديو شرح مفصل لكل خطوات الموقع"});
