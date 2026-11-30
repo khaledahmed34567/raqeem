@@ -2240,6 +2240,49 @@ mo.observe(document.body,{childList:true,subtree:true});
 setTimeout(function(){try{paint()}catch(e){}},900);
 })()}catch(e){if(window.console)console.warn("feat-round164-raqeem",e)}
 
+/* feat-round165-raqeem: phone back button closes the product window instead of leaving the store (Nov 30 build) */
+try{(function(){
+var pushed=false,ignore=false;
+function closeTop(){
+  try{
+    var l=document.querySelectorAll(".ov.on"),n=l.length;
+    if(n&&l[n-1].id&&typeof window.cl=="function"){window.cl(l[n-1].id);return true}
+  }catch(e){}
+  return false;
+}
+if(typeof window.showP=="function"&&!window.showP.__rq165){
+  var _sp=window.showP;
+  var f=function(){
+    var r=_sp.apply(this,arguments);
+    try{
+      if(!pushed&&document.querySelector(".ov.on")){history.pushState({rqOv:1},"",location.href);pushed=true}
+    }catch(e){}
+    return r;
+  };
+  f.__rq165=1;window.showP=f;
+}
+if(typeof window.cl=="function"&&!window.cl.__rq165){
+  var _cl=window.cl;
+  var g=function(id){
+    var r=_cl.apply(this,arguments);
+    try{
+      if(pushed&&String(id||"").indexOf("ov")===0){
+        pushed=false;ignore=true;
+        history.back();
+      }
+    }catch(e){}
+    return r;
+  };
+  g.__rq165=1;window.cl=g;
+}
+addEventListener("popstate",function(){
+  try{
+    if(ignore){ignore=false;return}
+    if(pushed){pushed=false;closeTop()}
+  }catch(e){}
+});
+})()}catch(e){if(window.console)console.warn("feat-round165-raqeem",e)}
+
 
 /*howto*/(function(){
 var V={ar:"vid/raqeem-guide-ar.mp4",en:"vid/raqeem-guide-en.mp4"};
