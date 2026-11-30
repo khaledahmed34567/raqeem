@@ -2907,6 +2907,32 @@ var _s182=shop;
 shop=function(){var r=_s182.apply(this,arguments);try{make();apply()}catch(e){}return r};
 })()}catch(e){if(window.console)console.warn("feat-round182-raqeem",e)}
 
+/* feat-round183-raqeem: product counts on the category, offers and in-stock chips */
+try{(function(){
+var st=document.createElement("style");
+st.textContent=".chip .r183{display:inline-block;min-width:22px;margin-inline-start:8px;padding:1px 7px;border-radius:20px;background:var(--l);color:var(--m);font-size:.74rem;font-weight:700;line-height:1.5;text-align:center;transition:background .2s,color .2s}.chip:hover .r183{color:var(--t)}.chip.on .r183{background:#0003;color:#fff}";
+document.head.appendChild(st);
+function sold(p){try{return soldO(p.id)}catch(e){return false}}
+function paint(){
+  try{
+    var host=document.getElementById("chips");if(!host||!prods||!prods.length)return;
+    var bs=host.querySelectorAll("button.chip");
+    for(var i=0;i<bs.length;i++){
+      var b=bs[i];if(b.querySelector(".r183"))continue;
+      var oc=b.getAttribute("onclick")||"",n=-1,m=/setCat\('([^']*)'\)/.exec(oc);
+      if(m){var id=m[1];n=id=="all"?prods.length:prods.filter(function(p){return p.cat==id}).length}
+      else if(/togO\(\)/.test(oc))n=prods.filter(function(p){return p.disc>0}).length;
+      else if(/togA\(\)/.test(oc))n=prods.filter(function(p){return !sold(p)}).length;
+      if(n<0)continue;
+      var s=document.createElement("span");s.className="r183";s.textContent=String(n);s.setAttribute("aria-hidden","true");
+      b.appendChild(s);
+    }
+  }catch(e){}
+}
+var _s183=shop;
+shop=function(){var r=_s183.apply(this,arguments);try{paint()}catch(e){}return r};
+})()}catch(e){if(window.console)console.warn("feat-round183-raqeem",e)}
+
 /*howto*/(function(){
 var V={ar:"vid/raqeem-guide-ar.mp4",en:"vid/raqeem-guide-en.mp4"};
 Object.assign(T.ar,{hw:"كيفية الاستخدام",hwt:"شرح استخدام رقيم",hwa:"العربية",hwe:"English",hwl:"فيديو شرح مفصل لكل خطوات الموقع"});
