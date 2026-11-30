@@ -3461,6 +3461,20 @@ new MutationObserver(sync).observe(document.documentElement,{attributes:true,att
 setTimeout(sync,800);
 }catch(e){}})();
 
+/*r210*/(function(){try{
+var NM=["given-name","additional-name","family-name"],q=0;
+function run(){q=0;try{
+document.querySelectorAll(".g3").forEach(function(g){
+var ins=g.querySelectorAll("input");
+if(ins.length===3){var m=/^([a-z]+)1$/.exec(ins[0].id||"");
+if(m&&m[1]!=="s"&&ins[1].id===m[1]+"2"&&ins[2].id===m[1]+"3"){ins.forEach(function(e,i){if(!e.hasAttribute("autocomplete"))e.setAttribute("autocomplete",NM[i])});return}
+var s=/^([a-z]+)s$/.exec(ins[0].id||"");
+if(s&&ins[1].id===s[1]+"h"&&ins[2].id===s[1]+"l"){if(!ins[0].hasAttribute("autocomplete"))ins[0].setAttribute("autocomplete","address-line1");if(!ins[1].hasAttribute("autocomplete"))ins[1].setAttribute("autocomplete","off");if(!ins[2].hasAttribute("autocomplete"))ins[2].setAttribute("autocomplete","off")}}
+})}catch(e){}}
+function sch(){if(q)return;q=1;setTimeout(run,100)}
+new MutationObserver(sch).observe(document.body,{childList:true,subtree:true});run();
+}catch(e){}})();
+
 /*howto*/(function(){
 var V={ar:"vid/raqeem-guide-ar.mp4",en:"vid/raqeem-guide-en.mp4"};
 Object.assign(T.ar,{hw:"كيفية الاستخدام",hwt:"شرح استخدام رقيم",hwa:"العربية",hwe:"English",hwl:"فيديو شرح مفصل لكل خطوات الموقع"});
