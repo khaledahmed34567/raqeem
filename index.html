@@ -3729,6 +3729,42 @@ var last=rows[rows.length-1];last.parentNode.insertBefore(d,last.nextSibling);
 var cb=el("cb");if(cb)new MutationObserver(function(){build()}).observe(cb,{childList:true});
 })()}catch(e){if(window.console)console.warn("rq229",e)}
 
+/*rq230 helpful no-results state*/
+try{(function(){
+function el(i){return document.getElementById(i)}
+function css(){if(el("rqNRCss"))return;var s=document.createElement("style");s.id="rqNRCss";
+s.textContent="#rqNR{text-align:start;margin-top:18px}#rqNR .fl{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:6px}#rqNR .fl button{display:inline-flex;align-items:center;gap:8px;background:var(--p);color:var(--t);border:1px solid var(--l);border-radius:999px;padding:7px 12px;font:inherit;font-size:.85rem;cursor:pointer}#rqNR .fl button b{color:var(--o);font-size:1.1rem;line-height:1}#rqNR a.btn{display:inline-block;margin-top:14px}";
+document.head.appendChild(s)}
+function filters(){var A=L=="ar",f=[];
+if(q)f.push({l:(A?"بحث: ":"Search: ")+q,r:function(){var i=el("qs");if(i)i.value="";window.setQ("")}});
+if(cat&&cat!="all"){var on=document.querySelector("#chips .chip.on");f.push({l:(A?"القسم: ":"Category: ")+(on?on.textContent.trim():cat),r:function(){window.setCat("all")}})}
+if(offO)f.push({l:A?"العروض":"Offers",r:function(){window.togO()}});
+if(favO)f.push({l:A?"المفضلة":"Favorites",r:function(){window.togF()}});
+if(avO)f.push({l:A?"المتوفر":"In stock",r:function(){window.togA()}});
+if(btO)f.push({l:A?"اشتريته قبل كده":"Bought before",r:function(){window.togB()}});
+if(PLO||PHI)f.push({l:(A?"السعر: ":"Price: ")+(PLO||0)+" - "+(PHI||"∞"),r:function(){el("pmin").value="";el("pmax").value="";window.setPR()}});
+return f}
+function build(){try{
+var g=el("grid");if(!g)return;
+var e=g.querySelector(".empty");if(!e||e.querySelector("#rqNR"))return;
+var A=L=="ar",f=filters();
+var picks=prods.filter(function(p){return !soldO(p.id)}).sort(function(a,b){return(b.disc||0)-(a.disc||0)}).slice(0,6);
+var wb=el("wab"),wa="";
+if(q&&wb&&wb.href){try{var u=new URL(wb.href);wa=u.origin+u.pathname+"?text="+encodeURIComponent((A?"مرحبا، بدور على: ":"Hello, I am looking for: ")+q)}catch(x){}}
+if(!f.length&&!picks.length&&!wa)return;
+css();
+var h='';
+if(f.length){h+='<div class="fl">';f.forEach(function(x,i){h+='<button type="button" data-f="'+i+'">'+esc(x.l)+' <b>&times;</b></button>'});h+='</div>'}
+if(wa)h+='<a class="btn g" target="_blank" rel="noopener" href="'+esc(wa)+'">'+(A?"اسألنا عنه على واتساب":"Ask us about it on WhatsApp")+'</a>';
+if(picks.length){h+='<div class="rel"><h3>'+(A?"ممكن يعجبك":"You might like")+'</h3><div class="hs">'+picks.map(mini).join("")+'</div></div>'}
+var d=document.createElement("div");d.id="rqNR";d.innerHTML=h;
+d.addEventListener("click",function(ev){var b=ev.target.closest("button[data-f]");if(!b)return;ev.stopPropagation();var x=f[+b.getAttribute("data-f")];if(x)x.r()});
+e.appendChild(d);
+}catch(x){}}
+var g=el("grid");if(g)new MutationObserver(function(){build()}).observe(g,{childList:true});
+build();
+})()}catch(e){if(window.console)console.warn("rq230",e)}
+
 /*howto*/(function(){
 var V={ar:"vid/raqeem-guide-ar.mp4",en:"vid/raqeem-guide-en.mp4"};
 Object.assign(T.ar,{hw:"كيفية الاستخدام",hwt:"شرح استخدام رقيم",hwa:"العربية",hwe:"English",hwl:"فيديو شرح مفصل لكل خطوات الموقع"});
