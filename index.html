@@ -1611,6 +1611,30 @@ paint();
 })()}catch(e){console.warn("feat-round31",e)}
 
 
+/* feat-round32: live total next to the quantity stepper on the product page (Nov 30 build) */
+try{(function(){
+function paint(){try{
+var pq=document.getElementById("pq");if(!pq)return;
+var pb=document.getElementById("pb");if(!pb)return;
+var ab=pb.querySelector('button[onclick^="addC("]');if(!ab)return;
+var m=/addC\('([^']+)'/.exec(ab.getAttribute("onclick")||"");if(!m)return;
+var p=prods.find(function(x){return x.id==m[1]});if(!p)return;
+var el=document.getElementById("rqPQT");
+var q=Math.max(1,Number(pq.value)||1);
+if(q<2){if(el)el.remove();return}
+var txt=(L=="ar"?"الإجمالي: ":"Total: ")+(pr(p)*q)+" "+t("egp");
+if(!el){el=document.createElement("div");el.id="rqPQT";
+el.style.cssText="flex-basis:100%;color:var(--o,#e8530e);font-weight:700;font-size:.95rem;margin-top:6px";
+pq.parentNode.parentNode.appendChild(el)}
+if(el.textContent!=txt)el.textContent=txt;
+}catch(e){}}
+var o32=window.stp;
+if(typeof o32=="function"){window.stp=function(d){var r=o32.apply(this,arguments);paint();return r}}
+new MutationObserver(paint).observe(document.body,{childList:true,subtree:true});
+paint();
+})()}catch(e){console.warn("feat-round32",e)}
+
+
 /*howto*/(function(){
 var V={ar:"vid/raqeem-guide-ar.mp4",en:"vid/raqeem-guide-en.mp4"};
 Object.assign(T.ar,{hw:"كيفية الاستخدام",hwt:"شرح استخدام رقيم",hwa:"العربية",hwe:"English",hwl:"فيديو شرح مفصل لكل خطوات الموقع"});
