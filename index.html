@@ -3169,6 +3169,27 @@ var _o191=window.openC;
 window.openC=function(){var r=_o191.apply(this,arguments);try{paint()}catch(e){}return r};
 })()}catch(e){if(window.console)console.warn("feat-round191-raqeem",e)}
 
+/* feat-round192-raqeem: item count next to the cart drawer title ("3 items"), kept in sync with the cart */
+try{(function(){
+var st=document.createElement("style");
+st.textContent="#dr .r192{flex:none;width:auto;margin-inline:10px auto;padding:2px 12px;border-radius:20px;border:1px solid var(--l);background:var(--p);color:var(--m);font-size:.8rem;font-weight:700;line-height:1.6;white-space:nowrap;font-variant-numeric:tabular-nums}";
+document.head.appendChild(st);
+function paint(){
+  try{
+    var h=document.querySelector('#dr h2[data-i="cart"]');if(!h)return;
+    var n=cnt(),ar=L=="ar",b=h.parentNode.querySelector(".r192");
+    if(!(n>0)){if(b)b.remove();return}
+    var tx=ar?(n==1?"قطعة واحدة":(n==2?"قطعتان":n+(n<=10?" قطع":" قطعة"))):(n==1?"1 item":n+" items");
+    if(!b){b=document.createElement("span");b.className="r192";h.parentNode.insertBefore(b,h.nextSibling)}
+    if(b.textContent!==tx)b.textContent=tx;
+  }catch(e){}
+}
+var _c192=cartUI;
+cartUI=function(){var r=_c192.apply(this,arguments);try{paint()}catch(e){}return r};
+var _o192=window.openC;
+window.openC=function(){var r=_o192.apply(this,arguments);try{paint()}catch(e){}return r};
+})()}catch(e){if(window.console)console.warn("feat-round192-raqeem",e)}
+
 /*howto*/(function(){
 var V={ar:"vid/raqeem-guide-ar.mp4",en:"vid/raqeem-guide-en.mp4"};
 Object.assign(T.ar,{hw:"كيفية الاستخدام",hwt:"شرح استخدام رقيم",hwa:"العربية",hwe:"English",hwl:"فيديو شرح مفصل لكل خطوات الموقع"});
