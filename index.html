@@ -1329,6 +1329,43 @@ addEventListener("scroll",function(){try{var w=scrollY>700;if(w!=on){on=w;b.styl
 
 
 
+
+/*howto*/(function(){
+var V={ar:"vid/raqeem-guide-ar.mp4",en:"vid/raqeem-guide-en.mp4"};
+Object.assign(T.ar,{hw:"كيفية الاستخدام",hwt:"شرح استخدام رقيم",hwa:"العربية",hwe:"English",hwl:"فيديو شرح مفصل لكل خطوات الموقع"});
+Object.assign(T.en,{hw:"How to use",hwt:"How to use Raqeem",hwa:"العربية",hwe:"English",hwl:"A detailed walkthrough of every step on the site"});
+var st=document.createElement("style");st.textContent="#ovHW .box{max-width:980px;width:94vw;padding:18px}#ovHW h2{margin:0 0 4px}#ovHW .hs{color:var(--m);margin:0 0 12px;font-size:.95em}.hwtabs{display:flex;gap:8px;margin-bottom:12px}.hwtabs button{flex:0 0 auto;padding:8px 18px;border-radius:12px;border:1px solid var(--l);background:var(--p);color:var(--t);font:inherit;cursor:pointer}.hwtabs button.on{background:var(--o);border-color:var(--o);color:#fff}.hwp{position:relative;background:#000;border-radius:16px;overflow:hidden;border:1px solid var(--l);direction:ltr;aspect-ratio:16/9}.hwp:fullscreen{border-radius:0;aspect-ratio:auto}.hwp video{width:100%;height:100%;display:block;background:#000;object-fit:contain}.hwc{position:absolute;left:0;right:0;bottom:0;padding:26px 14px 10px;background:linear-gradient(transparent,rgba(13,10,9,.92));display:flex;align-items:center;gap:10px;color:#e9e6e1;transition:opacity .25s}.hwp.idle.pl .hwc{opacity:0}.hwc button{background:none;border:0;color:#e9e6e1;cursor:pointer;width:36px;height:36px;border-radius:10px;display:flex;align-items:center;justify-content:center;padding:0;flex:0 0 auto}.hwc button:hover{background:#ffffff1f;color:var(--o)}.hwc svg{width:20px;height:20px;fill:currentColor}.hwc .tm{font-size:.8em;min-width:86px;text-align:center;color:#c4bcb1;font-variant-numeric:tabular-nums}.hwc .sp{font-size:.8em;font-weight:700;width:auto;padding:0 10px}.hwr{flex:1;height:6px;background:#ffffff33;border-radius:6px;position:relative;cursor:pointer}.hwr i{position:absolute;left:0;top:0;bottom:0;background:var(--o);border-radius:6px;width:0}.hwr u{position:absolute;top:50%;width:14px;height:14px;border-radius:50%;background:var(--o);transform:translate(-50%,-50%);left:0;box-shadow:0 0 0 3px #e8530e44}.hwbig{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:84px;height:84px;border-radius:50%;background:var(--o);display:flex;align-items:center;justify-content:center;cursor:pointer;box-shadow:0 8px 30px #000a;border:0}.hwbig svg{width:38px;height:38px;fill:#fff;margin-left:4px}.hwp.pl .hwbig{display:none}.hwlg{position:absolute;top:12px;left:14px;height:30px;opacity:.9;pointer-events:none}";document.head.appendChild(st);
+var cur=null,hv=null;
+function ic(n){return {p:'<svg viewBox="0 0 24 24"><path d="M7 4l13 8-13 8z"/></svg>',z:'<svg viewBox="0 0 24 24"><path d="M6 4h4v16H6zM14 4h4v16h-4z"/></svg>',v:'<svg viewBox="0 0 24 24"><path d="M3 9v6h4l5 4V5L7 9zM16 8a5 5 0 010 8M14.500 10a3 3 0 010 4" /></svg>',m:'<svg viewBox="0 0 24 24"><path d="M3 9v6h4l5 4V5L7 9zM15 9l6 6M21 9l-6 6" stroke="#e9e6e1" stroke-width="2"/></svg>',f:'<svg viewBox="0 0 24 24"><path d="M4 4h6v2H6v4H4zM14 4h6v6h-2V6h-4zM4 14h2v4h4v2H4zM18 14h2v6h-6v-2h4z"/></svg>'}[n]}
+function fm(x){if(!isFinite(x))return"0:00";var m=Math.floor(x/60),s=Math.floor(x%60);return m+":"+(s<10?"0":"")+s}
+function build(){var e=document.getElementById("ovHW");if(e)return e;e=document.createElement("div");e.className="ov";e.id="ovHW";
+e.innerHTML='<div class="box"><button class="x" aria-label="close" onclick="hwClose()">&times;</button><h2 id="hwh"></h2><p class="hs" id="hws"></p><div class="hwtabs"><button id="hwA" onclick="hwPick(\'ar\')"></button><button id="hwE" onclick="hwPick(\'en\')"></button></div><div class="hwp" id="hwp"><video id="hwv" preload="metadata" playsinline disablePictureInPicture disableRemotePlayback controlsList="nodownload noremoteplayback noplaybackrate"></video><button class="hwbig" id="hwbig" aria-label="play">'+ic("p")+'</button><div class="hwc"><button id="hwpp" aria-label="play">'+ic("p")+'</button><span class="tm" id="hwt">0:00 / 0:00</span><div class="hwr" id="hwr"><i id="hwi"></i><u id="hwu"></u></div><button id="hwm" aria-label="mute">'+ic("v")+'</button><button class="sp" id="hwsp">1x</button><button id="hwf" aria-label="fullscreen">'+ic("f")+'</button></div></div></div>';
+document.body.appendChild(e);hv=document.getElementById("hwv");var P=document.getElementById("hwp");
+["contextmenu","dragstart"].forEach(function(n){P.addEventListener(n,function(ev){ev.preventDefault()})});
+function tg(){hv.paused?hv.play():hv.pause()}
+document.getElementById("hwpp").onclick=tg;document.getElementById("hwbig").onclick=tg;hv.onclick=tg;
+hv.onplay=function(){P.classList.add("pl");document.getElementById("hwpp").innerHTML=ic("z");idle()};
+hv.onpause=function(){P.classList.remove("pl","idle");document.getElementById("hwpp").innerHTML=ic("p")};
+hv.onended=function(){P.classList.remove("pl","idle");document.getElementById("hwpp").innerHTML=ic("p")};
+var it;function idle(){P.classList.remove("idle");clearTimeout(it);it=setTimeout(function(){P.classList.add("idle")},2200)}
+P.onmousemove=idle;P.ontouchstart=idle;
+hv.ontimeupdate=hv.onloadedmetadata=function(){var d=hv.duration||0,c=hv.currentTime||0,r=d?c/d*100:0;document.getElementById("hwi").style.width=r+"%";document.getElementById("hwu").style.left=r+"%";document.getElementById("hwt").textContent=fm(c)+" / "+fm(d)};
+var R=document.getElementById("hwr");function seek(ev){var b=R.getBoundingClientRect(),x=(ev.touches?ev.touches[0].clientX:ev.clientX)-b.left;if(hv.duration)hv.currentTime=Math.max(0,Math.min(1,x/b.width))*hv.duration}
+var dn=0;R.onmousedown=function(ev){dn=1;seek(ev)};addEventListener("mousemove",function(ev){if(dn)seek(ev)});addEventListener("mouseup",function(){dn=0});R.ontouchstart=R.ontouchmove=function(ev){seek(ev)};
+document.getElementById("hwm").onclick=function(){hv.muted=!hv.muted;this.innerHTML=ic(hv.muted?"m":"v")};
+var sp=[1,1.25,1.5,.75];var si=0;document.getElementById("hwsp").onclick=function(){si=(si+1)%sp.length;hv.playbackRate=sp[si];this.textContent=sp[si]+"x"};
+document.getElementById("hwf").onclick=function(){if(document.fullscreenElement)document.exitFullscreen();else if(P.requestFullscreen)P.requestFullscreen();else if(hv.webkitEnterFullscreen)hv.webkitEnterFullscreen()};
+document.addEventListener("keydown",function(ev){if(!e.classList.contains("on")&&getComputedStyle(e).display=="none")return;if(ev.key==" "&&document.activeElement.tagName!="INPUT"){ev.preventDefault();tg()}});
+return e}
+window.hwPick=function(l){cur=l;var v=document.getElementById("hwv");v.pause();v.src=V[l];v.load();document.getElementById("hwA").classList.toggle("on",l=="ar");document.getElementById("hwE").classList.toggle("on",l=="en")};
+window.hwClose=function(){var v=document.getElementById("hwv");if(v)v.pause();cl("ovHW")};
+window.openHW=function(){build();document.getElementById("hwh").textContent=t("hwt");document.getElementById("hws").textContent=t("hwl");document.getElementById("hwA").textContent=t("hwa");document.getElementById("hwE").textContent=t("hwe");if(cur!=L||!document.getElementById("hwv").getAttribute("src"))hwPick(L);op("ovHW")};
+function add(){
+var hb=document.querySelector('.hero .btn[data-i="shopn"]');
+if(hb&&!document.getElementById("hwb")){var b=document.createElement("button");b.className="btn g";b.id="hwb";b.setAttribute("data-i","hw");b.textContent=t("hw");b.onclick=openHW;hb.insertAdjacentElement("afterend",b)}
+var nv=document.querySelector("header nav");if(nv&&!document.getElementById("hwn")){var a=document.createElement("a");a.id="hwn";a.setAttribute("data-i","hw");a.textContent=t("hw");a.onclick=openHW;var sup=nv.querySelector('[data-i="support"]');if(sup)sup.insertAdjacentElement("afterend",a);else nv.appendChild(a)}}
+add();var sl=window.setLang;if(typeof sl=="function"){window.setLang=function(){var r=sl.apply(this,arguments);try{add();var b=document.getElementById("hwb");if(b)b.textContent=t("hw");var n=document.getElementById("hwn");if(n)n.textContent=t("hw");var e=document.getElementById("ovHW");if(e){document.getElementById("hwh").textContent=t("hwt");document.getElementById("hws").textContent=t("hwl");document.getElementById("hwA").textContent=t("hwa");document.getElementById("hwE").textContent=t("hwe")}}catch(x){}return r}}
+})()
 </script>
 <style>
 .cpbtn{border:1px solid var(--l);background:var(--p);color:var(--t);border-radius:8px;padding:2px 10px;font-size:.75rem;cursor:pointer;font-family:inherit;margin-inline-start:8px}
