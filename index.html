@@ -1360,6 +1360,36 @@ g.parentNode.insertBefore(d,g);
 var _s22=shop;
 shop=function(){var r=_s22.apply(this,arguments);try{fvStrip()}catch(e){}return r};
 })()}catch(e){console.warn("feat-round22",e)}
+
+/* feat-round23: copy order summary as text on the tracking view (Nov 30 build) */
+try{(function(){
+function cpy23(t){function fb(){try{var ta=document.createElement("textarea");ta.value=t;document.body.appendChild(ta);ta.select();document.execCommand("copy");ta.remove()}catch(e){}}
+try{if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(t).catch(fb);return}}catch(e){}
+fb()}
+function sync23(){
+try{
+var tr=document.getElementById("tr");if(!tr)return;
+var old=document.getElementById("rqosum");
+var has=!!tr.querySelector(".tk");
+if(!has){if(old)old.remove();return}
+if(old)return;
+var ar=L=="ar";
+var b=document.createElement("button");b.type="button";b.id="rqosum";b.className="btn g";
+b.style.cssText="width:100%;margin-top:10px";
+b.textContent=ar?"انسخ ملخص الطلب":"Copy order summary";
+b.onclick=function(){try{
+var txt=(tr.innerText||"").replace(/\n{3,}/g,"\n\n").trim();
+if(!txt)return;
+cpy23(txt);
+b.textContent=ar?"اتنسخ الملخص":"Summary copied";
+setTimeout(function(){b.textContent=ar?"انسخ ملخص الطلب":"Copy order summary"},2000);
+}catch(e){}};
+tr.parentNode.insertBefore(b,tr.nextSibling);
+}catch(e){}}
+var tr0=document.getElementById("tr");
+if(tr0)new MutationObserver(function(){sync23()}).observe(tr0,{childList:true,subtree:true});
+setTimeout(sync23,1500);
+})()}catch(e){console.warn("feat-round23",e)}
 /* feat-round11: back-to-top button on long pages (Nov 30 build) */
 try{(function(){
 var b=document.createElement("button");b.type="button";b.id="rqtop";
