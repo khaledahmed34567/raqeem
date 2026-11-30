@@ -1798,6 +1798,37 @@ setInterval(paint,2500);
 paint();
 })()}catch(e){console.warn("feat-round37",e)}
 
+/* feat-round38: auto-refresh the order tracking overlay every minute (Nov 30 build) */
+try{(function(){
+function ar(){return L=="ar"}
+function stamp(){try{
+var tr=document.getElementById("tr");if(!tr)return;
+var el=document.getElementById("rqTUpd");
+if(!el){el=document.createElement("div");el.id="rqTUpd";
+el.style.cssText="text-align:center;font-size:.75rem;color:var(--m,#a89c8f);margin-top:10px";
+tr.parentNode.appendChild(el)}
+var d=new Date();
+var hm=d.toLocaleTimeString(ar()?"ar-EG":"en-GB",{hour:"numeric",minute:"2-digit"});
+el.textContent=(ar()?"آخر تحديث: ":"Last updated: ")+hm+(ar()?" · بيتحدث تلقائيًا كل دقيقة":" · auto-refreshes every minute");
+}catch(e){}}
+function wrap(){try{
+if(typeof window.trk!="function"||window.trk.__rq38)return;
+var orig=window.trk;
+var f=function(){var r=orig.apply(this,arguments);
+try{if(r&&r.then)r.then(function(){setTimeout(stamp,300)});else setTimeout(stamp,300)}catch(e){}
+return r};
+f.__rq38=1;
+window.trk=f;
+}catch(e){}}
+wrap();setTimeout(wrap,1500);setTimeout(wrap,4000);
+setInterval(function(){try{
+var o=document.getElementById("ovT");if(!o||!o.classList.contains("on"))return;
+var id=(document.getElementById("tid").value||"").trim();if(!id)return;
+var tr=document.getElementById("tr");if(!tr||!tr.innerHTML.trim())return;
+if(typeof window.trk=="function")window.trk();
+}catch(e){}},60000);
+})()}catch(e){console.warn("feat-round38",e)}
+
 /*howto*/(function(){
 var V={ar:"vid/raqeem-guide-ar.mp4",en:"vid/raqeem-guide-en.mp4"};
 Object.assign(T.ar,{hw:"كيفية الاستخدام",hwt:"شرح استخدام رقيم",hwa:"العربية",hwe:"English",hwl:"فيديو شرح مفصل لكل خطوات الموقع"});
