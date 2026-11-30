@@ -3547,6 +3547,10 @@ const watch=()=>{const b=document.getElementById("aiL");if(!b||b.__r219)return;b
 const o0=window.aiOpen;if(typeof o0=="function")window.aiOpen=function(){try{const b=document.getElementById("aiL");if(b&&!b.children.length){const d=JSON.parse(sessionStorage.getItem(K)||"null");if(d&&typeof d.h=="string"&&Date.now()-d.t<216e5){b.innerHTML=d.h;b.scrollTop=b.scrollHeight}}}catch(e){}const r=o0.apply(this,arguments);try{watch()}catch(e){}return r}}
 /*r220 log out also removes unsent drafts from this device*/
 document.addEventListener("click",e=>{const b=e.target&&e.target.closest?e.target.closest("button.pfout"):null;if(!b)return;try{["rq_rcdraft","rq_rpdraft","rq_onote","rq_sdraft"].forEach(k=>localStorage.removeItem(k))}catch(x){}try{sessionStorage.removeItem("rq_aichat")}catch(x){}},true);
+/*r221 mobile keyboard: enter key label and no auto-capitalize/correct on search, assistant, tracking and coupon fields*/
+{const M={qs:{enterkeyhint:"search"},aiQ:{enterkeyhint:"send"},tid:{enterkeyhint:"search",autocapitalize:"none",autocorrect:"off",spellcheck:"false"},cpi:{enterkeyhint:"done",autocorrect:"off",spellcheck:"false"},pmin:{enterkeyhint:"next"},pmax:{enterkeyhint:"done"}};
+const run=()=>{for(const id in M){const e=document.getElementById(id);if(!e||e.__r221)continue;e.__r221=1;const a=M[id];for(const k in a)if(!e.hasAttribute(k))e.setAttribute(k,a[k])}};
+try{new MutationObserver(run).observe(document.body,{childList:true,subtree:true})}catch(e){}run()}
 /*howto*/(function(){
 var V={ar:"vid/raqeem-guide-ar.mp4",en:"vid/raqeem-guide-en.mp4"};
 Object.assign(T.ar,{hw:"كيفية الاستخدام",hwt:"شرح استخدام رقيم",hwa:"العربية",hwe:"English",hwl:"فيديو شرح مفصل لكل خطوات الموقع"});
