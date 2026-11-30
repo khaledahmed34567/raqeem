@@ -2933,6 +2933,52 @@ var _s183=shop;
 shop=function(){var r=_s183.apply(this,arguments);try{paint()}catch(e){}return r};
 })()}catch(e){if(window.console)console.warn("feat-round183-raqeem",e)}
 
+/* feat-round184-raqeem: one-tap price bands under the price boxes, built from the real prices in the store */
+try{(function(){
+var st=document.createElement("style");
+st.textContent="#r184{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:-6px 0 14px}#r184 .l{font-size:.82rem;font-weight:700;color:var(--m)}#r184 button{font:inherit;font-size:.84rem;font-weight:600;color:var(--t);background:var(--p);border:1px solid var(--bd,var(--l));border-radius:30px;padding:5px 14px;cursor:pointer;transition:border-color .2s,background .2s}#r184 button:hover{border-color:var(--o)}#r184 button:focus-visible{outline:2px solid var(--o);outline-offset:2px}#r184 button[aria-pressed=true]{background:var(--o);border-color:var(--o);color:#fff}";
+document.head.appendChild(st);
+function nice(v){var s=v<100?10:v<1000?50:100;return Math.max(s,Math.round(v/s)*s)}
+function bands(){
+  var a=prods.map(function(p){return pr(p)}).filter(function(x){return x>0}).sort(function(x,y){return x-y});
+  if(a.length<6)return [];
+  var t1=nice(a[Math.floor(a.length/3)]),t2=nice(a[Math.floor(a.length*2/3)]);
+  if(!(t1<t2)||t1<=a[0]||t2>=a[a.length-1])return [];
+  var ar=L=="ar",e=t("egp");
+  return [[0,t1,(ar?"حتى ":"Up to ")+t1+" "+e],[t1,t2,t1+" - "+t2+" "+e],[t2,0,(ar?"من ":"From ")+t2+" "+e]];
+}
+function paint(){
+  try{
+    var host=document.getElementById("r184");
+    if(!host){var rs=document.getElementById("rsr");if(!rs||!rs.parentNode)return;host=document.createElement("div");host.id="r184";host.setAttribute("role","group");rs.parentNode.insertBefore(host,rs);
+      host.addEventListener("click",function(e){
+        var b=e.target&&e.target.closest?e.target.closest("button"):null;if(!b)return;
+        var lo=Number(b.getAttribute("data-lo")),hi=Number(b.getAttribute("data-hi")),on=b.getAttribute("aria-pressed")=="true";
+        if(on){lo=0;hi=0}
+        var a=document.getElementById("pmin"),z=document.getElementById("pmax");
+        if(a)a.value=lo>0?lo:"";if(z)z.value=hi>0?hi:"";
+        setPR();
+      });
+    }
+    if(!prods||!prods.length){host.style.display="none";return}
+    var bs=bands();
+    if(!bs.length){host.style.display="none";return}
+    var ar=L=="ar";host.style.display="";
+    host.setAttribute("aria-label",ar?"نطاقات السعر":"Price ranges");
+    host.innerHTML="";
+    var l=document.createElement("span");l.className="l";l.textContent=ar?"السعر:":"Price:";host.appendChild(l);
+    bs.forEach(function(b){
+      var x=document.createElement("button");x.type="button";x.textContent=b[2];
+      x.setAttribute("data-lo",b[0]);x.setAttribute("data-hi",b[1]);
+      x.setAttribute("aria-pressed",(PLO==b[0]&&PHI==b[1])?"true":"false");
+      host.appendChild(x);
+    });
+  }catch(e){}
+}
+var _s184=shop;
+shop=function(){var r=_s184.apply(this,arguments);try{paint()}catch(e){}return r};
+})()}catch(e){if(window.console)console.warn("feat-round184-raqeem",e)}
+
 /*howto*/(function(){
 var V={ar:"vid/raqeem-guide-ar.mp4",en:"vid/raqeem-guide-en.mp4"};
 Object.assign(T.ar,{hw:"كيفية الاستخدام",hwt:"شرح استخدام رقيم",hwa:"العربية",hwe:"English",hwl:"فيديو شرح مفصل لكل خطوات الموقع"});
