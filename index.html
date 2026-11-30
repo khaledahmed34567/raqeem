@@ -1207,6 +1207,30 @@ return true;
 }catch(e){return false}}
 var iv=setInterval(function(){try{if(unpaid()||++tries>25)clearInterval(iv)}catch(e){clearInterval(iv)}},800);
 })()}catch(e){console.warn("feat-round16",e)}
+
+/* feat-round17: "you bought this before" badge on the product view (Nov 30 build) */
+try{(function(){
+var oc=null;
+function orders(){if(!oc){try{oc=myO().catch(function(){return []})}catch(e){oc=Promise.resolve([])}}return oc}
+var o=window.showP;
+if(o)window.showP=async function(id){
+var r=await o.apply(this,arguments);
+try{
+var old=document.getElementById("rqbb");if(old)old.remove();
+var meV=null;try{meV=me}catch(e){}
+if(!meV)return r;
+var r2=await orders();
+var n=0,q=0;
+(r2||[]).forEach(function(or){(or.items||[]).forEach(function(it){if(it&&it.id==id){q+=(+it.q||1)}});if((or.items||[]).some(function(it){return it&&it.id==id}))n++});
+if(!n)return r;
+var ar=L=="ar";
+var d=document.createElement("div");d.id="rqbb";
+d.style.cssText="display:inline-block;margin:0 0 10px;padding:6px 14px;border-radius:20px;background:rgba(76,195,138,.14);border:1px solid rgba(76,195,138,.45);color:#4cc38a;font-size:.85rem";
+d.textContent=ar?("اشتريت المنتج ده "+n+(n==1?" مرة":" مرات")+" قبل كده"):(n==1?"You bought this once before":"You bought this "+n+" times before");
+var pb=document.getElementById("pb");if(pb)pb.insertBefore(d,pb.firstChild);
+}catch(e){}
+return r};
+})()}catch(e){console.warn("feat-round17",e)}
 /* feat-round11: back-to-top button on long pages (Nov 30 build) */
 try{(function(){
 var b=document.createElement("button");b.type="button";b.id="rqtop";
