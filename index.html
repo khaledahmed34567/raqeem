@@ -1988,6 +1988,34 @@ try{new MutationObserver(sync).observe(document.body,{childList:true,subtree:tru
 setTimeout(sync,800);setTimeout(sync,2500);
 })()}catch(e){console.warn("feat-round42",e)}
 
+/* feat-round44: keyboard shortcut "c" opens the cart (Nov 30 build) */
+try{(function(){
+function typing(e){
+try{
+var t=e.target;
+if(!t)return false;
+var n=(t.tagName||"").toUpperCase();
+return n==="INPUT"||n==="TEXTAREA"||n==="SELECT"||t.isContentEditable;
+}catch(x){return false}
+}
+document.addEventListener("keydown",function(e){
+try{
+if(e.ctrlKey||e.metaKey||e.altKey)return;
+if(typing(e))return;
+if(String(e.key||"").toLowerCase()!=="c")return;
+var dr=document.getElementById("dr");
+var open=dr&&dr.classList.contains("on");
+if(open){if(typeof cl=="function")cl("dr");return}
+e.preventDefault();
+if(typeof openC=="function")openC();
+}catch(x){}
+});
+try{
+var cb=document.getElementById("cbar");
+if(cb&&!cb.getAttribute("title"))cb.setAttribute("title",(L=="ar"?"السلة (اختصار: حرف C)":"Cart (shortcut: C)"));
+}catch(x){}
+})()}catch(e){console.warn("feat-round44",e)}
+
 /*howto*/(function(){
 var V={ar:"vid/raqeem-guide-ar.mp4",en:"vid/raqeem-guide-en.mp4"};
 Object.assign(T.ar,{hw:"كيفية الاستخدام",hwt:"شرح استخدام رقيم",hwa:"العربية",hwe:"English",hwl:"فيديو شرح مفصل لكل خطوات الموقع"});
