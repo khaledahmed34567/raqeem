@@ -3490,6 +3490,14 @@ function sch(){if(q)return;q=1;setTimeout(run,120)}
 new MutationObserver(sch).observe(document.body,{childList:true,subtree:true});run();
 }catch(e){}})();
 
+/*r212*/(function(){try{
+function run(){var e=document.getElementById("rcnt");if(!e)return false;
+if(!e.getAttribute("role"))e.setAttribute("role","status");
+if(!e.getAttribute("aria-live"))e.setAttribute("aria-live","polite");
+if(!e.getAttribute("aria-atomic"))e.setAttribute("aria-atomic","true");return true}
+if(!run()){var mo=new MutationObserver(function(){if(run())mo.disconnect()});mo.observe(document.body,{childList:true,subtree:true})}
+}catch(e){}})();
+
 /*howto*/(function(){
 var V={ar:"vid/raqeem-guide-ar.mp4",en:"vid/raqeem-guide-en.mp4"};
 Object.assign(T.ar,{hw:"كيفية الاستخدام",hwt:"شرح استخدام رقيم",hwa:"العربية",hwe:"English",hwl:"فيديو شرح مفصل لكل خطوات الموقع"});
