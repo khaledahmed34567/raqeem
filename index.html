@@ -3821,5 +3821,77 @@ add();var sl=window.setLang;if(typeof sl=="function"){window.setLang=function(){
 .cxld{color:var(--m);font-size:.9rem;margin-top:8px}
 </style>
 
+<script>
+/*feat-inv1: buyer invoice follow-up. Search, state filters, sort, totals and print on the "my orders" list; payment-state timeline on the invoice. Additive: reads only what the page already loaded (window.MO, own orders), no new queries, no rule changes. */
+try{(function(){
+var AR=function(){return document.documentElement.lang=="ar"||document.documentElement.dir=="rtl"};
+var tx=function(a,e){return AR()?a:e};
+var PAY=["unpaid","pending","approved"],DEL=[0,1,2,3];
+var F={del:"",sort:"new"};
+function serOf(id,o){try{return "RQ-"+new Date(o.at).toISOString().slice(2,10).replace(/-/g,"")+"-"+id.slice(0,6).toUpperCase()}catch(e){return id.slice(0,6).toUpperCase()}}
+function payLbl(k){return {unpaid:tx("غير مدفوعة","Unpaid"),pending:tx("قيد مراجعة الدفع","Payment under review"),approved:tx("مدفوعة","Paid")}[k]||k}
+function delLbl(k){return k=="x"?tx("ملغي","Cancelled"):[tx("تم الاستلام","Received"),tx("جاري التجهيز","Preparing"),tx("خرج للتوصيل","Out for delivery"),tx("تم التسليم","Delivered")][k]}
+function rowId(r){var b=r.querySelector(".mra button");var m=b&&/showInv\('([^']+)'/.exec(b.getAttribute("onclick")||"");return m?m[1]:""}
+function ord(id){return (window.MO||{})[id]}
+function dkey(o){return o.canceled?"x":String(+o.status||0)}
+function css(){if(document.getElementById("fi1c"))return;var s=document.createElement("style");s.id="fi1c";s.textContent=".fi1{margin:0 0 12px}.mor[data-fih]{display:none!important}.fi1r{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px}.fi1r button,.fi1 select{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.14);color:inherit;border-radius:999px;padding:6px 12px;font:inherit;font-size:.8rem;cursor:pointer}.fi1r button.on{background:var(--o,#e8530e);border-color:var(--o,#e8530e);color:#fff}.fi1 select{border-radius:10px;padding:6px 8px}.fi1s{display:flex;gap:8px;flex-wrap:wrap;margin:4px 0 10px;font-size:.82rem;color:var(--m,#9b948c)}.fi1s b{color:inherit;font-weight:700}.fi1e{color:var(--m,#9b948c);text-align:center;padding:14px 0}.mra .fi1p{flex:0 0 auto;padding:9px 12px}.pst{margin:14px 0 6px;font-size:.78rem}.pst h4{margin:0 0 4px;font-size:.8rem;text-align:center;color:#14231c}.pst .tl{margin-top:4px}.pst.bad .tl div{color:#b3261e}@media print{.fi1,.fi1p{display:none!important}}";document.head.appendChild(s)}
+function chip(g,k,l,n){return '<button type="button" data-g="'+g+'" data-k="'+k+'" class="'+(F[g]===k?"on":"")+'">'+l+(n!=null?" ("+n+")":"")+'</button>'}
+function build(box){
+  var os=Object.keys(window.MO||{}).map(function(i){return window.MO[i]}),nd={};
+  os.forEach(function(o){var k=dkey(o);nd[k]=(nd[k]||0)+1});
+  var h='<div class="fi1r">'+chip("del","",tx("كل حالات التوصيل","All delivery states"))+DEL.concat(["x"]).map(function(k){return chip("del",String(k),delLbl(k),nd[String(k)]||0)}).join("")+'</div>';
+  h+='<select data-fi="sort" aria-label="'+tx("ترتيب","Sort")+'"><option value="new">'+tx("الأحدث أولًا","Newest first")+'</option><option value="old">'+tx("الأقدم أولًا","Oldest first")+'</option><option value="hi">'+tx("الأعلى سعرًا","Highest total")+'</option><option value="lo">'+tx("الأقل سعرًا","Lowest total")+'</option></select>';
+  h+='<div class="fi1s" data-fi="sum"></div>';
+  box.innerHTML=h;box.querySelector('[data-fi=sort]').value=F.sort;
+}
+function apply(){
+  var mo=document.getElementById("mo");if(!mo)return;var rows=[].slice.call(mo.querySelectorAll(".mor"));
+  var shown=[],sum=0,paid=0,open=0;
+  rows.forEach(function(r){var id=rowId(r),o=ord(id);if(!o)return;
+    var ok=!F.del||dkey(o)===F.del;
+    if(ok)r.removeAttribute("data-fih");else r.setAttribute("data-fih","1");
+    if(ok&&r.style.display!="none"){shown.push([r,o]);sum+=+o.total||0;if(o.payStatus=="approved")paid+=+o.total||0;else if(!o.canceled)open+=+o.total||0}});
+  var all=rows.map(function(r){return[r,ord(rowId(r))]}).filter(function(x){return x[1]});
+  all.sort(function(a,b){return F.sort=="old"?a[1].at-b[1].at:F.sort=="hi"?b[1].total-a[1].total:F.sort=="lo"?a[1].total-b[1].total:b[1].at-a[1].at});
+  var cur=rows.map(function(r){return r}).join(""),want=all.map(function(x){return x[0]});
+  var need=false;for(var i=0;i<want.length;i++)if(rows[i]!==want[i])need=true;
+  if(need)want.forEach(function(r){mo.appendChild(r)});
+  var s=document.querySelector('[data-fi=sum]');if(s){var egp=tx("ج.م","EGP");s.innerHTML='<span>'+tx("الفواتير","Invoices")+': <b>'+shown.length+'</b></span><span>'+tx("الإجمالي","Total")+': <b>'+sum+' '+egp+'</b></span><span>'+tx("مدفوع","Paid")+': <b>'+paid+' '+egp+'</b></span><span>'+tx("غير مسدد","Outstanding")+': <b>'+open+' '+egp+'</b></span>'}
+  var e=mo.querySelector(".fi1e");if(e)e.remove();
+  if(rows.length&&F.del&&!shown.length&&!rows.some(function(r){return r.style.display=="none"})){var d=document.createElement("div");d.className="fi1e";d.textContent=tx("لا توجد فواتير بهذه الحالة.","No invoices in this state.");mo.appendChild(d)}
+}
+function enhanceList(){
+  var mo=document.getElementById("mo");if(!mo||!mo.querySelector(".mor")||!window.MO)return;css();
+  var fresh=false;
+  mo.querySelectorAll(".mor .mra").forEach(function(a){if(a.querySelector(".fi1p"))return;fresh=true;var id=rowId(a.parentNode);if(!id)return;var b=document.createElement("button");b.type="button";b.className="fi1p";b.setAttribute("data-id",id);b.textContent=tx("طباعة","Print");a.appendChild(b)});
+  var bar=document.getElementById("fi1");
+  if(bar&&fresh){bar.remove();bar=null}
+  if(!bar){bar=document.createElement("div");bar.id="fi1";bar.className="fi1";mo.parentNode.insertBefore(bar,mo);build(bar);apply()}
+}
+document.addEventListener("change",function(e){var t=e.target;if(t.getAttribute&&t.getAttribute("data-fi")=="sort"&&t.closest("#fi1")){F.sort=t.value;apply()}});
+document.addEventListener("click",function(e){var t=e.target;if(!t.closest)return;
+  var c=t.closest("#fi1 .fi1r button");if(c){F.del=c.getAttribute("data-k");build(document.getElementById("fi1"));apply();return}
+  var p=t.closest(".fi1p");if(p){var id=p.getAttribute("data-id"),o=ord(id);if(o&&window.showInv){window.showInv(id,o);setTimeout(function(){try{window.print()}catch(x){}},1500)}return}
+  if(t.closest("#mo,#rqmos,.pfch,[id^=pfc]")){setTimeout(apply,50)}
+});
+document.addEventListener("input",function(e){if(e.target&&e.target.id=="rqmosi")setTimeout(apply,50)});
+/* payment-state timeline on the invoice (unpaid -> under review -> paid), read from the rendered invoice */
+function enhanceInv(){
+  var c=document.getElementById("invc");if(!c||c.querySelector(".pst"))return;
+  var sb=c.querySelector(".ih .sb");var m=sb&&/\bs(unpaid|pending|approved)\b/.exec(sb.className);if(!m)return;
+  var st=m[1],idx=PAY.indexOf(st),canceled=!c.querySelector(".tl");
+  var id="";c.querySelectorAll("b").forEach(function(b){if(!id&&/^[A-Za-z0-9]{15,}$/.test(b.textContent.trim()))id=b.textContent.trim()});
+  var o=ord(id),cod=o&&o.pay=="cod";
+  var anchor=c.querySelector(".tl")||c.querySelector(".inf");if(!anchor)return;
+  var d=document.createElement("div");d.className="pst"+(canceled?" bad":"");
+  var labels=PAY.map(function(k,i){return '<div class="'+(i<=idx&&!canceled?"on":"")+'"><i></i>'+payLbl(k)+'</div>'}).join("");
+  d.innerHTML='<h4>'+tx("حالة الدفع","Payment status")+(cod?" · "+tx("الدفع عند الاستلام","cash on delivery"):"")+'</h4><div class="tl">'+labels+'</div>';
+  anchor.parentNode.insertBefore(d,anchor);
+}
+var mo=new MutationObserver(function(){try{enhanceList();enhanceInv()}catch(e){}});
+mo.observe(document.body,{childList:true,subtree:true});
+window.__fi1=function(){enhanceList();enhanceInv()};
+})()}catch(e){console.warn("feat-inv1",e)}
+</script>
 </body></html>
 
