@@ -3945,6 +3945,18 @@ function run(){try{var a=ar();for(var id in N){var e=document.getElementById(id)
 run();[500,1500,4000].forEach(function(t){setTimeout(run,t)});
 var lg=document.getElementById("lg");if(lg)lg.addEventListener("click",function(){setTimeout(run,60);setTimeout(run,500)});
 })()}catch(e){console.warn("feat-round63",e)}
+
+/* feat-round64: the back-to-top button (#btt) had the English label "top" on the Arabic page, and the product quantity box (#pq) had no label; both now follow the language */
+try{(function(){
+function ar(){return (typeof L!=="undefined"?L:"ar")=="ar"}
+function run(){try{var a=ar();
+var b=document.getElementById("btt");if(b){var w=a?"الرجوع لأعلى":"Back to top";if(b.getAttribute("aria-label")!==w)b.setAttribute("aria-label",w)}
+var q=document.getElementById("pq");if(q){var x=a?"الكمية":"Quantity";if(q.getAttribute("aria-label")!==x)q.setAttribute("aria-label",x)}
+}catch(e){}}
+run();[500,1500,4000].forEach(function(t){setTimeout(run,t)});
+var lg=document.getElementById("lg");if(lg)lg.addEventListener("click",function(){setTimeout(run,60);setTimeout(run,500)});
+var tm=0;try{new MutationObserver(function(){clearTimeout(tm);tm=setTimeout(run,200)}).observe(document.body,{childList:true,subtree:true})}catch(e){}
+})()}catch(e){console.warn("feat-round64",e)}
 </script>
 <style>
 .cpbtn{border:1px solid var(--l);background:var(--p);color:var(--t);border-radius:8px;padding:2px 10px;font-size:.75rem;cursor:pointer;font-family:inherit;margin-inline-start:8px}
