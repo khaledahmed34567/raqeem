@@ -4051,7 +4051,7 @@ window.__fi1=function(){enhanceList();enhanceInv()};
 })()}catch(e){console.warn("feat-inv1",e)}
 </script>
 
-<script id="rq-r66-67">
+<script id="rq-r66-r68">
 /* feat-round66: the sort menu gets an accessible name, in the page language */
 (function(){
 'use strict';
@@ -4067,7 +4067,7 @@ document.addEventListener('DOMContentLoaded',set);
 set();
 })();
 
-/* feat-round67: filters live in the URL, so a filtered view can be shared or bookmarked, and a copy-link chip appears while any filter is on */
+/* feat-round68: filters (search, category, sort, price) live in the URL, and a copy-link chip appears while any filter is on */
 (function(){
 'use strict';
 function $(id){return document.getElementById(id)}
@@ -4077,13 +4077,35 @@ function T(ar,en){return isEN()?en:ar}
 
 function readParams(src){
   var p={};
-  try{var u=new URL(src||location.href);['q','s','min','max'].forEach(function(k){var v=u.searchParams.get(k);if(v)p[k]=v})}catch(e){}
+  try{var u=new URL(src||location.href);['q','c','s','min','max'].forEach(function(k){var v=u.searchParams.get(k);if(v)p[k]=v})}catch(e){}
   return p;
+}
+/* DEPENDENCY, on purpose spelled out: the category chips are recognised only by the handler the
+   store itself puts on them - onclick="setCat('<id>')" for every category chip including the "all"
+   chip, while the offers / favorites / in-stock toggles are togO() / togF() / togA() / togB().
+   There is no data attribute on these chips. If anyone rebuilds #chips with a different handler or
+   a data attribute, update curCat/hasCat in the same change or a shared link silently loses its category. */
+function curCat(){
+  var list=document.querySelectorAll('#chips .chip.on[onclick]');
+  for(var i=0;i<list.length;i++){
+    var m=/setCat\('([^']*)'\)/.exec(list[i].getAttribute('onclick')||'');
+    if(m)return m[1];
+  }
+  return '';
+}
+function hasCat(id){
+  var list=document.querySelectorAll('#chips .chip[onclick]');
+  for(var i=0;i<list.length;i++){
+    var m=/setCat\('([^']*)'\)/.exec(list[i].getAttribute('onclick')||'');
+    if(m&&m[1]===id)return true;
+  }
+  return false;
 }
 function writeURL(){
   try{
     var u=new URL(location.href),p=u.searchParams;
-    [['q',val('qs')],['s',val('qsort')],['min',val('pmin')],['max',val('pmax')]].forEach(function(x){
+    var c=curCat(); if(c==='all')c='';
+    [['q',val('qs')],['c',c],['s',val('qsort')],['min',val('pmin')],['max',val('pmax')]].forEach(function(x){
       if(x[1])p.set(x[0],x[1]);else p.delete(x[0]);
     });
     var s=p.toString();
@@ -4122,7 +4144,8 @@ function legacy(url){
 }
 function paint(){
   var b=$('sm-flink');
-  var on=!!(val('qs')||val('qsort')||val('pmin')||val('pmax'));
+  var c0=curCat(); if(c0==='all')c0='';
+  var on=!!(val('qs')||c0||val('qsort')||val('pmin')||val('pmax'));
   if(!on){if(b&&b.parentNode)b.parentNode.removeChild(b);return}
   b=chip();if(!b)return;
   var lab=T('نسخ رابط الفلاتر','Copy filters link');
@@ -4136,14 +4159,20 @@ var applied=false,tries=0;
 function apply(){
   if(applied)return false;
   var p=readParams();
-  if(!p.q&&!p.s&&!p.min&&!p.max)return false;
+  if(!p.q&&!p.c&&!p.s&&!p.min&&!p.max)return false;
   if(!$('qsort')||!$('qs'))return false;
+  /* an unknown or retired category is dropped from the link rather than applied */
+  if(p.c&&!hasCat(p.c)){
+    try{var u2=new URL(location.href);u2.searchParams.delete('c');var s2=u2.searchParams.toString();
+      history.replaceState(null,'',u2.pathname+(s2?'?'+s2:'')+u2.hash)}catch(e){}
+  }
   applied=true;
   try{
     if(p.min&&$('pmin'))$('pmin').value=p.min;
     if(p.max&&$('pmax'))$('pmax').value=p.max;
     if((p.min||p.max)&&window.setPR)window.setPR();
     if(p.q){$('qs').value=p.q;if(window.setQ)window.setQ(p.q)}
+    if(p.c&&hasCat(p.c)&&window.setCat){window.setCat(p.c)}
     if(p.s&&$('qsort')){$('qsort').value=p.s;if(window.setSort)window.setSort(p.s)}
   }catch(e){}
   paint();
@@ -4165,7 +4194,8 @@ window.addEventListener('hashchange',function(){setTimeout(paint,150)});
 try{new MutationObserver(function(){paint()}).observe(document.body,{childList:true,subtree:true})}catch(e){}
 document.addEventListener('DOMContentLoaded',function(){apply();paint()});
 apply();paint();
-window.__rq67={sync:sync,apply:apply,paint:paint,write:writeURL,read:readParams};
+window.__rq68={sync:sync,apply:apply,paint:paint,write:writeURL,read:readParams,curCat:curCat,hasCat:hasCat};
+window.__rq67=window.__rq68;
 })();
 
 </script>
