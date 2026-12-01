@@ -21,6 +21,109 @@ document.addEventListener('DOMContentLoaded',set);
 set();
 })();
 
+
+/* r67 */
+/* feat-round67: filters live in the URL, so a filtered view can be shared or bookmarked, and a copy-link chip appears while any filter is on */
+(function(){
+'use strict';
+function $(id){return document.getElementById(id)}
+function val(id){var e=$(id);return e?String(e.value||'').trim():''}
+function isEN(){var h=(document.documentElement.getAttribute('lang')||'').toLowerCase();if(h)return h.indexOf('en')===0;try{return (localStorage.rq_l||'ar').indexOf('en')===0}catch(e){return false}}
+function T(ar,en){return isEN()?en:ar}
+
+function readParams(src){
+  var p={};
+  try{var u=new URL(src||location.href);['q','s','min','max'].forEach(function(k){var v=u.searchParams.get(k);if(v)p[k]=v})}catch(e){}
+  return p;
+}
+function writeURL(){
+  try{
+    var u=new URL(location.href),p=u.searchParams;
+    [['q',val('qs')],['s',val('qsort')],['min',val('pmin')],['max',val('pmax')]].forEach(function(x){
+      if(x[1])p.set(x[0],x[1]);else p.delete(x[0]);
+    });
+    var s=p.toString();
+    history.replaceState(null,'',u.pathname+(s?'?'+s:'')+u.hash);
+  }catch(e){}
+}
+var tm=0;
+function sync(){clearTimeout(tm);tm=setTimeout(function(){writeURL();paint()},350)}
+
+function chip(){
+  var bar=document.querySelector('.tbar.pbar');
+  if(!bar)return null;
+  var b=$('sm-flink');
+  if(!b){
+    b=document.createElement('button');
+    b.id='sm-flink';b.type='button';b.className='chip';
+    b.style.cssText='margin-inline-start:8px';
+    b.addEventListener('click',function(){
+      var url=location.href;
+      var ok=function(){try{if(window.toast)toast(T('تم نسخ رابط الفلاتر','Filters link copied'))}catch(e){}};
+      try{
+        if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(url).then(ok,function(){legacy(url);ok()});return}
+      }catch(e){}
+      legacy(url);ok();
+    });
+    bar.appendChild(b);
+  }
+  return b;
+}
+function legacy(url){
+  try{
+    var ta=document.createElement('textarea');ta.value=url;
+    ta.style.cssText='position:fixed;top:-1000px;opacity:0';
+    document.body.appendChild(ta);ta.select();document.execCommand('copy');ta.remove();
+  }catch(e){}
+}
+function paint(){
+  var b=$('sm-flink');
+  var on=!!(val('qs')||val('qsort')||val('pmin')||val('pmax'));
+  if(!on){if(b&&b.parentNode)b.parentNode.removeChild(b);return}
+  b=chip();if(!b)return;
+  var lab=T('نسخ رابط الفلاتر','Copy filters link');
+  if(b.textContent!==lab)b.textContent=lab;
+  if(b.getAttribute('aria-label')!==lab)b.setAttribute('aria-label',lab);
+  if(b.getAttribute('title')!==lab)b.setAttribute('title',lab);
+}
+
+/* apply what the URL carries, once, as soon as the shop bar exists */
+var applied=false,tries=0;
+function apply(){
+  if(applied)return false;
+  var p=readParams();
+  if(!p.q&&!p.s&&!p.min&&!p.max)return false;
+  if(!$('qsort')||!$('qs'))return false;
+  applied=true;
+  try{
+    if(p.min&&$('pmin'))$('pmin').value=p.min;
+    if(p.max&&$('pmax'))$('pmax').value=p.max;
+    if((p.min||p.max)&&window.setPR)window.setPR();
+    if(p.q){$('qs').value=p.q;if(window.setQ)window.setQ(p.q)}
+    if(p.s&&$('qsort')){$('qsort').value=p.s;if(window.setSort)window.setSort(p.s)}
+  }catch(e){}
+  paint();
+  return true;
+}
+var iv=setInterval(function(){tries++;if(apply()||tries>60)clearInterval(iv)},250);
+try{setTimeout(apply,600);setTimeout(apply,1600)}catch(e){}
+
+/* keep the URL in step with the controls, whatever changes them */
+['setQ','setSort','setPR','setCat'].forEach(function(fn){
+  var prev=window[fn];
+  if(typeof prev!=='function')return;
+  window[fn]=function(){var r=prev.apply(this,arguments);try{sync()}catch(e){}return r};
+});
+document.addEventListener('input',function(e){var t=e.target;if(t&&(t.id==='qs'||t.id==='pmin'||t.id==='pmax'))sync()},true);
+document.addEventListener('change',function(e){var t=e.target;if(t&&t.id==='qsort')sync()},true);
+document.addEventListener('click',function(e){var t=e.target&&e.target.closest?e.target.closest('#chips .chip,[onclick*="setCat"],#fq'):null;if(t)setTimeout(sync,120)},true);
+window.addEventListener('hashchange',function(){setTimeout(paint,150)});
+try{new MutationObserver(function(){paint()}).observe(document.body,{childList:true,subtree:true})}catch(e){}
+document.addEventListener('DOMContentLoaded',function(){apply();paint()});
+apply();paint();
+window.__rq67={sync:sync,apply:apply,paint:paint,write:writeURL,read:readParams};
+})();
+
 </script><title>رقيم | raqeem</title><meta name="theme-color" content="#0d0a09">
 
 <style>
