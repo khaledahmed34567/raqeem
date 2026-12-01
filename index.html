@@ -3811,6 +3811,63 @@ if(hb&&!document.getElementById("hwb")){var b=document.createElement("button");b
 var nv=document.querySelector("header nav");if(nv&&!document.getElementById("hwn")){var a=document.createElement("a");a.id="hwn";a.setAttribute("data-i","hw");a.textContent=t("hw");a.onclick=openHW;var sup=nv.querySelector('[data-i="support"]');if(sup)sup.insertAdjacentElement("afterend",a);else nv.appendChild(a)}}
 add();var sl=window.setLang;if(typeof sl=="function"){window.setLang=function(){var r=sl.apply(this,arguments);try{add();var b=document.getElementById("hwb");if(b)b.textContent=t("hw");var n=document.getElementById("hwn");if(n)n.textContent=t("hw");var e=document.getElementById("ovHW");if(e){document.getElementById("hwh").textContent=t("hwt");document.getElementById("hws").textContent=t("hwl");document.getElementById("hwA").textContent=t("hwa");document.getElementById("hwE").textContent=t("hwe")}}catch(x){}return r}}
 })()
+
+/* feat-round48-52: 48 copy cart as text, 49 print cart as a quote, 50 cart row layout fix at phone and drawer widths (rows wrap instead of crushing the name), 51 clear (x) button in the store search + Esc, 52 cart button aria-label with live item count */
+try{(function(){
+function ar(){return L=="ar"}
+function eg(){return ar()?"ج.م":"EGP"}
+function lines(){var out=[],tot=0,sv=0;(cart||[]).forEach(function(c){var p=prods.find(function(x){return x.id==c.id});if(!p)return;var q=c.q||1,u=pr(p),l=u*q;tot+=l;if(p.disc)sv+=(Number(p.price)-u)*q;out.push({n:nm(p,"name"),q:q,u:u,l:l})});return{rows:out,total:tot,save:sv}}
+function textCart(){var d=lines();if(!d.rows.length)return"";var t=[ar()?"طلبي من متجر رقيم":"My Raqeem Store cart"];d.rows.forEach(function(r){t.push("- "+r.n+" x"+r.q+" = "+r.l+" "+eg())});t.push((ar()?"الإجمالي: ":"Total: ")+d.total+" "+eg());t.push(location.origin+location.pathname);return t.join("\n")}
+function cp(s,msg){try{if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(s).then(function(){toast(msg)},function(){fb(s,msg)})}else fb(s,msg)}catch(e){fb(s,msg)}}
+function fb(s,msg){try{var t=document.createElement("textarea");t.value=s;document.body.appendChild(t);t.select();document.execCommand("copy");t.remove();toast(msg)}catch(e){}}
+function esc2(s){return String(s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
+function quoteHTML(){var d=lines(),a=ar();var rows=d.rows.map(function(r){return"<tr><td>"+esc2(r.n)+"</td><td>"+r.q+"</td><td>"+r.u+"</td><td>"+r.l+"</td></tr>"}).join("");
+return'<!doctype html><html lang="'+(a?"ar":"en")+'" dir="'+(a?"rtl":"ltr")+'"><head><meta charset="utf-8"><title>'+(a?"عرض سعر":"Quote")+' - Raqeem</title><style>body{font-family:Arial,sans-serif;color:#111;padding:24px}h1{font-size:20px;margin:0 0 4px}p{margin:2px 0;color:#444}table{width:100%;border-collapse:collapse;margin-top:14px}th,td{border-bottom:1px solid #ccc;padding:8px;text-align:start}tfoot td{font-weight:700;border:0}</style></head><body><h1>Raqeem Store</h1><p>'+(a?"عرض سعر":"Quote")+" - "+new Date().toLocaleDateString(a?"ar-EG":"en-GB")+'</p><p dir="ltr">'+esc2(location.origin+location.pathname)+'</p><table><thead><tr><th>'+(a?"المنتج":"Item")+"</th><th>"+(a?"الكمية":"Qty")+"</th><th>"+(a?"السعر":"Price")+"</th><th>"+(a?"الإجمالي":"Total")+"</th></tr></thead><tbody>"+rows+'</tbody><tfoot><tr><td colspan="3">'+(a?"الإجمالي (بدون التوصيل)":"Total (excl. delivery)")+"</td><td>"+d.total+" "+eg()+"</td></tr></tfoot></table><p>"+(a?"الأسعار قابلة للتغيير حتى تأكيد الطلب.":"Prices may change until the order is confirmed.")+"</p></body></html>"}
+function printQuote(){try{var f=document.getElementById("rqqf");if(f)f.remove();f=document.createElement("iframe");f.id="rqqf";f.style.cssText="position:fixed;width:0;height:0;border:0;right:0;bottom:0";f.srcdoc=quoteHTML();f.onload=function(){try{f.contentWindow.focus();f.contentWindow.print()}catch(e){}};document.body.appendChild(f)}catch(e){}}
+function lineId(li){var qb=li.querySelector(".q button[onclick^=qty]");var m=qb&&/qty\('([^']+)'/.exec(qb.getAttribute("onclick")||"");return m?m[1]:""}
+function paint(){try{
+var cb=document.getElementById("cb");if(!cb)return;var old=document.getElementById("rqc48");if(old)old.remove();
+if(!cart||!cart.length)return;
+var d=lines();
+var box=document.createElement("div");box.id="rqc48";box.style.cssText="margin:12px 0;padding:10px;border:1px solid var(--bd,#43342b);border-radius:12px;background:var(--in,#211813);font-size:.88rem";
+var h="";
+h+='<div style="display:flex;gap:8px;flex-wrap:wrap">';
+h+='<button type="button" id="rqcpt" class="rqb48">'+(ar()?"انسخ السلة كنص":"Copy cart as text")+"</button>";
+h+='<button type="button" id="rqprt" class="rqb48">'+(ar()?"اطبع عرض سعر":"Print quote")+"</button>";
+h+="</div>";box.innerHTML=h;
+box.querySelectorAll(".rqb48").forEach(function(b){b.style.cssText="flex:1 1 auto;background:var(--p,#17110d);border:1px solid var(--bd,#43342b);color:inherit;border-radius:10px;padding:8px 12px;font:inherit;cursor:pointer"});
+var lis=cb.querySelectorAll(".li");if(lis.length)lis[lis.length-1].insertAdjacentElement("afterend",box);else cb.appendChild(box);
+box.querySelector("#rqcpt").onclick=function(){cp(textCart(),ar()?"تم نسخ السلة كنص":"Cart copied as text")};
+box.querySelector("#rqprt").onclick=printQuote;
+}catch(e){}}
+var o48=window.openC;
+window.openC=function(){var r=o48.apply(this,arguments);try{paint()}catch(e){}return r};
+
+/* 50: cart rows wrap on phones so the name and price keep their width */
+try{var st50=document.createElement("style");st50.id="rqs50";st50.textContent="@media(min-width:0px){#cb .li{flex-wrap:wrap;row-gap:8px}#cb .li>div:nth-child(2){flex:1 1 0;min-width:130px;word-break:normal;overflow-wrap:anywhere}#cb .li .pr{white-space:normal}#cb .li>.q{margin-inline-start:80px}#cb .li>*:nth-child(n+4){flex:none}}";document.head.appendChild(st50)}catch(e){}
+/* 51: clear button inside the store search; Esc clears it */
+try{
+var qs=document.getElementById("qs");
+if(qs&&!document.getElementById("rqqx")){
+var wrap=qs.parentNode;var x=document.createElement("button");x.type="button";x.id="rqqx";x.setAttribute("aria-label",ar()?"امسح البحث":"Clear search");x.textContent="\u00d7";
+x.style.cssText="position:absolute;display:none;z-index:2;background:none;border:0;color:var(--m,#9b948c);font-size:1.4rem;line-height:1;cursor:pointer;padding:4px 8px";
+if(getComputedStyle(wrap).position=="static")wrap.style.position="relative";
+wrap.appendChild(x);
+var sync=function(){x.style.display=qs.value?"block":"none";try{var rtl=getComputedStyle(qs).direction=="rtl";x.style.top=(qs.offsetTop+qs.offsetHeight/2-14)+"px";x.style.left=(rtl?qs.offsetLeft+10:qs.offsetLeft+qs.offsetWidth-38)+"px"}catch(e){}x.setAttribute("aria-label",ar()?"امسح البحث":"Clear search")};
+var clr=function(){qs.value="";try{setQ("")}catch(e){}sync();qs.focus()};
+x.onclick=clr;qs.addEventListener("input",sync);window.addEventListener("resize",sync);qs.addEventListener("keydown",function(e){if(e.key=="Escape"&&qs.value){e.preventDefault();clr()}});
+new MutationObserver(sync).observe(qs,{attributes:true,attributeFilter:["value"]});sync();
+}
+}catch(e){}
+/* 52: cart button label with live item count (screen readers) */
+try{
+var cc=document.getElementById("cc");
+if(cc){var btn=cc.closest("button")||cc.parentNode;
+var lab=function(){var n=parseInt(cc.textContent,10)||0;btn.setAttribute("aria-label",ar()?("السلة، "+n+" منتج"):("Cart, "+n+(n==1?" item":" items")))};
+lab();new MutationObserver(lab).observe(cc,{childList:true,characterData:true,subtree:true});new MutationObserver(function(){var n=parseInt(cc.textContent,10)||0,w=ar()?("السلة، "+n+" منتج"):("Cart, "+n+(n==1?" item":" items"));if(btn.getAttribute("aria-label")!=w)lab()}).observe(btn,{attributes:true,attributeFilter:["aria-label"]})}
+}catch(e){}
+window.__rq48={text:textCart,quote:quoteHTML,lines:lines,paint:paint};
+})()}catch(e){console.warn("feat-round48",e)}
 </script>
 <style>
 .cpbtn{border:1px solid var(--l);background:var(--p);color:var(--t);border-radius:8px;padding:2px 10px;font-size:.75rem;cursor:pointer;font-family:inherit;margin-inline-start:8px}
