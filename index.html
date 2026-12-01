@@ -3936,6 +3936,15 @@ var tm=0;function sched(){clearTimeout(tm);tm=setTimeout(run,200)}
 try{new MutationObserver(sched).observe(document.body,{childList:true})}catch(e){}
 var qs=document.getElementById("qs");if(qs)qs.addEventListener("input",function(){setTimeout(lab,10)});
 })()}catch(e){console.warn("feat-round61",e)}
+
+/* feat-round63: every dialog gets an accessible name (screen readers announced "dialog" with no title), in AR and EN, following the language switch */
+try{(function(){
+var N={ovP:["المنتج","Product"],ovT:["تتبع الطلب","Track order"],ovI:["فاتورة الطلب","Order invoice"],ovG:["صفحة الدفع","Payment page"],ovGf:["عجلة الهدايا","Gift wheel"],ovU:["حسابي","My account"],dr:["السلة","Cart"]};
+function ar(){return (typeof L!=="undefined"?L:"ar")=="ar"}
+function run(){try{var a=ar();for(var id in N){var e=document.getElementById(id);if(!e||e.getAttribute("role")!=="dialog")continue;var w=a?N[id][0]:N[id][1];if(e.getAttribute("aria-label")!==w)e.setAttribute("aria-label",w)}}catch(e){}}
+run();[500,1500,4000].forEach(function(t){setTimeout(run,t)});
+var lg=document.getElementById("lg");if(lg)lg.addEventListener("click",function(){setTimeout(run,60);setTimeout(run,500)});
+})()}catch(e){console.warn("feat-round63",e)}
 </script>
 <style>
 .cpbtn{border:1px solid var(--l);background:var(--p);color:var(--t);border-radius:8px;padding:2px 10px;font-size:.75rem;cursor:pointer;font-family:inherit;margin-inline-start:8px}
