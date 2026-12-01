@@ -4203,22 +4203,26 @@ window.__rq67=window.__rq68;
 
 
 
-<script id="rq-r71">
-/* feat-round71: every small control in a cart row gets a 44px target, the row's secondary action gets its own
-   hairline footer line, and the remove / move-to-wishlist labels follow the language */
+
+<script id="rq-r72">
+/* feat-round72: the destructive remove x and the move-to-wishlist heart are pulled 32px apart edge to edge
+   so an overshooting thumb lands on the row, not on delete. Everything from round 71 stays identical:
+   44px targets, one hairline footer line per row, both labels following the language. */
 (function(){
 'use strict';
-window.__rq71=true;
+window.__rq72=true;
 function isEN(){var h=(document.documentElement.getAttribute('lang')||'').toLowerCase();if(h)return h.indexOf('en')===0;try{return (localStorage.rq_l||'ar').indexOf('en')===0}catch(e){return false}}
 var CSS=
 '#dr button[onclick^="qty("]{min-width:44px;min-height:44px;display:inline-flex;align-items:center;justify-content:center;padding:0;box-sizing:border-box;font-size:1.15rem;font-weight:700}'+
 '#dr .rmx{min-width:44px;min-height:44px;display:inline-flex;align-items:center;justify-content:center;padding:0;box-sizing:border-box}'+
+'#dr .li>button.rmx.mvf{margin-inline-start:20px!important}'+
 '#dr .lk.slb{min-width:44px;min-height:44px;display:inline-flex;align-items:center;justify-content:center;box-sizing:border-box}'+
 '#dr .li{flex-wrap:wrap}'+
 '#dr .li>.sm-foot{flex:0 0 100%;width:100%;min-height:44px;margin-top:10px;border-top:1px solid var(--l,#2a2019);display:inline-flex;align-items:center;justify-content:flex-start;box-sizing:border-box;gap:6px}';
 function style(){
-  if(document.getElementById('sm-r71-css'))return;
-  var st=document.createElement('style');st.id='sm-r71-css';st.textContent=CSS;
+  if(document.getElementById('sm-r72-css'))return;
+  var old=document.getElementById('sm-r71-css');if(old&&old.parentNode)old.parentNode.removeChild(old);
+  var st=document.createElement('style');st.id='sm-r72-css';st.textContent=CSS;
   (document.head||document.documentElement).appendChild(st);
 }
 function label(el,ar,en){var v=isEN()?en:ar;if(el.getAttribute('aria-label')!==v){el.setAttribute('aria-label',v)}}
