@@ -4236,5 +4236,44 @@ scan();
 })();
 
 </script>
+
+<script id="rq-r70">
+/* feat-round70: cart row touch targets, save-for-later as a deliberate footer row, and a remove label that follows the language */
+(function(){
+'use strict';
+window.__rq70=true;
+function isEN(){var h=(document.documentElement.getAttribute('lang')||'').toLowerCase();if(h)return h.indexOf('en')===0;try{return (localStorage.rq_l||'ar').indexOf('en')===0}catch(e){return false}}
+var CSS=
+'#dr button[onclick^="qty("]:not(.rmx){min-width:44px;min-height:44px;display:inline-flex;align-items:center;justify-content:center;padding:0;box-sizing:border-box}'+
+'#dr .lk.slb{min-width:44px;min-height:44px;display:inline-flex;align-items:center;justify-content:center;box-sizing:border-box}'+
+'#dr button[onclick^="qty("]:not(.rmx){font-size:1.15rem;font-weight:700}'+
+'#dr .li{flex-wrap:wrap}'+
+'#dr .li>.lk.slb{flex:0 0 100%;width:100%;min-height:44px;margin-top:10px;border-top:1px solid var(--l,#2a2019);display:inline-flex;align-items:center;justify-content:flex-start;box-sizing:border-box}';
+function style(){
+  if(document.getElementById('sm-r70-css'))return;
+  var st=document.createElement('style');st.id='sm-r70-css';st.textContent=CSS;
+  (document.head||document.documentElement).appendChild(st);
+}
+function labels(){
+  var rm=document.querySelectorAll('#dr .rmx[aria-label]');
+  for(var i=0;i<rm.length;i++){
+    var b=rm[i];
+    if(b.classList.contains('mvf'))continue;
+    var v=isEN()?'Remove from cart':'إزالة من السلة';
+    if(b.getAttribute('aria-label')!==v){b.setAttribute('aria-label',v);b.setAttribute('title',v)}
+  }
+}
+var t=0;
+function scan(){try{style();labels()}catch(e){}}
+function kick(){if(t)return;t=setTimeout(function(){t=0;scan()},60)}
+try{
+  new MutationObserver(kick).observe(document.body,{childList:true,subtree:true});
+  new MutationObserver(function(){setTimeout(scan,80)}).observe(document.documentElement,{attributes:true,attributeFilter:['lang','dir']});
+  document.addEventListener('DOMContentLoaded',scan);
+}catch(e){}
+scan();
+})();
+
+</script>
 </body></html>
 
