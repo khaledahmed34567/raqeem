@@ -3868,6 +3868,14 @@ lab();new MutationObserver(lab).observe(cc,{childList:true,characterData:true,su
 }catch(e){}
 window.__rq48={text:textCart,quote:quoteHTML,lines:lines,paint:paint};
 })()}catch(e){console.warn("feat-round48",e)}
+
+/* feat-round53: one grid/list toggle instead of two (the store had two independent ones side by side) */
+try{(function(){
+var st=document.createElement("style");st.id="rqs53";st.textContent="#rqVw{display:none!important}";document.head.appendChild(st);
+function fix(){try{if(document.getElementById("rqView")&&document.body.classList.contains("rq-list"))document.body.classList.remove("rq-list")}catch(e){}}
+fix();setTimeout(fix,1500);
+try{new MutationObserver(fix).observe(document.body,{attributes:true,attributeFilter:["class"]})}catch(e){}
+})()}catch(e){console.warn("feat-round53",e)}
 </script>
 <style>
 .cpbtn{border:1px solid var(--l);background:var(--p);color:var(--t);border-radius:8px;padding:2px 10px;font-size:.75rem;cursor:pointer;font-family:inherit;margin-inline-start:8px}
