@@ -3876,6 +3876,20 @@ function fix(){try{if(document.getElementById("rqView")&&document.body.classList
 fix();setTimeout(fix,1500);
 try{new MutationObserver(fix).observe(document.body,{attributes:true,attributeFilter:["class"]})}catch(e){}
 })()}catch(e){console.warn("feat-round53",e)}
+
+/* feat-round54-56: 54 one skip link instead of two with the same id, 55 close buttons get an accessible name (AR/EN), 56 the skip link and close buttons follow the language switch */
+try{(function(){
+function ar(){return (typeof L!=="undefined"?L:"ar")=="ar"}
+function dedupe(){try{var a=document.querySelectorAll("#rqSkip");for(var i=1;i<a.length;i++)a[i].remove()}catch(e){}}
+function names(){try{
+document.querySelectorAll("button.x").forEach(function(b){var oc=b.getAttribute("onclick")||"";if(!/^cl\(/.test(oc))return;b.setAttribute("aria-label",ar()?"إغلاق":"Close")});
+var s=document.getElementById("rqSkip");if(s)s.textContent=ar()?"تخطي إلى المنتجات":"Skip to products";
+}catch(e){}}
+function run(){dedupe();names()}
+run();[400,1500,3500].forEach(function(t){setTimeout(run,t)});
+var lg=document.getElementById("lg");if(lg)lg.addEventListener("click",function(){setTimeout(run,60);setTimeout(run,400)});
+try{new MutationObserver(function(){dedupe()}).observe(document.body,{childList:true})}catch(e){}
+})()}catch(e){console.warn("feat-round54",e)}
 </script>
 <style>
 .cpbtn{border:1px solid var(--l);background:var(--p);color:var(--t);border-radius:8px;padding:2px 10px;font-size:.75rem;cursor:pointer;font-family:inherit;margin-inline-start:8px}
