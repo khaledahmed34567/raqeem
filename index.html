@@ -3913,6 +3913,29 @@ var tm=0;try{new MutationObserver(function(){clearTimeout(tm);tm=setTimeout(run,
 try{(function(){
 var st=document.createElement("style");st.id="rqs59";st.textContent=".fq summary{padding:8px 0;margin:-8px 0;min-height:28px}";document.head.appendChild(st);
 })()}catch(e){console.warn("feat-round59",e)}
+
+/* feat-round61-62: 61 the search-clear x label follows the language, 62 extra bottom space while the install chip or the wheel promo is showing, so the last rows stay reachable */
+try{(function(){
+function ar(){return (typeof L!=="undefined"?L:"ar")=="ar"}
+function lab(){try{var x=document.getElementById("rqqx");if(x){var w=ar()?"امسح البحث":"Clear search";if(x.getAttribute("aria-label")!==w)x.setAttribute("aria-label",w)}}catch(e){}}
+var ft=null,base=null;
+function pad(){try{
+ft=ft||document.querySelector("footer");if(!ft)return;
+if(base===null)base=parseFloat(getComputedStyle(ft).paddingBottom)||0;
+var need=0;["inst","whpop"].forEach(function(id){var e=document.getElementById(id);if(!e)return;var cs=getComputedStyle(e);if(cs.display=="none"||cs.visibility=="hidden")return;var r=e.getBoundingClientRect();if(!r.height)return;var d=innerHeight-r.top;if(d>need)need=d});
+var want=Math.max(base,need?need+14:0);
+var cur=parseFloat(ft.style.paddingBottom)||0;
+if(Math.abs(cur-want)>0.5)ft.style.paddingBottom=want+"px";
+}catch(e){}}
+function run(){lab();pad()}
+run();[500,1500,4000,8000].forEach(function(t){setTimeout(run,t)});
+window.addEventListener("resize",run);
+var lg=document.getElementById("lg");if(lg)lg.addEventListener("click",function(){setTimeout(run,60);setTimeout(run,500)});
+var tm=0;function sched(){clearTimeout(tm);tm=setTimeout(run,200)}
+["inst","whpop"].forEach(function(id){var e=document.getElementById(id);if(e)try{new MutationObserver(sched).observe(e,{attributes:true,attributeFilter:["style","class"]})}catch(x){}});
+try{new MutationObserver(sched).observe(document.body,{childList:true})}catch(e){}
+var qs=document.getElementById("qs");if(qs)qs.addEventListener("input",function(){setTimeout(lab,10)});
+})()}catch(e){console.warn("feat-round61",e)}
 </script>
 <style>
 .cpbtn{border:1px solid var(--l);background:var(--p);color:var(--t);border-radius:8px;padding:2px 10px;font-size:.75rem;cursor:pointer;font-family:inherit;margin-inline-start:8px}
