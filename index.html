@@ -3890,6 +3890,24 @@ run();[400,1500,3500].forEach(function(t){setTimeout(run,t)});
 var lg=document.getElementById("lg");if(lg)lg.addEventListener("click",function(){setTimeout(run,60);setTimeout(run,400)});
 try{new MutationObserver(function(){dedupe()}).observe(document.body,{childList:true})}catch(e){}
 })()}catch(e){console.warn("feat-round54",e)}
+
+/* feat-round57-58: 57 screen-reader labels follow the language (close, menu, currency, favorite, WhatsApp, back to top), 58 footer legal links follow the language */
+try{(function(){
+var M=[["close","Close","إغلاق"],["menu","Menu","القائمة"],["currency","Currency","العملة"],["favorite","Favorite","إضافة للمفضلة"],["WhatsApp","WhatsApp","واتساب"],["Back to top","Back to top","الرجوع لأعلى"]];
+var idx={};M.forEach(function(m){idx[m[0]]=m;idx[m[1]]=m;idx[m[2]]=m});
+function ar(){return (typeof L!=="undefined"?L:"ar")=="ar"}
+var busy=false;
+function run(){if(busy)return;busy=true;try{
+var a=ar();
+document.querySelectorAll("[aria-label]").forEach(function(e){var v=e.getAttribute("aria-label"),m=idx[v];if(!m)return;var w=a?m[2]:m[1];if(v!==w)e.setAttribute("aria-label",w)});
+var t=document.querySelector('footer a[href="/terms.html"]'),r=document.querySelector('footer a[href="/returns.html"]');
+if(t){var x=a?"الشروط والأحكام":"Terms and conditions";if(t.textContent!==x)t.textContent=x}
+if(r){var y=a?"الاستبدال والاسترجاع":"Exchange and returns";if(r.textContent!==y)r.textContent=y}
+}catch(e){}busy=false}
+run();[600,1800,4000].forEach(function(t){setTimeout(run,t)});
+var lg=document.getElementById("lg");if(lg)lg.addEventListener("click",function(){setTimeout(run,60);setTimeout(run,500)});
+var tm=0;try{new MutationObserver(function(){clearTimeout(tm);tm=setTimeout(run,250)}).observe(document.body,{childList:true,subtree:true})}catch(e){}
+})()}catch(e){console.warn("feat-round57",e)}
 </script>
 <style>
 .cpbtn{border:1px solid var(--l);background:var(--p);color:var(--t);border-radius:8px;padding:2px 10px;font-size:.75rem;cursor:pointer;font-family:inherit;margin-inline-start:8px}
