@@ -4441,5 +4441,38 @@ try{
 scan();
 })();
 </script>
+<script id="rq-r79">
+/* feat-round79: while the cart drawer or a dialog is open, Tab stays inside it instead of walking off into the
+   page behind, so a keyboard user cannot tab into content they cannot see. */
+(function(){
+'use strict';
+window.__rq79=true;
+function openOv(){
+  var dr=document.getElementById('dr');
+  if(dr&&dr.classList.contains('on'))return dr;
+  var ovs=document.querySelectorAll('.ov.on');
+  return ovs.length?ovs[ovs.length-1]:null;
+}
+function focusables(root){
+  var sel='a[href],button:not([disabled]),input:not([disabled]),select:not([disabled]),textarea:not([disabled]),[tabindex]:not([tabindex="-1"])';
+  return [].slice.call(root.querySelectorAll(sel)).filter(function(e){
+    if(e.offsetParent===null&&getComputedStyle(e).position!=='fixed')return false;
+    var r=e.getBoundingClientRect();
+    return r.width>1&&r.height>1;
+  });
+}
+try{
+  document.addEventListener('keydown',function(e){
+    if(e.key!=='Tab')return;
+    var ov=openOv();if(!ov)return;
+    var f=focusables(ov);if(!f.length)return;
+    var first=f[0],last=f[f.length-1],a=document.activeElement;
+    if(!ov.contains(a)){e.preventDefault();(e.shiftKey?last:first).focus();return}
+    if(!e.shiftKey&&a===last){e.preventDefault();first.focus()}
+    else if(e.shiftKey&&a===first){e.preventDefault();last.focus()}
+  },true);
+}catch(e){}
+})();
+</script>
 </body></html>
 
