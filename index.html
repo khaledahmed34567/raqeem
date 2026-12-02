@@ -4659,5 +4659,41 @@ try{
 paint();
 })();
 </script>
+<script>
+/* feat-round92: "متابعة التسوق" and the empty cart's "تسوق الآن" now actually take the shopper to the shop.
+   The page calls go('shop') in the same tick as it closes the drawer, while the page is still locked behind
+   the overlay, so the scroll was lost and the shopper landed back at the top of the page. This repeats the
+   scroll once the drawer has closed. The buttons' own handlers are left alone. */
+(function(){
+'use strict';
+window.__rq92=true;
+function shop(){
+  var s=document.getElementById('shop');
+  if(!s)return false;
+  try{s.scrollIntoView({behavior:'smooth',block:'start'})}catch(e){try{s.scrollIntoView()}catch(x){}}
+  return true;
+}
+function wire(){
+  var dr=document.getElementById('dr');
+  if(!dr||dr.__rq92)return;
+  dr.__rq92=1;
+  dr.addEventListener('click',function(e){
+    var b=e.target&&e.target.closest?e.target.closest('button'):null;
+    if(!b)return;
+    var oc=b.getAttribute('onclick')||'';
+    if(oc.indexOf("go('shop')")<0)return;
+    setTimeout(function(){shop()},260);
+  },true);
+}
+function boot(){wire()}
+var q=0;
+function kick(){if(q)return;q=1;setTimeout(function(){q=0;boot()},80)}
+try{
+  new MutationObserver(kick).observe(document.body,{childList:true,subtree:true});
+  document.addEventListener('DOMContentLoaded',boot);
+}catch(e){}
+boot();
+})();
+</script>
 </body></html>
 
