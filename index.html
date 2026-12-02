@@ -3644,7 +3644,7 @@ if(old)old.remove();
 css();
 var A=arL(),ch='<svg viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg>',nx='<svg viewBox="0 0 24 24" style="transform:scaleX(-1)"><path d="M15 6l-6 6 6 6"/></svg>';
 var d=document.createElement("div");d.id="rqPN";d.setAttribute("data-s",sig);
-d.innerHTML='<button type="button" data-d="-1"'+(i==0?" disabled":"")+'>'+ch+(A?"السابق":"Previous")+'</button><span>'+(i+1)+' / '+l.length+'</span><button type="button" data-d="1"'+(i==l.length-1?" disabled":"")+'>'+(A?"التالي":"Next")+nx+'</button>';
+d.innerHTML='<button type="button" data-d="-1"'+(i==0?" disabled":"")+'>'+ch+(A?"السابق":"Previous")+'</button><span dir="ltr">'+(i+1)+' / '+l.length+'</span><button type="button" data-d="1"'+(i==l.length-1?" disabled":"")+'>'+(A?"التالي":"Next")+nx+'</button>';
 d.addEventListener("click",function(e){var b=e.target.closest("button[data-d]");if(!b||b.disabled)return;e.stopPropagation();go(+b.getAttribute("data-d"))});
 pb.appendChild(d);
 }catch(e){}}
