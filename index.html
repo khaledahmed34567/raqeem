@@ -3863,8 +3863,8 @@ new MutationObserver(sync).observe(qs,{attributes:true,attributeFilter:["value"]
 try{
 var cc=document.getElementById("cc");
 if(cc){var btn=cc.closest("button")||cc.parentNode;
-var lab=function(){var n=parseInt(cc.textContent,10)||0;btn.setAttribute("aria-label",ar()?("السلة، "+n+" منتج"):("Cart, "+n+(n==1?" item":" items")))};
-lab();new MutationObserver(lab).observe(cc,{childList:true,characterData:true,subtree:true});new MutationObserver(function(){var n=parseInt(cc.textContent,10)||0,w=ar()?("السلة، "+n+" منتج"):("Cart, "+n+(n==1?" item":" items"));if(btn.getAttribute("aria-label")!=w)lab()}).observe(btn,{attributes:true,attributeFilter:["aria-label"]})}
+var lab=function(){var n=parseInt(cc.textContent,10)||0;btn.setAttribute("aria-label",ar()?(n==0?"السلة، لا منتجات":n==1?"السلة، منتج واحد":n==2?"السلة، منتجان":"السلة، "+n+(n<=10?" منتجات":" منتجًا")):("Cart, "+n+(n==1?" item":" items")))};
+lab();new MutationObserver(lab).observe(cc,{childList:true,characterData:true,subtree:true});new MutationObserver(function(){var n=parseInt(cc.textContent,10)||0,w=ar()?(n==0?"السلة، لا منتجات":n==1?"السلة، منتج واحد":n==2?"السلة، منتجان":"السلة، "+n+(n<=10?" منتجات":" منتجًا")):("Cart, "+n+(n==1?" item":" items"));if(btn.getAttribute("aria-label")!=w)lab()}).observe(btn,{attributes:true,attributeFilter:["aria-label"]})}
 }catch(e){}
 window.__rq48={text:textCart,quote:quoteHTML,lines:lines,paint:paint};
 })()}catch(e){console.warn("feat-round48",e)}
@@ -4484,28 +4484,6 @@ var CSS='#dr button.x{width:44px!important;height:44px!important;min-width:44px!
 function style(){
   if(document.getElementById('sm-r80-css'))return;
   var st=document.createElement('style');st.id='sm-r80-css';st.textContent=CSS;
-  (document.head||document.documentElement).appendChild(st);
-}
-var t=0;
-function kick(){if(t)return;t=setTimeout(function(){t=0;style()},50)}
-try{new MutationObserver(kick).observe(document.body,{childList:true,subtree:true});document.addEventListener('DOMContentLoaded',style)}catch(e){}
-style();
-})();
-</script>
-<script id="rq-r81">
-/* feat-round81: footer links, the footer contact address and the FAQ open/close-all buttons get a 44px
-   touch target instead of 20 to 39px, so they are reachable with a thumb. */
-(function(){
-'use strict';
-window.__rq81=true;
-var CSS=
-'nav a{display:inline-flex;align-items:center;min-height:44px;box-sizing:border-box}'+
-'a[href^="mailto:"]{display:inline-flex;align-items:center;min-height:44px;box-sizing:border-box}'+
-'button.btn{min-height:44px;box-sizing:border-box}'+
-'.fl a,.fl span{min-height:44px;display:inline-flex;align-items:center}';
-function style(){
-  if(document.getElementById('sm-r81-css'))return;
-  var st=document.createElement('style');st.id='sm-r81-css';st.textContent=CSS;
   (document.head||document.documentElement).appendChild(st);
 }
 var t=0;
