@@ -5090,5 +5090,55 @@ try{
 wrapAll();
 })();
 </script>
+<script>
+/* feat-round101: the shop's two dropdowns (currency and sort) say whether they are open, and which option is
+   the current one. Both buttons already carried aria-haspopup="listbox" and a name, but never an expanded state,
+   and the listbox they open had role=listbox with role=option children and no aria-selected at all - so a screen
+   reader could not tell an open menu from a closed one, or which sort was in force. This sets aria-expanded on
+   the button that opened the list, points it at the list with aria-controls, names the list, and marks the
+   option that matches the page's own select with aria-selected. Nothing about the dropdowns' behaviour changes. */
+(function(){
+'use strict';
+window.__rq101=true;
+var last=null;
+function list(){return document.querySelector('.ddl')}
+function btns(){return [].slice.call(document.querySelectorAll('.ddb'))}
+function sync(){
+  try{
+    var l=list(),open=!!(l&&l.classList.contains('on'));
+    btns().forEach(function(d){
+      var v=(open&&d===last)?'true':'false';
+      if(d.getAttribute('aria-expanded')!==v)d.setAttribute('aria-expanded',v);
+      if(open&&d===last&&l&&l.id&&d.getAttribute('aria-controls')!==l.id)d.setAttribute('aria-controls',l.id);
+    });
+    if(!open||!l)return;
+    if(!l.id)l.id='rq101lb';
+    var name=(last&&last.getAttribute('aria-label'))||'';
+    if(name&&l.getAttribute('aria-label')!==name)l.setAttribute('aria-label',name);
+    var sel=null;
+    try{[].slice.call(document.querySelectorAll('select')).forEach(function(s){if(s.__dd&&s.__dd.b===last)sel=s})}catch(e){}
+    var idx=sel?sel.selectedIndex:-1;
+    [].slice.call(l.children).forEach(function(o,i){
+      if(o.getAttribute('role')!=='option')o.setAttribute('role','option');
+      var v=(i===idx)?'true':'false';
+      if(o.getAttribute('aria-selected')!==v)o.setAttribute('aria-selected',v);
+    });
+  }catch(e){}
+}
+var q=0;
+function kick(){if(q)return;q=1;setTimeout(function(){q=0;sync()},30)}
+try{
+  document.addEventListener('click',function(e){
+    var d=e.target&&e.target.closest?e.target.closest('.ddb'):null;
+    if(d)last=d;
+    setTimeout(sync,20);
+  },true);
+  new MutationObserver(kick).observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:['class']});
+  document.addEventListener('DOMContentLoaded',kick);
+}catch(e){}
+btns().forEach(function(d){if(!d.hasAttribute('aria-expanded'))d.setAttribute('aria-expanded','false')});
+kick();
+})();
+</script>
 </body></html>
 
