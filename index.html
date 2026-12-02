@@ -4793,5 +4793,57 @@ try{
 paint();
 })();
 </script>
+<script>
+/* feat-round93: changing a quantity or removing an item no longer drops keyboard focus. The drawer rebuilds its
+   whole body on every change, so the button that was pressed disappears and focus fell back to the panel. This
+   puts focus back on the same control for the same item, or on the next row's remove button when the item is
+   gone, or on the shop button when the cart empties. */
+(function(){
+'use strict';
+window.__rq93=true;
+function rows(){return [].slice.call(document.querySelectorAll('#dr #cb .li'))}
+function sameBtn(oc){
+  var b=[].slice.call(document.querySelectorAll('#dr #cb button'));
+  for(var i=0;i<b.length;i++){if((b[i].getAttribute('onclick')||'')===oc)return b[i]}
+  return null;
+}
+function restore(oc,kind,index){
+  var t=sameBtn(oc);
+  if(t){try{t.focus()}catch(e){} return}
+  var r=rows();
+  if(r.length){
+    var row=r[Math.min(index,r.length-1)];
+    var b=row?row.querySelector(kind==='rmx'?'.rmx':'button[onclick*="qty("]'):null;
+    if(!b&&row)b=row.querySelector('.rmx')||row.querySelector('button');
+    if(b){try{b.focus()}catch(e){} return}
+  }
+  var shop=document.querySelector('#dr #cb button');
+  if(shop){try{shop.focus()}catch(e){}}
+}
+function wire(){
+  var dr=document.getElementById('dr');
+  if(!dr||dr.__rq93)return;
+  dr.__rq93=1;
+  dr.addEventListener('click',function(e){
+    var b=e.target&&e.target.closest?e.target.closest('button'):null;
+    if(!b)return;
+    var oc=b.getAttribute('onclick')||'';
+    if(oc.indexOf('qty(')!==0)return;
+    var row=b.closest('.li');
+    var index=row?rows().indexOf(row):0;
+    var kind=b.classList.contains('rmx')?'rmx':'qty';
+    setTimeout(function(){restore(oc,kind,index<0?0:index)},40);
+  },true);
+}
+function boot(){wire()}
+var q=0;
+function kick(){if(q)return;q=1;setTimeout(function(){q=0;boot()},80)}
+try{
+  new MutationObserver(kick).observe(document.body,{childList:true,subtree:true});
+  document.addEventListener('DOMContentLoaded',boot);
+}catch(e){}
+boot();
+})();
+</script>
 </body></html>
 
