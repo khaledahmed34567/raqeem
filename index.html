@@ -4924,5 +4924,70 @@ try{
 }catch(e){}
 })();
 </script>
+<script>
+/* feat-round96: switching language while a product dialog is open now translates the whole dialog, not just the
+   arrows and the stepper. The dialog body is built once, in the language that was current when it opened, and
+   nothing rebuilt it on a language switch - so "مشاركة", "نسخ رابط المنتج", "أضف للمقارنة" and "اسأل عبر واتساب"
+   stayed Arabic in an English page. This re-runs the page's own renderer and puts the shopper's work back:
+   the review name and comment, the rating, the quantity, the picked image and the scroll position. */
+(function(){
+'use strict';
+window.__rq96=true;
+function $(i){return document.getElementById(i)}
+function open(){var o=$('ovP');return !!(o&&o.classList.contains('on'))}
+function pid(){
+  try{var m=/[?&]p=([^&]+)/.exec(location.search);if(m)return decodeURIComponent(m[1])}catch(e){}
+  return null;
+}
+function rating(){
+  var m=0;
+  [].forEach.call(document.querySelectorAll('#ovP #stars .star.on'),function(e){var n=+e.getAttribute('data-n');if(n>m)m=n});
+  return m;
+}
+function snap(){
+  var rn=$('rn'),rc=$('rc'),pq=$('pq'),mn=$('mn'),ov=$('ovP');
+  return {name:rn?rn.value:'',cmt:rc?rc.value:'',q:pq?pq.value:'',rate:rating(),img:mn?mn.style.backgroundImage:'',y:ov?ov.scrollTop:0};
+}
+function restore(s){
+  try{
+    var rn=$('rn'),rc=$('rc'),pq=$('pq'),mn=$('mn'),ov=$('ovP');
+    if(rn&&s.name)rn.value=s.name;
+    if(rc&&s.cmt)rc.value=s.cmt;
+    if(pq&&s.q)pq.value=s.q;
+    if(s.rate&&typeof window.setR==='function')window.setR(s.rate);
+    if(s.img){
+      var hit=null;
+      [].forEach.call(document.querySelectorAll('#ovP .th > div'),function(d){
+        if(d.style.backgroundImage===s.img)hit=d;
+      });
+      if(hit)hit.click();
+      else if(mn)mn.style.backgroundImage=s.img;
+    }
+    if(ov)ov.scrollTop=s.y;
+  }catch(e){}
+}
+function rebuild(){
+  if(!open())return;
+  var id=pid();
+  if(!id||typeof window.showP!=='function')return;
+  var s=snap();
+  try{window.showP(id)}catch(e){return}
+  setTimeout(function(){restore(s)},120);
+  setTimeout(function(){restore(s)},450);
+}
+var last=document.documentElement.getAttribute('lang')||'';
+function watch(){
+  var now=document.documentElement.getAttribute('lang')||'';
+  if(now!==last){last=now;rebuild()}
+}
+try{
+  new MutationObserver(watch).observe(document.documentElement,{attributes:true,attributeFilter:['lang','dir']});
+  document.addEventListener('click',function(e){
+    var t=e.target&&e.target.closest?e.target.closest('#lg,[onclick*="setLang"]'):null;
+    if(t)setTimeout(watch,260);
+  },true);
+}catch(e){}
+})();
+</script>
 </body></html>
 
