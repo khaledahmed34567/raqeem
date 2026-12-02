@@ -517,18 +517,68 @@ function lock(on){let e=$("bn");if(!on&&DEVBAN)return;if(!on){if(e)e.remove();do
 async function loadBal(){GBAL=0;if(!me||!db)return;try{const s=await getDoc(doc(db,"credits",me.uid));GBAL=s.exists()?Math.max(0,Number(s.data().bal)||0):0}catch(e){}}
 async function phH(p){const b=await crypto.subtle.digest("SHA-256",new TextEncoder().encode("raqeem-ph|"+p));return[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,"0")).join("")}
 async function phClaim(uid,d,cur){try{const h=await phH(d.phone);if(cur&&cur.phh===h)return{h,r:"has"};const s=await getDoc(doc(db,"phones",h));if(s.exists()&&s.data().uid!==uid)return{r:"taken"};return{h,r:s.exists()?"mine":"new"}}catch(e){return{r:"skip"}}}
-async function wrU(uid,d,cur,mg){const c=await phClaim(uid,d,cur);if(c.r=="taken")return"taken";const u=doc(db,"users",uid);if(c.h&&c.r!="has"){d.phh=c.h;try{const b=writeBatch(db);if(c.r=="new")b.set(doc(db,"phones",c.h),{uid,at:Date.now()});b.set(u,d,{merge:!!mg});await b.commit();return"ok"}catch(e){delete d.phh}}else if(c.r=="has")d.phh=c.h;await setDoc(u,d,{merge:!!mg});return"ok"}
+/* r105: one token wait before the first write, one retry after a refusal. */
+function rqTok(force){
+  try{
+    var u=au&&au.currentUser;
+    if(!u)return Promise.resolve(null);
+    var t=u.getIdToken(!!force);
+    if(t&&typeof t.then==="function")return t.catch(function(){return null});
+    return Promise.resolve(t);
+  }catch(e){return Promise.resolve(null)}
+}
+function rqCode(e){try{return String(e&&(e.code||e.message)||"")}catch(x){return ""}}
+function rqDen(e){return /permission-denied|insufficient[- ]permissions|unauthenticated/i.test(rqCode(e))}
+function rqExists(e){return /already-exists/i.test(rqCode(e))}
+window.__rq105=true;
+async function wrU(uid,d,cur,mg){
+  await rqTok(false);
+  const c=await phClaim(uid,d,cur);
+  if(c.r=="taken")return"taken";
+  const u=doc(db,"users",uid);
+  const go=async()=>{const b=writeBatch(db);if(c.r=="new")b.set(doc(db,"phones",c.h),{uid,at:Date.now()});b.set(u,d,{merge:!!mg});await b.commit()};
+  if(c.h&&c.r!="has"){
+    d.phh=c.h;
+    try{await go();return"ok"}
+    catch(e){
+      if(rqDen(e)){
+        await rqTok(true);
+        try{await go();return"ok"}catch(e2){if(rqExists(e2))return"ok"}
+      }
+      delete d.phh
+    }
+  }else if(c.r=="has")d.phh=c.h;
+  await setDoc(u,d,{merge:!!mg});
+  return"ok"
+}
 async function phBack(){try{if(!me||!prof||!prof.phone||prof.phh)return;const d={phone:prof.phone};const c=await phClaim(me.uid,d,prof);if(!c.h||c.r=="taken"||c.r=="skip")return;const b=writeBatch(db);if(c.r=="new")b.set(doc(db,"phones",c.h),{uid:me.uid,at:Date.now()});b.set(doc(db,"users",me.uid),{phh:c.h},{merge:true});await b.commit();prof.phh=c.h}catch(e){}}
 async function setU(u){if(UW){UW();UW=null}lock(false);me=u;prof=null;GBAL=0;Object.keys(W).forEach(k=>{W[k]();delete W[k]});if(u){try{const s=await getDoc(doc(db,"users",u.uid));prof=s.exists()?s.data():null;if(!s.exists()&&u.providerData.some(p=>p.providerId=="password")){if(await ensP(u)){try{const s2=await getDoc(doc(db,"users",u.uid));prof=s2.exists()?s2.data():null}catch(e){}}}}catch(e){}loadBal();devSave();try{wlSync()}catch(e){}setTimeout(phBack,3000);{const os=await myO();os.forEach(o=>watch(o.id));BAO=os;try{baR()}catch(e){}}try{UW=onSnapshot(doc(db,"users",u.uid),s=>{const d=s.exists()?s.data():null;if(d&&d.banned)lock(true);else chkBan()},()=>{})}catch(e){}}hdr();if($("dr").classList.contains("on"))openC()}
 async function chkBan(){lock(false);if(DEVBAN){lock(true);return}try{if(me&&prof&&prof.phone){const b=await getDoc(doc(db,"bans",prof.phone));if(b.exists())lock(true)}}catch(e){}}
-function wmail(u){try{if(!u||!u.providerData.some(p=>p.providerId=="password"))return;const k="fvwm_"+u.uid;if(localStorage.getItem(k))return;u.getIdToken().then(function(t){return fetch(WHW+"/welcome-mail",{method:"POST",headers:{"Authorization":"Bearer "+t,"Content-Type":"application/json"},body:"{}"}).then(function(r){if(r&&r.ok)try{localStorage.setItem(k,"1")}catch(e){}})}).catch(function(){})}catch(e){}}async function ensP(u){window.__pe="";try{if(!u||!db){window.__pe="nouser";return false}const r=doc(db,"users",u.uid);let s=await getDoc(r);if(s.exists())return true;await setDoc(r,{email:u.email||"",uid:u.uid,at:Date.now()});s=await getDoc(r);if(!s.exists()){window.__pe="notsaved";return false}return true}catch(e){window.__pe=String(e&&e.code||"err").replace(/[^\w-]/g,"").slice(0,30);return false}}
+function wmail(u){try{if(!u||!u.providerData.some(p=>p.providerId=="password"))return;const k="fvwm_"+u.uid;if(localStorage.getItem(k))return;u.getIdToken().then(function(t){return fetch(WHW+"/welcome-mail",{method:"POST",headers:{"Authorization":"Bearer "+t,"Content-Type":"application/json"},body:"{}"}).then(function(r){if(r&&r.ok)try{localStorage.setItem(k,"1")}catch(e){}})}).catch(function(){})}catch(e){}}async function ensP(u){
+  window.__pe="";
+  if(!u||!db){window.__pe="nouser";return false}
+  const r=doc(db,"users",u.uid);
+  const go=async()=>{const s=await getDoc(r);if(s.exists())return true;await setDoc(r,{email:u.email||"",uid:u.uid,at:Date.now()});const s2=await getDoc(r);if(!s2.exists()){window.__pe="notsaved";return false}return true};
+  await rqTok(false);
+  try{return await go()}
+  catch(e){
+    if(!rqDen(e)){window.__pe=String(e&&e.code||"err").replace(/[^\w-]/g,"").slice(0,30);return false}
+    await rqTok(true);
+    try{return await go()}
+    catch(e2){
+      if(rqExists(e2))return true;
+      window.__pe=String(e2&&e2.code||"err").replace(/[^\w-]/g,"").slice(0,30);
+      return false
+    }
+  }
+}
 async function actOK(u){try{const d=await getDoc(doc(db,"users",u.uid));return d.exists()&&d.data().act===true}catch(e){return false}}
 async function afterLogin(res){const u=au.currentUser;if(u&&!u.emailVerified&&u.providerData.some(p=>p.providerId=="password")&&!(await actOK(u))){UVU=u;await ensP(u);await setU(null);authView("unv");vcAuto();return}UVU=null;await setU(u);wmail(u);const gOnly=u.providerData.length&&u.providerData.every(p=>p.providerId=="google.com");if(gOnly&&!prof){let nw=false;try{nw=!!(res&&getAdditionalUserInfo(res).isNewUser)}catch(e){}if(nw){try{await deleteUser(u)}catch(e){}}try{await signOut(au)}catch(e){}await setU(null);authView("login");toast(t("gno"));return}if(!ok(prof)){const n=(u.displayName||"").split(" ");gPre={f1:n[0]||"",f2:n[1]||"",f3:n.slice(2).join(" ")};authView("complete");toast(t("need"))}else{cl("ovU");toast(t("wel"));if(cart.length)openC()}}
 const LA=()=>{let a=[];try{a=JSON.parse(localStorage.rq_la||"[]")}catch(e){}const n=Date.now();return a.filter(x=>n-x<108e5)};
 window.doLogin=async()=>{if(bsy)return;const em=$("le").value.trim();if(!mail(em)||!$("lp").value)return toast(t("need"));const a=LA();if(a.length>=3){return toast(t("lim")+" "+Math.max(1,Math.ceil((a[0]+108e5-Date.now())/6e4))+" "+t("mnt"))}bsy=true;try{await signInWithEmailAndPassword(au,em,$("lp").value);try{localStorage.removeItem("rq_la")}catch(e){}await afterLogin()}catch(e){if(/invalid-credential|wrong-password|user-not-found|invalid-email/.test(e&&e.code||"")){a.push(Date.now());try{localStorage.rq_la=JSON.stringify(a)}catch(x){}}toast(er(e))}bsy=false};
 window.gLogin=async()=>{if(bsy)return;bsy=true;const gp=new GoogleAuthProvider();gp.setCustomParameters({prompt:"select_account"});try{const gr=await signInWithPopup(au,gp);await afterLogin(gr)}catch(e){const c=e&&e.code||"";if(/popup-blocked|operation-not-supported/.test(c)){try{await signInWithRedirect(au,gp);return}catch(x){e=x}}if(!/popup-closed|cancelled-popup/.test(e&&e.code||""))toast(er(e))}bsy=false};
 window.doSignup=async()=>{if(bsy)return;const d=rp("u");if(!d)return;const em=$("uem").value.trim(),pw=$("upw").value;if(!mail(em))return toast(t("bad_em"));if(pw.length<6)return toast(t("bad_pw"));bsy=true;
-try{const c=await createUserWithEmailAndPassword(au,em,pw);d.email=em;d.uid=c.user.uid;let wr;try{wr=await wrU(c.user.uid,d,null,false)}catch(e){await setU(c.user);authView("complete");throw e}if(wr=="taken"){try{await deleteUser(c.user)}catch(x){try{await signOut(au)}catch(y){}}bsy=false;return toast(er({code:"phone-taken"}))}UVU=c.user;await setU(null);authView("unv");vcAuto()}catch(e){toast(er(e))}bsy=false};
+try{const c=await createUserWithEmailAndPassword(au,em,pw);d.email=em;d.uid=c.user.uid;UVU=c.user;let wr;try{wr=await wrU(c.user.uid,d,null,false)}catch(e){await setU(c.user);authView("complete");throw e}if(wr=="taken"){UVU=null;try{await deleteUser(c.user)}catch(x){try{await signOut(au)}catch(y){}}bsy=false;return toast(er({code:"phone-taken"}))}UVU=c.user;await setU(null);authView("unv");vcAuto()}catch(e){toast(er(e))}bsy=false};
 window.doSave=async()=>{const d=rp("c");if(!d||!me)return;try{d.email=me.email||"";d.uid=me.uid;if(prof&&prof.phh)d.phone=prof.phone;const wr=await wrU(me.uid,d,prof,true);if(wr=="taken")return toast(er({code:"phone-taken"}));if(prof&&prof.phh&&!d.phh)d.phh=prof.phh;prof=d;gPre=null;cl("ovU");toast(t("saved"));if(cart.length)openC()}catch(e){toast(er(e))}};
 {const bz=(n,sel,txt)=>{const f=window[n];window[n]=async function(){const b=document.querySelector(sel),o=b&&b.textContent;if(b){b.disabled=true;b.textContent=txt()}try{return await f.apply(this,arguments)}finally{if(b&&b.isConnected){b.disabled=false;b.textContent=o}}}};bz("doSignup",'#ub button[onclick="doSignup()"]',()=>L=="ar"?"جاري إنشاء الحساب...":"Creating account...");bz("doLogin",'#ub button[onclick="doLogin()"]',()=>L=="ar"?"جاري الدخول...":"Signing in...")}
 window.doForgot=async()=>{const em=$("fe").value.trim();if(!mail(em))return toast(t("bad_em"));try{await sendPasswordResetEmail(au,em)}catch(e){if(!/user-not-found/.test(e&&e.code||"")){toast(er(e));return}}
@@ -5263,6 +5313,99 @@ if(!(window.go&&window.go.__rq103)){
   try{document.addEventListener('DOMContentLoaded',wrap)}catch(e){}
   setTimeout(wrap,1200);setTimeout(wrap,3000);
 }
+})();
+
+</script>
+
+<script>
+/* feat-round104: a signup that cannot save the account now says so instead of spinning for ever. The site wraps
+   doSignup so its button reads "جاري إنشاء الحساب..." and only puts the label back in a finally - that is, only
+   if the promise settles. When the profile write never settles (the account is created but users/{uid} is
+   refused), the label never comes back and no error is ever shown: the person is left with a dead form and an
+   account they cannot use. This bounds both signup and sign-in at 12 seconds, puts the button back, and says
+   plainly that the account was created but its details were not saved, with the reason and a way to sign in and
+   retry. Nothing about a working signup changes. The page's handlers are created by a deferred module that runs
+   after this block, so the guard re-runs until they exist. */
+(function(){
+'use strict';
+window.__rq104=true;
+var T=12000;
+function en(){
+  var l=document.documentElement.lang||'';
+  return String(l).slice(0,2)==='en';
+}
+function panel(){return document.getElementById('ub')}
+function submit(){
+  var p=panel();
+  if(!p)return null;
+  return p.querySelector('button[onclick="doSignup()"]')||p.querySelector('button[onclick="doLogin()"]');
+}
+function clearMsg(){
+  var p=panel();
+  if(!p)return;
+  var m=p.querySelector('#rq104m');
+  if(m&&m.parentNode)m.parentNode.removeChild(m);
+}
+function showMsg(){
+  var p=panel();
+  if(!p)return;
+  clearMsg();
+  var pe=String(window.__pe||'').replace(/[^\w-]/g,'').slice(0,30);
+  var head=en()?'Your account was created, but its details were not saved':'حسابك اتعمل، لكن بياناته مااتحفظتش';
+  var body=(en()?'The server refused to save your account details':'الخادم رفض يحفظ بيانات حسابك')+(pe?' ('+pe+')':'')+
+    (en()?'. Sign in again to retry, and contact us if it keeps happening.':'. سجّل الدخول تاني وحاول مرة كمان، ولو المشكلة فضلت كلمنا.');
+  var d=document.createElement('div');
+  d.id='rq104m';
+  d.setAttribute('role','alert');
+  d.style.cssText='margin:12px 0;padding:12px 14px;border:1px solid var(--o);border-radius:12px;background:rgba(232,83,14,.08);font-size:.9rem;line-height:1.7';
+  var h=document.createElement('b');h.textContent=head;
+  var q=document.createElement('p');q.style.cssText='margin:6px 0 0;color:var(--m)';q.textContent=body;
+  d.appendChild(h);d.appendChild(q);
+  if(typeof window.authView==='function'){
+    var b=document.createElement('button');
+    b.type='button';b.className='btn';b.style.cssText='width:100%;margin-top:10px';
+    b.textContent=en()?'Sign in':'تسجيل الدخول';
+    b.onclick=function(){try{clearMsg();window.authView('login')}catch(e){}};
+    d.appendChild(b);
+  }
+  p.insertBefore(d,p.firstChild);
+}
+function guard(name){
+  var orig=window[name];
+  if(typeof orig!=='function'||orig.__rq104)return;
+  function idle(b){
+    var signup=b&&/doSignup/.test(b.getAttribute('onclick')||'');
+    if(signup)return en()?'Sign up':'إنشاء حساب';
+    return en()?'Log in':'تسجيل الدخول';
+  }
+  var w=function(){
+    var settled=false,timer=null;
+    clearMsg();
+    var r=orig.apply(this,arguments);
+    if(r&&typeof r.then==='function'){
+      timer=setTimeout(function(){
+        if(settled)return;
+        var cur=submit();
+        if(cur){cur.disabled=false;cur.textContent=idle(cur);}
+        showMsg();
+      },T);
+      r.then(function(){settled=true;if(timer)clearTimeout(timer)},function(){settled=true;if(timer)clearTimeout(timer)});
+    }
+    return r;
+  };
+  w.__rq104=1;
+  window[name]=w;
+}
+function wrapAll(){guard('doSignup');guard('doLogin')}
+wrapAll();
+try{document.addEventListener('DOMContentLoaded',wrapAll)}catch(e){}
+[200,600,1500,3000,6000].forEach(function(t){setTimeout(wrapAll,t)});
+try{
+  new MutationObserver(function(){
+    var p=panel();
+    if(p&&!p.querySelector('button[onclick="doSignup()"]')&&!p.querySelector('button[onclick="doLogin()"]'))clearMsg();
+  }).observe(document.body,{childList:true,subtree:true});
+}catch(e){}
 })();
 
 </script>
