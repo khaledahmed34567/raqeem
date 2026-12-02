@@ -4320,5 +4320,52 @@ try{
 scan();
 })();
 </script>
+<script id="rq-r76">
+/* feat-round76: in English mode every control label that was still Arabic now reads English, and switching
+   back to Arabic restores it. The visible page was already translated; the screen reader labels were not. */
+(function(){
+'use strict';
+window.__rq76=true;
+var MAP={
+ 'التنقل الرئيسي':'Main navigation',
+ 'بحث صوتي':'Voice search',
+ 'ترتيب المنتجات':'Sort products',
+ 'عرض شبكي':'Grid view',
+ 'عرض قائمة':'List view',
+ 'عرض شبكة':'Grid view',
+ 'امسح البحث':'Clear search',
+ 'روابط أسفل الصفحة':'Footer links',
+ 'المنتج':'Product',
+ 'تتبع الطلب':'Track order',
+ 'فاتورة الطلب':'Order invoice',
+ 'صفحة الدفع':'Checkout page',
+ 'عجلة الهدايا':'Gift wheel',
+ 'حسابي':'My account',
+ 'السلة':'Cart',
+ 'طريقة عرض المنتجات':'Product view',
+ 'ابحث في الأسئلة الشائعة':'Search the FAQ',
+ 'أقل سعر':'Min price',
+ 'أعلى سعر':'Max price'
+};
+var BACK={};for(var k in MAP){if(MAP.hasOwnProperty(k))BACK[MAP[k]]=k}
+function isEN(){var h=(document.documentElement.getAttribute('lang')||'').toLowerCase();if(h)return h.indexOf('en')===0;try{return (localStorage.rq_l||'ar').indexOf('en')===0}catch(e){return false}}
+function scan(){
+  var en=isEN(),els=document.querySelectorAll('[aria-label]'),i,v,nx;
+  for(i=0;i<els.length;i++){
+    v=els[i].getAttribute('aria-label');
+    if(!v)continue;
+    nx=en?MAP[v]:BACK[v];
+    if(nx&&nx!==v)els[i].setAttribute('aria-label',nx);
+  }
+}
+var t=0;
+function kick(){if(t)return;t=setTimeout(function(){t=0;scan()},60)}
+try{
+  new MutationObserver(kick).observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:['lang','dir']});
+  document.addEventListener('DOMContentLoaded',scan);
+}catch(e){}
+scan();
+})();
+</script>
 </body></html>
 
