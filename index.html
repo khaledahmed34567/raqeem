@@ -4577,5 +4577,87 @@ try{
 kick();
 })();
 </script>
+<script>
+/* feat-round88: the product rating is a real radio group instead of five unnamed spans. One tab stop, arrow
+   keys move and select, each star says what it sets ("تقييم 1 من 5"), the selected star reports aria-checked,
+   and each target is 44x44. The value the page posts is unchanged - it still comes from the page's own setR. */
+(function(){
+'use strict';
+window.__rq88=true;
+var CSS='#ovP #stars{display:flex;align-items:center}'+
+        '#ovP #stars .star{display:inline-flex;align-items:center;justify-content:center;width:44px;height:44px;box-sizing:border-box;border-radius:10px}'+
+        '#ovP #stars .star:focus-visible{outline:2px solid #f5a623;outline-offset:2px}';
+function style(){
+  if(document.getElementById('sm-r88-css'))return;
+  var st=document.createElement('style');st.id='sm-r88-css';st.textContent=CSS;
+  (document.head||document.documentElement).appendChild(st);
+}
+function en(){
+  var l=document.documentElement.lang||'';
+  if(!l){try{l=localStorage.rq_l||'ar'}catch(e){l='ar'}}
+  return String(l).slice(0,2)==='en';
+}
+function rtl(){
+  try{return getComputedStyle(document.documentElement).direction==='rtl'}catch(e){return !en()}
+}
+function list(){return [].slice.call(document.querySelectorAll('#ovP #stars .star'))}
+function cur(){
+  var m=0;
+  list().forEach(function(e){var n=+e.getAttribute('data-n');if(n&&e.classList.contains('on')&&n>m)m=n});
+  return m;
+}
+function pick(n){
+  try{if(typeof window.setR==='function')window.setR(n)}catch(e){}
+  paint();
+}
+function key(ev){
+  var e=ev.currentTarget,n=+e.getAttribute('data-n');
+  if(!n)return;
+  var k=ev.key,t=0;
+  if(k==='ArrowUp'||k==='ArrowDown'||k==='ArrowLeft'||k==='ArrowRight'){
+    var inc=(k==='ArrowUp')?1:(k==='ArrowDown')?-1:((k==='ArrowRight')?(rtl()?-1:1):(rtl()?1:-1));
+    t=Math.min(5,Math.max(1,n+inc));
+  }else if(k==='Home'){t=1}
+  else if(k==='End'){t=5}
+  else if(k===' '||k==='Enter'){ev.preventDefault();pick(n);return}
+  else{return}
+  ev.preventDefault();
+  pick(t);
+  var nx=list().filter(function(s){return +s.getAttribute('data-n')===t})[0];
+  if(nx){try{nx.focus()}catch(x){}}
+}
+function paint(){
+  try{
+    style();
+    var g=document.getElementById('stars');
+    if(!g||!g.closest('#ovP'))return;
+    if(g.getAttribute('role')!=='radiogroup')g.setAttribute('role','radiogroup');
+    var gl=en()?'Product rating':'تقييم المنتج';
+    if(g.getAttribute('aria-label')!==gl)g.setAttribute('aria-label',gl);
+    if(!g.__rq88c){g.__rq88c=1;g.addEventListener('click',function(){setTimeout(paint,0)})}
+    var c=cur();
+    list().forEach(function(e){
+      var n=+e.getAttribute('data-n');if(!n)return;
+      if(e.getAttribute('role')!=='radio')e.setAttribute('role','radio');
+      var on=(n===c);
+      var ch=on?'true':'false';
+      if(e.getAttribute('aria-checked')!==ch)e.setAttribute('aria-checked',ch);
+      var ti=on?'0':'-1';
+      if(e.getAttribute('tabindex')!==ti)e.setAttribute('tabindex',ti);
+      var nm=en()?('Rate '+n+' of 5'):('تقييم '+n+' من 5');
+      if(e.getAttribute('aria-label')!==nm)e.setAttribute('aria-label',nm);
+      if(!e.__rq88k){e.__rq88k=1;e.addEventListener('keydown',key)}
+    });
+  }catch(e){}
+}
+var q=0;
+function kick(){if(q)return;q=1;setTimeout(function(){q=0;paint()},50)}
+try{
+  new MutationObserver(kick).observe(document.documentElement,{childList:true,subtree:true,attributes:true,attributeFilter:['lang','dir','class']});
+  document.addEventListener('DOMContentLoaded',paint);
+}catch(e){}
+paint();
+})();
+</script>
 </body></html>
 
