@@ -4532,5 +4532,50 @@ try{new MutationObserver(kick).observe(document.body,{childList:true,subtree:tru
 style();
 })();
 </script>
+<script>
+/* feat-round87: the two gallery arrows and the quantity minus/plus inside the product dialog reach a 44x44
+   target, and all four of those controls are named in the page language instead of English. The share button
+   drops its hardcoded English aria-label so its visible label is the name in both languages. */
+(function(){
+'use strict';
+window.__rq87=true;
+var CSS='#ovP .gnv{width:44px!important;height:44px!important;min-width:44px!important;min-height:44px!important;margin-top:-22px!important}'+
+        '#ovP .stp button{width:44px!important;min-width:44px!important;min-height:44px!important;box-sizing:border-box}';
+function style(){
+  if(document.getElementById('sm-r87-css'))return;
+  var st=document.createElement('style');st.id='sm-r87-css';st.textContent=CSS;
+  (document.head||document.documentElement).appendChild(st);
+}
+function en(){
+  var l=(document.documentElement.lang||'');
+  if(!l){try{l=localStorage.rq_l||'ar'}catch(e){l='ar'}}
+  return String(l).slice(0,2)==='en';
+}
+function set(el,a,e){
+  if(!el)return;var v=en()?e:a;
+  if(el.getAttribute('aria-label')!==v)el.setAttribute('aria-label',v);
+}
+function names(){
+  try{
+    var ov=document.getElementById('ovP');if(!ov)return;
+    set(ov.querySelector('.gnv.p'),'الصورة السابقة','Previous image');
+    set(ov.querySelector('.gnv.n'),'الصورة التالية','Next image');
+    var st=ov.querySelectorAll('.stp button');
+    set(st[0],'إنقاص الكمية','Decrease quantity');
+    set(st[1],'زيادة الكمية','Increase quantity');
+    var sh=ov.querySelector('button[onclick^="shareP"]');
+    if(sh&&sh.hasAttribute('aria-label'))sh.removeAttribute('aria-label');
+  }catch(e){}
+}
+function kick(){style();names()}
+var t=0;
+function later(){if(t)return;t=setTimeout(function(){t=0;kick()},50)}
+try{
+  new MutationObserver(later).observe(document.documentElement,{childList:true,subtree:true,attributes:true,attributeFilter:['lang','dir']});
+  document.addEventListener('DOMContentLoaded',kick);
+}catch(e){}
+kick();
+})();
+</script>
 </body></html>
 
