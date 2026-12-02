@@ -4695,5 +4695,103 @@ try{
 boot();
 })();
 </script>
+<script>
+/* feat-round89b: the product gallery thumbnails are a keyboard-operable tab list with exactly one mover.
+   The page's own document-level arrow handler already changes the image for ArrowLeft/ArrowRight, so this
+   does not change it too: it lets that handler do the move and then brings focus to the thumbnail that is now
+   current. ArrowUp/Down, Home and End are not handled by the page, so those are moved here. Each thumbnail
+   says which image it is ("الصورة 2 من 6"), the current one reports aria-selected, and the strip is one tab stop. */
+(function(){
+'use strict';
+window.__rq89b=true;
+var CSS='#ovP .th [role="tab"]:focus-visible{outline:2px solid #f5a623;outline-offset:2px}';
+function style(){
+  if(document.getElementById('sm-r89b-css'))return;
+  var st=document.createElement('style');st.id='sm-r89b-css';st.textContent=CSS;
+  (document.head||document.documentElement).appendChild(st);
+}
+function en(){
+  var l=document.documentElement.lang||'';
+  if(!l){try{l=localStorage.rq_l||'ar'}catch(e){l='ar'}}
+  return String(l).slice(0,2)==='en';
+}
+function strip(){return document.querySelector('#ovP .th')}
+function tabs(){return [].slice.call(document.querySelectorAll('#ovP .th > div'))}
+function idx(){
+  var i=-1;
+  tabs().forEach(function(e,k){if(e.classList.contains('on'))i=k});
+  return i;
+}
+function focusTab(n){
+  var t=tabs();
+  if(!t.length)return;
+  n=(n+t.length)%t.length;
+  var e=t[n];
+  if(e){try{e.focus()}catch(x){}}
+}
+function sync(){
+  var c=idx();
+  if(c>=0&&document.activeElement!==tabs()[c])focusTab(c);
+}
+function key(ev){
+  var t=tabs(),e=ev.currentTarget,k=t.indexOf(e);
+  if(k<0)return;
+  var K=ev.key;
+  if(K==='ArrowRight'||K==='ArrowLeft'){
+    /* the page's own handler is the only thing that changes the image - follow it with focus */
+    setTimeout(sync,0);
+    setTimeout(sync,90);
+    return;
+  }
+  if(K==='ArrowUp'||K==='ArrowDown'||K==='Home'||K==='End'){
+    ev.preventDefault();
+    ev.stopPropagation();
+    var n=(K==='ArrowUp')?k-1:(K==='ArrowDown')?k+1:(K==='Home')?0:t.length-1;
+    n=(n+t.length)%t.length;
+    try{t[n].click()}catch(x){}
+    paint();
+    focusTab(n);
+    return;
+  }
+  if(K===' '||K==='Enter'){
+    ev.preventDefault();
+    ev.stopPropagation();
+    try{e.click()}catch(x){}
+    paint();
+    focusTab(k);
+  }
+}
+function paint(){
+  try{
+    style();
+    var s=strip();
+    if(!s)return;
+    if(s.getAttribute('role')!=='tablist')s.setAttribute('role','tablist');
+    var gl=en()?'Product images':'صور المنتج';
+    if(s.getAttribute('aria-label')!==gl)s.setAttribute('aria-label',gl);
+    var t=tabs(),c=idx(),N=t.length;
+    t.forEach(function(e,k){
+      if(e.getAttribute('role')!=='tab')e.setAttribute('role','tab');
+      var on=(k===c);
+      var sel=on?'true':'false';
+      if(e.getAttribute('aria-selected')!==sel)e.setAttribute('aria-selected',sel);
+      var ti=on?'0':'-1';
+      if(e.getAttribute('tabindex')!==ti)e.setAttribute('tabindex',ti);
+      var nm=en()?('Image '+(k+1)+' of '+N):('الصورة '+(k+1)+' من '+N);
+      if(e.getAttribute('aria-label')!==nm)e.setAttribute('aria-label',nm);
+      if(!e.__rq89bk){e.__rq89bk=1;e.addEventListener('keydown',key)}
+    });
+  }catch(e){}
+}
+var q=0;
+function kick(){if(q)return;q=1;setTimeout(function(){q=0;paint()},50)}
+try{
+  new MutationObserver(kick).observe(document.documentElement,{childList:true,subtree:true,attributes:true,attributeFilter:['lang','dir','class']});
+  document.addEventListener('click',function(){setTimeout(paint,60)},true);
+  document.addEventListener('DOMContentLoaded',paint);
+}catch(e){}
+paint();
+})();
+</script>
 </body></html>
 
