@@ -4989,5 +4989,19 @@ try{
 }catch(e){}
 })();
 </script>
+<script>
+/* feat-round97: the related-products pager inside the product dialog reads "2 / 4" in Arabic too. It was
+   "4 / 2" because the page writes the counter as one plain "2 / 4" string inside an RTL dialog, so the bidi
+   algorithm laid the two numbers out right-to-left. This isolates the counter and gives it a left-to-right
+   direction, which is how a page counter reads in both languages. */
+(function(){
+'use strict';
+window.__rq97=true;
+var CSS='#rqPN>span{direction:ltr;unicode-bidi:isolate}';
+function add(){if(document.getElementById('rq97css'))return;var st=document.createElement('style');st.id='rq97css';st.textContent=CSS;(document.head||document.documentElement).appendChild(st);}
+add();
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',add);
+})();
+</script>
 </body></html>
 
