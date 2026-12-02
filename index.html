@@ -5140,5 +5140,56 @@ btns().forEach(function(d){if(!d.hasAttribute('aria-expanded'))d.setAttribute('a
 kick();
 })();
 </script>
+<script>
+/* feat-round102: the recent-searches row under the shop search box is a named group, and its clear button says
+   what it clears. The row is a visible label ("بحثك الأخير:" / "Recent:") followed by one button per remembered
+   search and a "مسح" button, all in a plain div - so a screen reader reads a label and a run of loose buttons, and
+   "مسح" on its own says nothing about what it clears. This groups the row, points the group at its own visible
+   label, and names the clear button. Nothing about what the row does changes. */
+(function(){
+'use strict';
+window.__rq102=true;
+function en(){
+  var l=document.documentElement.lang||'';
+  if(!l){try{l=localStorage.rq_l||'ar'}catch(e){l='ar'}}
+  return String(l).slice(0,2)==='en';
+}
+function paint(){
+  try{
+    var h=document.getElementById('sqh');
+    if(!h)return;
+    if(h.getAttribute('role')!=='group')h.setAttribute('role','group');
+    var lb=h.querySelector('span.m');
+    if(lb){
+      if(!lb.id)lb.id='rq102lbl';
+      if(h.getAttribute('aria-labelledby')!==lb.id)h.setAttribute('aria-labelledby',lb.id);
+      if(h.hasAttribute('aria-label'))h.removeAttribute('aria-label');
+    }else{
+      var l=en()?'Recent searches':'بحثك الأخير';
+      if(h.getAttribute('aria-label')!==l)h.setAttribute('aria-label',l);
+    }
+    var clear=en()?'Clear recent searches':'امسح بحثك الأخير';
+    [].slice.call(h.querySelectorAll('button')).forEach(function(b){
+      if(b.classList&&b.classList.contains('chip'))return;
+      if(b.getAttribute('aria-label')!==clear)b.setAttribute('aria-label',clear);
+    });
+  }catch(e){}
+}
+var q=0;
+function kick(){if(q)return;q=1;setTimeout(function(){q=0;paint()},60)}
+try{
+  var h=document.getElementById('sqh');
+  if(h)new MutationObserver(kick).observe(h,{childList:true,subtree:true,attributes:true,attributeFilter:['class']});
+  new MutationObserver(function(){
+    var x=document.getElementById('sqh');
+    if(x&&!x.__rq102o){x.__rq102o=1;new MutationObserver(kick).observe(x,{childList:true,subtree:true,attributes:true,attributeFilter:['class']})}
+    kick();
+  }).observe(document.documentElement,{childList:true,subtree:true,attributes:true,attributeFilter:['lang','dir']});
+  document.addEventListener('DOMContentLoaded',kick);
+}catch(e){}
+kick();
+})();
+
+</script>
 </body></html>
 
