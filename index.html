@@ -4492,5 +4492,23 @@ try{new MutationObserver(kick).observe(document.body,{childList:true,subtree:tru
 style();
 })();
 </script>
+<script id="rq-r82">
+/* feat-round82: the category chip and the copy-name-and-price button inside the product dialog get a 44px
+   target instead of 37 and 34. */
+(function(){
+'use strict';
+window.__rq82=true;
+var CSS='#ovP .chip,#ovP .lk,#ovP button{min-height:44px;box-sizing:border-box}';
+function style(){
+  if(document.getElementById('sm-r82-css'))return;
+  var st=document.createElement('style');st.id='sm-r82-css';st.textContent=CSS;
+  (document.head||document.documentElement).appendChild(st);
+}
+var t=0;
+function kick(){if(t)return;t=setTimeout(function(){t=0;style()},50)}
+try{new MutationObserver(kick).observe(document.body,{childList:true,subtree:true});document.addEventListener('DOMContentLoaded',style)}catch(e){}
+style();
+})();
+</script>
 </body></html>
 
