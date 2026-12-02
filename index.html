@@ -4510,5 +4510,27 @@ try{new MutationObserver(kick).observe(document.body,{childList:true,subtree:tru
 style();
 })();
 </script>
+<script id="rq-r81">
+/* feat-round81: footer links, the footer contact address and the FAQ open/close-all buttons get a 44px
+   touch target instead of 20 to 39px, so they are reachable with a thumb. */
+(function(){
+'use strict';
+window.__rq81=true;
+var CSS=
+'nav a{display:inline-flex;align-items:center;min-height:44px;box-sizing:border-box}'+
+'a[href^="mailto:"]{display:inline-flex;align-items:center;min-height:44px;box-sizing:border-box}'+
+'button.btn{min-height:44px;box-sizing:border-box}'+
+'.fl a,.fl span{min-height:44px;display:inline-flex;align-items:center}';
+function style(){
+  if(document.getElementById('sm-r81-css'))return;
+  var st=document.createElement('style');st.id='sm-r81-css';st.textContent=CSS;
+  (document.head||document.documentElement).appendChild(st);
+}
+var t=0;
+function kick(){if(t)return;t=setTimeout(function(){t=0;style()},50)}
+try{new MutationObserver(kick).observe(document.body,{childList:true,subtree:true});document.addEventListener('DOMContentLoaded',style)}catch(e){}
+style();
+})();
+</script>
 </body></html>
 
