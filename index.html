@@ -4367,5 +4367,38 @@ try{
 scan();
 })();
 </script>
+<script id="rq-r78">
+/* feat-round78: when the cart drawer or a dialog closes, keyboard focus goes back to the control that opened
+   it instead of being left on a hidden panel. */
+(function(){
+'use strict';
+window.__rq78=true;
+var trig=null,focused=new WeakSet(),prev=new WeakMap();
+function isOv(el){return !!el&&(el.id==='dr'||(el.classList&&el.classList.contains('ov')))}
+function ovOf(el){var n=el,d=0;while(n&&d<20){if(isOv(n))return n;n=n.parentElement;d++}return null}
+try{
+  document.addEventListener('click',function(e){
+    var t=e.target&&e.target.closest?e.target.closest('button,a,[role=button]'):null;
+    if(t&&!ovOf(t))trig=t;
+  },true);
+  document.addEventListener('focusin',function(e){
+    var o=ovOf(e.target);
+    if(o&&o.classList.contains('on'))focused.add(o);
+  },true);
+  new MutationObserver(function(ms){
+    for(var i=0;i<ms.length;i++){
+      var el=ms[i].target;
+      if(!isOv(el))continue;
+      var now=el.classList.contains('on'),was=prev.get(el);
+      prev.set(el,now);
+      if(was===true&&now===false&&focused.has(el)){
+        focused.delete(el);
+        if(trig&&document.contains(trig)&&trig.focus){try{trig.focus()}catch(e){}}
+      }
+    }
+  }).observe(document.body,{attributes:true,attributeFilter:['class'],subtree:true});
+}catch(e){}
+})();
+</script>
 </body></html>
 
