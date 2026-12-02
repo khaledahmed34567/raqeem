@@ -5191,5 +5191,80 @@ kick();
 })();
 
 </script>
+<script>
+/* feat-round103: the header nav takes keyboard focus with it to the section it opens, and shows where it went.
+   The nav items are buttons that scroll the page to a section (go("shop") -> #shop.scrollIntoView), so after a
+   keyboard or screen-reader user activates one, focus stays up in the header: the page has moved, the reader has
+   not, and Tab starts again from the top of the document. This makes the section's own heading the place focus
+   lands, so the section name is announced and Tab continues inside the section. The heading is a full-width
+   block, so the focus ring is drawn around the words themselves, in the accent colour the nav items already use for their own
+   focus ring, sized to the heading's text instead of the page. The scroll is unchanged and nothing moves for a call that no one asked for (page load, scripts). */
+(function(){
+'use strict';
+window.__rq103=true;
+var css='[data-rq103]:focus-visible{outline:2px solid var(--o);outline-offset:11px;border-radius:9px;width:max-content;max-width:100%;margin-inline:auto}[data-rq103][data-rq103align=start]:focus-visible{margin-inline:0}';
+function style(){
+  try{
+    if(document.getElementById('rq103s'))return;
+    var s=document.createElement('style');s.id='rq103s';s.textContent=css;
+    (document.head||document.documentElement).appendChild(s);
+  }catch(e){}
+}
+style();
+var intent=0;
+try{
+  document.addEventListener('click',function(e){
+    var t=e.target&&e.target.closest?e.target.closest('a,button,[onclick]'):null;
+    if(t)intent=Date.now();
+  },true);
+  document.addEventListener('keydown',function(e){
+    var k=e.key;
+    if(k==='Enter'||k===' '||k==='Spacebar')intent=Date.now();
+  },true);
+}catch(e){}
+function landing(id){
+  var s=document.getElementById(id);
+  if(!s)return null;
+  var h=s.querySelector('h1,h2,h3');
+  var e=h||s;
+  try{
+    if(!e.id)e.id='rq103-'+id;
+    if(!e.hasAttribute('tabindex'))e.setAttribute('tabindex','-1');
+    if(!e.hasAttribute('data-rq103')){
+      e.setAttribute('data-rq103','');
+      var al=getComputedStyle(e).textAlign;
+      if(al&&al!=='center')e.setAttribute('data-rq103align','start');
+    }
+    style();
+  }catch(x){}
+  return e;
+}
+function wrap(){
+  var o=window.go;
+  if(typeof o!=='function'||o.__rq103)return;
+  var w=function(id){
+    var r=o.apply(this,arguments);
+    try{
+      if(Date.now()-intent<1500){
+        intent=0;
+        var e=landing(id);
+        if(e&&document.activeElement!==e){
+          try{e.focus({preventScroll:true})}catch(x){e.focus()}
+        }
+      }
+    }catch(x){}
+    return r;
+  };
+  w.__rq103=1;
+  window.go=w;
+}
+wrap();
+if(!(window.go&&window.go.__rq103)){
+  try{document.addEventListener('DOMContentLoaded',wrap)}catch(e){}
+  setTimeout(wrap,1200);setTimeout(wrap,3000);
+}
+})();
+
+</script>
 </body></html>
 
