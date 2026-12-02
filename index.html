@@ -5003,5 +5003,92 @@ add();
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',add);
 })();
 </script>
+<script>
+/* feat-round99: the shop filter chips are a labelled group. The row is eight buttons, seven of them filters and
+   one of them the "all" reset, and until now a screen reader met them as eight loose buttons with no idea what
+   they belong to or that they are a set. This gives #chips role="group" and a name in the page's language, and
+   keeps the name right when the language changes. Nothing about the chips themselves changes: they keep their
+   aria-pressed state and their behaviour. */
+(function(){
+'use strict';
+window.__rq99=true;
+function en(){
+  var l=document.documentElement.lang||'';
+  if(!l){try{l=localStorage.rq_l||'ar'}catch(e){l='ar'}}
+  return String(l).slice(0,2)==='en';
+}
+function paint(){
+  try{
+    var c=document.getElementById('chips');
+    if(!c)return;
+    if(c.getAttribute('role')!=='group')c.setAttribute('role','group');
+    var l=en()?'Product filters':'تصفية المنتجات';
+    if(c.getAttribute('aria-label')!==l)c.setAttribute('aria-label',l);
+  }catch(e){}
+}
+var q=0;
+function kick(){if(q)return;q=1;setTimeout(function(){q=0;paint()},50)}
+try{
+  new MutationObserver(kick).observe(document.documentElement,{childList:true,subtree:true,attributes:true,attributeFilter:['lang','dir','class']});
+  document.addEventListener('DOMContentLoaded',paint);
+}catch(e){}
+paint();
+})();
+</script>
+<script>
+/* feat-round100: the product grid is a real list. Each card is a button (r172), and a button cannot also be a
+   list item, so the grid itself is role="list" and every card is wrapped in a role="listitem" that uses
+   display:contents - the wrapper takes part in the accessibility tree but not in the CSS grid, so the layout is
+   untouched. A screen reader now says "list, 4 items" and "1 of 4" while moving through the products. The
+   wrapper is re-applied whenever the grid repaints, and the list role is removed when the grid shows no
+   products, so the empty state is never announced as an empty list. */
+(function(){
+'use strict';
+window.__rq100=true;
+function en(){
+  var l=document.documentElement.lang||'';
+  if(!l){try{l=localStorage.rq_l||'ar'}catch(e){l='ar'}}
+  return String(l).slice(0,2)==='en';
+}
+function wrapAll(){
+  try{
+    var g=document.getElementById('grid');
+    if(!g)return;
+    /* wrappers left behind by a card that the page removed without repainting the grid */
+    [].slice.call(g.children).forEach(function(el){
+      if(el.classList&&el.classList.contains('rqli')&&!el.querySelector('.card'))el.remove();
+    });
+    [].slice.call(g.children).forEach(function(el){
+      if(!el.classList||!el.classList.contains('card'))return;
+      if(el.parentNode!==g)return;
+      var w=document.createElement('div');
+      w.className='rqli';
+      w.setAttribute('role','listitem');
+      w.style.display='contents';
+      g.insertBefore(w,el);
+      w.appendChild(el);
+    });
+    var has=!!g.querySelector(':scope > .rqli');
+    if(has){
+      if(g.getAttribute('role')!=='list')g.setAttribute('role','list');
+      var l=en()?'Product results':'نتائج المنتجات';
+      if(g.getAttribute('aria-label')!==l)g.setAttribute('aria-label',l);
+    }else{
+      if(g.hasAttribute('role'))g.removeAttribute('role');
+      if(g.hasAttribute('aria-label'))g.removeAttribute('aria-label');
+    }
+  }catch(e){}
+}
+var q=0;
+function kick(){if(q)return;q=1;setTimeout(function(){q=0;wrapAll()},40)}
+try{
+  var g=document.getElementById('grid');
+  if(g)new MutationObserver(kick).observe(g,{childList:true,subtree:true});
+  new MutationObserver(kick).observe(document.documentElement,{attributes:true,attributeFilter:['lang','dir']});
+  document.addEventListener('DOMContentLoaded',wrapAll);
+}catch(e){}
+wrapAll();
+})();
+</script>
 </body></html>
 
