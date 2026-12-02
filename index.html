@@ -5003,5 +5003,113 @@ add();
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',add);
 })();
 </script>
+<script>
+/* feat-round98: the shop grid keeps keyboard focus when it re-renders. Filtering, sorting, a price change or a
+   heart/add press rebuilds #chips, the sort options and #grid with innerHTML, which destroyed the control that
+   had focus and dropped focus to the page body. This remembers what had focus by identity before the page's own
+   shop() runs and puts focus back on the equivalent control afterwards: the same chip, the sort select, the
+   price field, the same product card or the same button inside it. If that product is gone from the results,
+   focus goes to the first card, or to "مسح الفلاتر" when nothing matched. Nothing about filtering or sorting changes. */
+(function(){
+'use strict';
+window.__rq98=true;
+function el(i){return document.getElementById(i)}
+function pidOf(card){
+  var m=/showP\('([^']+)'\)/.exec(card.getAttribute('onclick')||'');
+  return m?m[1]:'';
+}
+var kb=false;
+try{
+  document.addEventListener('keydown',function(){kb=true},true);
+  document.addEventListener('pointerdown',function(){kb=false},true);
+  document.addEventListener('mousedown',function(){kb=false},true);
+}catch(e){}
+function keyOf(a){
+  if(!a||a===document.body||a===document.documentElement)return null;
+  if(a.id==='qsort')return {t:'sort'};
+  if(a.id==='qs'||a.id==='pmin'||a.id==='pmax'){
+    var sel=null;
+    try{if(typeof a.selectionStart==='number')sel={s:a.selectionStart,e:a.selectionEnd}}catch(x){}
+    return {t:'input',id:a.id,sel:sel};
+  }
+  var chips=el('chips');
+  if(chips&&chips.contains(a)){
+    var k=[].slice.call(chips.children).indexOf(a);
+    if(k>=0)return {t:'chip',i:k};
+  }
+  var card=a.closest?a.closest('#grid .card'):null;
+  if(card){
+    var b=a.closest('button');
+    return {t:'card',pid:pidOf(card),btn:b?(String(b.className).split(' ')[0]||''):''};
+  }
+  return null;
+}
+function findCard(pid){
+  var g=el('grid');
+  if(!g)return null;
+  var cs=[].slice.call(g.querySelectorAll('.card:not(.sk)'));
+  for(var i=0;i<cs.length;i++){if(pidOf(cs[i])===pid)return cs[i]}
+  return null;
+}
+function restore(k){
+  try{
+    try{if(window.__rq98dbg)window.__rq98dbg.push('restore '+JSON.stringify(k))}catch(e){}
+    try{if(window.__rq98dbg)window.__rq98dbg.push('restore '+JSON.stringify(k))}catch(e){}
+    if(k.t==='sort'){var s=el('qsort');if(s&&document.activeElement!==s)s.focus();return}
+    if(k.t==='input'){
+      var f=el(k.id);
+      if(f){
+        if(document.activeElement!==f)f.focus();
+        if(k.sel){try{f.setSelectionRange(k.sel.s,k.sel.e)}catch(x){}}
+      }
+      return;
+    }
+    if(k.t==='chip'){var c=document.querySelectorAll('#chips .chip')[k.i];if(c)c.focus();return}
+    if(k.t==='card'){
+      var card=findCard(k.pid);
+      if(card){
+        var target=card;
+        if(k.btn){var b=card.querySelector('button.'+k.btn);if(b)target=b}
+        target.focus();
+        return;
+      }
+      try{if(window.__rq98dbg)window.__rq98dbg.push('fallback pid='+k.pid+' found=none')}catch(e){}
+      var g=el('grid');
+      var first=g?g.querySelector('.card:not(.sk)'):null;
+      if(first){first.focus();try{if(window.__rq98dbg)window.__rq98dbg.push('focused first card')}catch(e){}return}
+      var eb=g?g.querySelector('.empty button'):null;
+      try{if(window.__rq98dbg)window.__rq98dbg.push('empty btn='+!!eb)}catch(e){}
+      if(eb){eb.focus();try{if(window.__rq98dbg)window.__rq98dbg.push('focused empty='+(document.activeElement===eb))}catch(e){}}
+    }
+  }catch(e){}
+}
+try{
+  function wrap(name){
+    var f=window[name];
+    if(typeof f!=='function'||f.__rq98)return;
+    var g=function(){
+      if(!kb)return f.apply(this,arguments);
+      var k=keyOf(document.activeElement);
+      try{if(window.__rq98dbg)window.__rq98dbg.push('call kb='+kb+' k='+JSON.stringify(k))}catch(e){}
+      var r=f.apply(this,arguments);
+      if(k){
+        setTimeout(function(){restore(k)},0);
+        setTimeout(function(){if(document.activeElement===document.body)restore(k)},90);
+      }
+      return r;
+    };
+    g.__rq98=1;
+    try{window[name]=g}catch(e){}
+  }
+  function install(){
+    ['setQ','setSort','setCat','togO','togF','togA','togB','setPR','clr','togW','qadd'].forEach(wrap);
+  }
+  install();
+  [0,120,400,900,1800,3000].forEach(function(ms){setTimeout(install,ms)});
+  document.addEventListener('DOMContentLoaded',install);
+  window.addEventListener('load',install);
+}catch(e){}
+})();
+</script>
 </body></html>
 
