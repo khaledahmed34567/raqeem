@@ -4866,5 +4866,63 @@ try{
 style();
 })();
 </script>
+<script>
+/* feat-round95: closing an overlay no longer drops keyboard focus on the body when the control that opened it
+   was itself inside another overlay that closed with it. It remembers the last clicks, and on an overlay close
+   walks back to the most recent remembered control that is still visible - the cart button in the header when
+   the drawer and the account dialog both close. Round 78's behaviour for openers outside an overlay is left
+   exactly as it is: if focus is already on a visible control when this runs, this does nothing. */
+(function(){
+'use strict';
+window.__rq95=true;
+var hist=[];
+function vis(el){
+  if(!el||el===document.body||!document.contains(el))return false;
+  try{
+    if(el.offsetParent!==null)return true;
+    var r=el.getBoundingClientRect();
+    return r.width>0&&r.height>0&&getComputedStyle(el).visibility!=='hidden';
+  }catch(e){return false}
+}
+function focus(el){
+  if(!el)return false;
+  try{el.focus({preventScroll:true})}catch(e){try{el.focus()}catch(x){return false}}
+  return document.activeElement===el;
+}
+function fallback(){
+  var b=document.querySelector('header button[onclick="openC()"]');
+  if(vis(b))return b;
+  var c=document.getElementById('cbar');
+  if(vis(c))return c;
+  var a=document.querySelector('header button,header a[href]');
+  return vis(a)?a:null;
+}
+function restore(){
+  var ae=document.activeElement;
+  if(vis(ae))return;
+  for(var i=hist.length-1;i>=0;i--){if(vis(hist[i])&&focus(hist[i]))return}
+  focus(fallback());
+}
+document.addEventListener('click',function(e){
+  var t=e.target&&e.target.closest?e.target.closest('button,a,[role=button]'):null;
+  if(!t)return;
+  hist.push(t);
+  if(hist.length>6)hist.shift();
+},true);
+try{
+  new MutationObserver(function(ms){
+    for(var i=0;i<ms.length;i++){
+      var el=ms[i].target;
+      if(!el||!el.classList)continue;
+      if(el.id!=='dr'&&!el.classList.contains('ov'))continue;
+      var now=el.classList.contains('on');
+      var was=el.__rq95on;
+      el.__rq95on=now;
+      if(was===true&&now===false)setTimeout(restore,0);
+    }
+  }).observe(document.body,{attributes:true,attributeFilter:['class'],subtree:true});
+}catch(e){}
+})();
+</script>
 </body></html>
 
