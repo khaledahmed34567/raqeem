@@ -4474,5 +4474,23 @@ try{
 }catch(e){}
 })();
 </script>
+<script id="rq-r80">
+/* feat-round80: the cart drawer's close button reaches the same 44px target as every other close button.
+   The page pins it with .dr .x{width:42px!important}, so this rule has to out-specify that one. */
+(function(){
+'use strict';
+window.__rq80=true;
+var CSS='#dr button.x{width:44px!important;height:44px!important;min-width:44px!important;min-height:44px!important}';
+function style(){
+  if(document.getElementById('sm-r80-css'))return;
+  var st=document.createElement('style');st.id='sm-r80-css';st.textContent=CSS;
+  (document.head||document.documentElement).appendChild(st);
+}
+var t=0;
+function kick(){if(t)return;t=setTimeout(function(){t=0;style()},50)}
+try{new MutationObserver(kick).observe(document.body,{childList:true,subtree:true});document.addEventListener('DOMContentLoaded',style)}catch(e){}
+style();
+})();
+</script>
 </body></html>
 
