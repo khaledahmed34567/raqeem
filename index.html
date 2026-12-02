@@ -4845,5 +4845,26 @@ try{
 boot();
 })();
 </script>
+<script>
+/* feat-round94: the two small print/export buttons in the cart drawer reach a 44px height instead of 43 -
+   "انسخ السلة كنص" and "اطبع عرض سعر". Widths and everything else are unchanged. */
+(function(){
+'use strict';
+window.__rq94=true;
+var CSS='#rqcpt,#rqprt{min-height:44px;box-sizing:border-box}';
+function style(){
+  if(document.getElementById('sm-r94-css'))return;
+  var st=document.createElement('style');st.id='sm-r94-css';st.textContent=CSS;
+  (document.head||document.documentElement).appendChild(st);
+}
+var q=0;
+function kick(){if(q)return;q=1;setTimeout(function(){q=0;style()},60)}
+try{
+  new MutationObserver(kick).observe(document.body,{childList:true,subtree:true});
+  document.addEventListener('DOMContentLoaded',style);
+}catch(e){}
+style();
+})();
+</script>
 </body></html>
 
