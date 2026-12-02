@@ -4255,5 +4255,40 @@ try{
 scan();
 })();
 </script>
+<script id="rq-r74">
+/* feat-round74: the wishlist heart on every product card says what it does, in the page language, reports
+   whether the item is already saved, and gets a 44px target instead of 36. */
+(function(){
+'use strict';
+window.__rq74=true;
+function isEN(){var h=(document.documentElement.getAttribute('lang')||'').toLowerCase();if(h)return h.indexOf('en')===0;try{return (localStorage.rq_l||'ar').indexOf('en')===0}catch(e){return false}}
+var CSS='.hrt{width:44px!important;height:44px!important}';
+function style(){
+  if(document.getElementById('sm-r74-css'))return;
+  var st=document.createElement('style');st.id='sm-r74-css';st.textContent=CSS;
+  (document.head||document.documentElement).appendChild(st);
+}
+function scan(){
+  try{style()}catch(e){}
+  var en=isEN();
+  var bs=document.querySelectorAll('.hrt');
+  for(var i=0;i<bs.length;i++){
+    var b=bs[i],on=b.classList.contains('on');
+    var v=on?(en?'Remove from wishlist':'إزالة من المفضلة'):(en?'Add to wishlist':'إضافة للمفضلة');
+    if(b.getAttribute('aria-label')!==v)b.setAttribute('aria-label',v);
+    var p=on?'true':'false';
+    if(b.getAttribute('aria-pressed')!==p)b.setAttribute('aria-pressed',p);
+  }
+}
+var t=0;
+function kick(){if(t)return;t=setTimeout(function(){t=0;scan()},60)}
+try{
+  new MutationObserver(kick).observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:['class','lang','dir']});
+  document.addEventListener('DOMContentLoaded',scan);
+  document.addEventListener('click',function(){setTimeout(scan,40)},true);
+}catch(e){}
+scan();
+})();
+</script>
 </body></html>
 
