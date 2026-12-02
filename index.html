@@ -4290,5 +4290,35 @@ try{
 scan();
 })();
 </script>
+<script id="rq-r75">
+/* feat-round75: every modal close button is named in the page language instead of a bare "close", and its
+   target grows to 44x44 without changing how it looks. */
+(function(){
+'use strict';
+window.__rq75=true;
+function isEN(){var h=(document.documentElement.getAttribute('lang')||'').toLowerCase();if(h)return h.indexOf('en')===0;try{return (localStorage.rq_l||'ar').indexOf('en')===0}catch(e){return false}}
+var CSS='button.x,button[aria-label="close"],button[aria-label="Close"],button[aria-label="إغلاق"]{min-width:44px;min-height:44px;display:inline-flex;align-items:center;justify-content:center;box-sizing:border-box}';
+function style(){
+  if(document.getElementById('sm-r75-css'))return;
+  var st=document.createElement('style');st.id='sm-r75-css';st.textContent=CSS;
+  (document.head||document.documentElement).appendChild(st);
+}
+function scan(){
+  try{style()}catch(e){}
+  var en=isEN(),v=en?'Close':'إغلاق';
+  var bs=document.querySelectorAll('button[aria-label="close"],button[aria-label="Close"],button[aria-label="إغلاق"]');
+  for(var i=0;i<bs.length;i++){
+    if(bs[i].getAttribute('aria-label')!==v)bs[i].setAttribute('aria-label',v);
+  }
+}
+var t=0;
+function kick(){if(t)return;t=setTimeout(function(){t=0;scan()},60)}
+try{
+  new MutationObserver(kick).observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:['class','lang','dir']});
+  document.addEventListener('DOMContentLoaded',scan);
+}catch(e){}
+scan();
+})();
+</script>
 </body></html>
 
