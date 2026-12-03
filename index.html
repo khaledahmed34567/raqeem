@@ -5418,5 +5418,30 @@ try{
 })();
 
 </script>
+<!-- rq-pack-dec3: toast under the cart drawer + assistant language resync (added block) -->
+<script>
+/* rq-pack-dec3 - one added block; nothing above or below this block was changed */
+(function(){
+  try{
+    var st=document.createElement("style");
+    st.id="rqPackDec3Css";
+    st.textContent="#dr.on~#rqUndo{z-index:70!important}";
+    document.head.appendChild(st);
+  }catch(e){}
+  function paint(){
+    var ar=(document.documentElement.getAttribute("lang")||"").toLowerCase().indexOf("ar")===0;
+    var b=document.getElementById("aiBtn"); if(b)b.textContent=ar?"اسأل مساعد التسوق":"Ask the shopping assistant";
+    var t=document.getElementById("aiT"); if(t)t.textContent=ar?"مساعد التسوق":"Shopping assistant";
+    var q=document.getElementById("aiQ"); if(q)q.placeholder=ar?"اكتب عايز ايه...":"What do you need...";
+    var s=document.querySelector("#aiF button"); if(s)s.textContent=ar?"إرسال":"Send";
+  }
+  try{ new MutationObserver(paint).observe(document.documentElement,{attributes:true,attributeFilter:["lang"]}); }catch(e){}
+  try{
+    var o=window.setLang;
+    if(typeof o==="function"&&!o.__rqDec3){ window.setLang=function(){var r=o.apply(this,arguments);setTimeout(paint,0);return r}; window.setLang.__rqDec3=1 }
+  }catch(e){}
+  if(document.readyState!=="loading"){setTimeout(paint,0)}else{document.addEventListener("DOMContentLoaded",paint)}
+})();
+</script>
 </body></html>
 
