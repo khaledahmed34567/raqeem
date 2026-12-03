@@ -5509,5 +5509,64 @@ try{
 }catch(e){if(window.console)window.console.warn("r226",e)}
 })();
 </script>
+
+<!-- r227: unavailable product link recovery -->
+<script>
+/*r227*/(function(){try{
+  if(document.getElementById("rqPLR"))return;
+  var m=/[?&]p=([^&#]+)/.exec(location.search||"");
+  if(!m)return;
+  var id=decodeURIComponent(m[1]||"");
+  if(!id)return;
+  var done=false,tries=0,box=null,txt=null,btn=null;
+  function isAr(){try{return (document.documentElement.getAttribute("lang")||"").toLowerCase().indexOf("ar")===0}catch(e){return false}}
+  function clearUrl(){try{var u=location.pathname+(location.hash||"");history.replaceState(null,"",u)}catch(e){}}
+  function label(){
+    if(!box)return;
+    var ar=isAr();
+    if(txt)txt.textContent=ar?"المنتج اللي فتحته مش متاح دلوقتي. تقدر تلاقي بديل في المتجر.":"The product you opened is not available right now. You may find an alternative in the store.";
+    if(btn)btn.textContent=ar?"شوف المتجر":"Browse the store";
+  }
+  function show(){
+    if(done)return;done=true;
+    var ov=document.getElementById("ovP");
+    if(ov&&ov.classList.contains("on"))return;
+    var grid=document.getElementById("grid");
+    if(!grid||!grid.parentNode)return;
+    box=document.createElement("div");
+    box.id="rqPLR";
+    box.setAttribute("role","status");
+    box.style.cssText="display:flex;align-items:center;gap:12px;flex-wrap:wrap;justify-content:space-between;background:var(--p);border:1px solid var(--l);border-radius:14px;padding:14px 16px;margin:0 0 16px";
+    txt=document.createElement("span");
+    txt.style.cssText="color:var(--t);font-size:.95rem;line-height:1.6;flex:1 1 240px";
+    btn=document.createElement("button");
+    btn.type="button";btn.className="btn";btn.style.flex="none";
+    var x=document.createElement("button");
+    x.type="button";x.className="x";x.id="rqPLRx";x.setAttribute("aria-label","close");
+    x.style.cssText="position:static;flex:none";
+    x.innerHTML='<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg>';
+    box.appendChild(txt);box.appendChild(btn);box.appendChild(x);
+    grid.parentNode.insertBefore(box,grid);
+    label();clearUrl();
+    btn.addEventListener("click",function(e){
+      e.preventDefault();
+      try{var s=document.getElementById("shop");if(s&&s.scrollIntoView){s.scrollIntoView({behavior:"smooth",block:"start"});box.remove()}else box.remove()}catch(y){box.remove()}
+    });
+    x.addEventListener("click",function(e){e.preventDefault();box.remove()});
+    try{new MutationObserver(label).observe(document.documentElement,{attributes:true,attributeFilter:["lang"]})}catch(e){}
+  }
+  function tick(){
+    if(done)return;
+    var ov=document.getElementById("ovP");
+    if(ov&&ov.classList.contains("on")){done=true;return}
+    tries++;
+    if(document.querySelectorAll("#grid .card").length>0){setTimeout(show,900);return}
+    if(tries>40){show();return}
+    setTimeout(tick,300);
+  }
+  if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",tick);else setTimeout(tick,300);
+}catch(e){if(window.console)window.console.warn("r227",e)}
+})();
+</script>
 </body></html>
 
