@@ -5726,5 +5726,188 @@ try{
 }catch(e){if(window.console)window.console.warn("r231",e)}
 })();
 </script>
+<script>
+/*r232*/(function(){try{
+  if(window.__r232)return;window.__r232=1;
+  var K="rq_cat_v1_",FAIL=false,saved=false,noted=false;
+  function ar(){try{return (document.documentElement.getAttribute("lang")||"").toLowerCase().indexOf("ar")===0}catch(e){return false}}
+  function real(){try{return document.querySelectorAll("#grid .card:not(.sk)").length}catch(e){return 0}}
+  function filtered(){
+    try{
+      var q=document.getElementById("qs");
+      if(q&&(q.value||"").trim())return true;
+      if(window.__rqFilt)return true;
+      var chips=document.querySelectorAll("#chips .on, #chips [aria-pressed=true]");
+      if(chips.length>1)return true;
+    }catch(e){}
+    return false;
+  }
+  function claim(){
+    try{
+      var g=document.getElementById("grid");
+      if(!g||!g.parentNode)return false;
+      var nodes=g.parentNode.querySelectorAll("p,div,h3,span");
+      for(var i=0;i<nodes.length;i++){
+        var t=(nodes[i].textContent||"").trim();
+        if(t&&/لا توجد منتجات|no matching products|no products/i.test(t))return true;
+      }
+    }catch(e){}
+    return false;
+  }
+  function ls(k,v){
+    try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch(e){}
+    return null;
+  }
+  var of=window.fetch;
+  if(typeof of==="function"&&!of.__r232){
+    var wf=function(u,o){
+      var p=of.apply(this,arguments);
+      try{
+        if(typeof u==="string"&&/firestore\.googleapis\.com/.test(u)){
+          p=p.then(function(r){if(!r||!r.ok)FAIL=true;return r},function(e){FAIL=true;throw e});
+        }
+      }catch(e){}
+      return p;
+    };
+    wf.__r232=1;window.fetch=wf;
+  }
+  function ago(ts){
+    var m=Math.round((Date.now()-ts)/60000);
+    if(m<2)return ar()?"دلوقتي":"just now";
+    if(m<60)return ar()?(m+" دقيقة"):(m+" minutes");
+    var h=Math.round(m/60);
+    if(h<24)return ar()?(h+" ساعة"):(h+" hours");
+    var d=Math.round(h/24);
+    return ar()?(d+" يوم"):(d+" days");
+  }
+  function note(ts){
+    if(noted)return;
+    try{
+      var g=document.getElementById("grid");
+      if(!g||!g.parentNode)return;
+      var w=document.createElement("div");
+      w.id="rqCatNote";
+      w.setAttribute("role","status");
+      w.style.cssText="color:var(--m);font-size:.85rem;line-height:1.7;margin:0 0 12px";
+      w.textContent=ar()
+        ?("دي منتجات محفوظة من آخر زيارة، فالأسعار والتوفر ممكن يكونوا اتغيروا. آخر تحديث: "+ago(ts)+".")
+        :("These products are saved from your last visit, so prices and stock may have changed. Last updated: "+ago(ts)+".");
+      g.parentNode.insertBefore(w,g);
+      noted=true;
+    }catch(e){}
+  }
+  function dropNote(){
+    if(!noted)return;
+    try{var o=document.getElementById("rqCatNote");if(o&&o.parentNode)o.parentNode.removeChild(o)}catch(e){}
+    noted=false;
+  }
+  function save(){
+    if(saved||filtered())return;
+    var g=document.getElementById("grid");
+    if(!g)return;
+    var n=real();
+    if(n<1)return;
+    var html=g.innerHTML;
+    if(!html||html.length>200000)return;
+    ls(K+(ar()?"ar":"en"),JSON.stringify({ts:Date.now(),n:n,html:html}));
+    saved=true;
+  }
+  function restore(){
+    if(real()>0)return false;
+    var g=document.getElementById("grid");
+    if(!g)return false;
+    var cur=ar()?"ar":"en",alt=cur==="ar"?"en":"ar";
+    var raw=ls(K+cur)||ls(K+alt);
+    if(!raw)return false;
+    var o;
+    try{o=JSON.parse(raw)}catch(e){return false}
+    if(!o||!o.html||!o.ts)return false;
+    try{g.innerHTML=o.html}catch(e){return false}
+    try{
+      var cs=g.querySelectorAll(".card");
+      for(var i=0;i<cs.length;i++){
+        cs[i].setAttribute("data-rq","cache");
+        try{cs[i].classList.remove("rv");cs[i].classList.add("in");cs[i].style.opacity="1";cs[i].style.transform="none"}catch(e){}
+      }
+    }catch(e){}
+    try{
+      var rc=document.getElementById("rcnt");
+      if(rc)rc.textContent=(o.n||0)+(ar()?" منتج":" products");
+    }catch(e){}
+    note(o.ts);
+    return true;
+  }
+
+  function liveHas(id){
+    try{
+      var ps=window.prods;
+      if(!ps||!ps.length)return false;
+      for(var i=0;i<ps.length;i++)if(ps[i]&&ps[i].id==id)return true;
+    }catch(e){}
+    return false;
+  }
+  function say(m){
+    try{
+      var T=document.getElementById("toast");
+      if(!T)return;
+      var d=document.createElement("div");
+      d.textContent=m;
+      T.innerHTML="";
+      T.appendChild(d);
+      setTimeout(function(){try{d.remove()}catch(e){}},3200);
+    }catch(e){}
+  }
+  try{
+    var g1=document.getElementById("grid");
+    if(g1&&!g1.__r232c){
+      g1.__r232c=1;
+      g1.addEventListener("click",function(ev){
+        try{
+          var el=ev.target;
+          var card=el&&el.closest?el.closest(".card[data-rq=cache]"):null;
+          if(!card)return;
+          var oc=card.getAttribute("onclick")||"";
+          var m=oc.match(/showP\('([^']+)'\)/);
+          var id=m?m[1]:"";
+          if(!id)return;
+          if(liveHas(id))return;
+          ev.preventDefault();ev.stopPropagation();
+          if(el.closest(".qa"))say(ar()?"مش قادرين نتأكد من السعر والتوفر دلوقتي، جرّب تاني بعد شوية.":"We cannot confirm the price and stock right now. Please try again in a moment.");
+          else say(ar()?"المنتج مش متاح دلوقتي، جرّب تاني بعد شوية.":"This product is not available right now. Please try again in a moment.");
+        }catch(e){}
+      },true);
+    }
+  }catch(e){}
+
+  function tick(){
+    try{
+      if(filtered()){dropNote();return}
+      var cached=0;
+      try{cached=document.querySelectorAll('#grid .card[data-rq="cache"]').length}catch(e){}
+      if(real()>0){
+        if(cached>0)return;
+        save();dropNote();return;
+      }
+      if(FAIL||(claim()&&!filtered()))restore();
+    }catch(e){}
+  }
+  try{if(navigator&&navigator.onLine===false)FAIL=true}catch(e){}
+  try{
+    var t=document.getElementById("toast");
+    if(t)new MutationObserver(function(){try{var x=(t.textContent||"");if(/Database error|RESOURCE_EXHAUSTED|quota/i.test(x)){FAIL=true;tick()}}catch(e){}}).observe(t,{childList:true,subtree:true,characterData:true});
+  }catch(e){}
+  try{
+    var g0=document.getElementById("grid");
+    if(g0&&window.MutationObserver){
+      var tm=null;
+      new MutationObserver(function(){if(tm)return;tm=setTimeout(function(){tm=null;tick()},80)}).observe(g0,{childList:true});
+    }
+  }catch(e){}
+  [800,1500,3000,5000,8000,11000].forEach(function(ms){setTimeout(tick,ms)});
+  var n=0,iv=setInterval(function(){n++;try{tick()}catch(e){}if(n>=28)clearInterval(iv)},2000);
+}catch(e){if(window.console)window.console.warn("r232",e)}
+})();
+
+</script>
 </body></html>
 
