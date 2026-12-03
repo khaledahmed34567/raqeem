@@ -186,7 +186,7 @@ input:-webkit-autofill:focus{box-shadow:0 0 0 1000px var(--in) inset,0 0 0 3px #
 <header><a class="logo" href="#" onclick="go('home');return false"><img class="lg" data-l alt="raqeem" draggable="false"></a>
 <nav><a data-i="home" onclick="go('home')"></a><a data-i="shop" onclick="go('shop')"></a><a data-i="track" onclick="openT()"></a><a data-i="faq" onclick="go('faq')"></a><a data-i="support" onclick="go('sup')"></a></nav>
 <button class="ic" onclick="setLang()" id="lg">EN</button><button class="ic" id="ua" onclick="openU()" aria-label="account"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/></svg></button><button class="ic" onclick="openC()" aria-label="cart"><svg viewBox="0 0 24 24"><path d="M3 4h2l2.5 11h10L20 7H6"/><circle cx="9" cy="20" r="1"/><circle cx="17" cy="20" r="1"/></svg><b id="cc">0</b></button></header>
-<div class="strip" id="strip"></div><div class="ix" id="ix"><div id="ixc" style="display:contents"></div><select id="cur" onchange="setCur(this.value)" aria-label="currency"><option value="EGP">EGP</option><option value="USD">USD ≈</option><option value="EUR">EUR ≈</option><option value="SAR">SAR ≈</option></select></div><!--/*r216*/--><main id="main"><section class="hero" id="home"><h1><span data-i="h1"></span><em style="font-style:normal" data-i="h2"></em></h1><p data-i="hp"></p><button class="btn" onclick="go('shop')" data-i="shopn"></button><div class="hv" id="hv"></div></section>
+<div class="strip" id="strip"></div><div class="ix" id="ix"><div id="ixc" style="display:contents"></div><select id="cur" onchange="setCur(this.value)" aria-label="currency"><option value="EGP">EGP</option><option value="USD">USD ≈</option><option value="EUR">EUR ≈</option><option value="SAR">SAR ≈</option></select></div><!--/*r225*/--><main id="main"><section class="hero" id="home"><h1><span data-i="h1"></span><em style="font-style:normal" data-i="h2"></em></h1><p data-i="hp"></p><button class="btn" onclick="go('shop')" data-i="shopn"></button><div class="hv" id="hv"></div></section>
 <div id="whc" style="display:none;padding:18px 5vw 0"><div class="box" style="margin:0;max-width:none;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap"><b id="wht"></b><button class="btn" id="whb" onclick="openWH()"></button></div></div><section class="sec" id="shop"><h2 data-i="shop"></h2><div class="tbar"><input id="qs" type="search" oninput="setQ(this.value)" autocomplete="off"><select id="qsort" onchange="setSort(this.value)"></select></div><div class="tbar pbar"><input id="pmin" type="number" inputmode="numeric" min="0" oninput="setPR()" autocomplete="off"><input id="pmax" type="number" inputmode="numeric" min="0" oninput="setPR()" autocomplete="off"><span id="rcnt" class="rcnt"></span></div><div class="rs" id="rsr"></div><div class="chips" id="chips"></div><div class="grid" id="grid"><div class="card sk"></div><div class="card sk"></div><div class="card sk"></div><div class="card sk"></div><div class="card sk"></div><div class="card sk"></div></div><div class="rvw" id="rvw"></div><div class="rvw" id="rec"></div></section>
 <section class="sec" id="faq"><h2 data-i="faq"></h2><div id="fq"></div></section>
 <section class="sec" id="sup"><h2 data-i="support"></h2><div class="supw"><div class="box" style="margin:0;max-width:none"><input id="s1" data-p="name"><input id="s2" data-p="phone"><input id="s3" data-p="email" type="email"><textarea id="s4" rows="4" data-p="msg"></textarea><div class="row"><button class="btn" onclick="sendS()" data-i="send"></button><button class="btn g" id="rpb" style="display:none" onclick="openRP()"></button><button class="btn g" id="shb" onclick="openSH()"></button></div></div><div class="supi" id="supi"></div></div></section>
@@ -5441,6 +5441,72 @@ try{
     if(typeof o==="function"&&!o.__rqDec3){ window.setLang=function(){var r=o.apply(this,arguments);setTimeout(paint,0);return r}; window.setLang.__rqDec3=1 }
   }catch(e){}
   if(document.readyState!=="loading"){setTimeout(paint,0)}else{document.addEventListener("DOMContentLoaded",paint)}
+})();
+</script>
+
+<!-- r226: keyboard shortcuts panel (press ?) -->
+<script>
+/*r226*/(function(){try{
+  if(document.getElementById("rqKS"))return;
+  var st=document.createElement("style");
+  st.id="rqKScss";
+  st.textContent="#rqKS .box{max-width:520px}#rqKS h2{font-size:1.15rem;margin:0 0 4px;color:var(--t)}#rqKS .ksp{color:var(--m);font-size:.85rem;margin:0 0 14px}#rqKS .krow{display:flex;align-items:center;gap:12px;padding:9px 0;border-top:1px solid var(--l)}#rqKS .krow:first-of-type{border-top:0}#rqKS kbd{flex:0 0 auto;min-width:46px;text-align:center;font:600 .82rem/1.7 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;background:var(--bg);border:1px solid var(--l);border-bottom-width:2px;border-radius:8px;padding:2px 8px;color:var(--t);direction:ltr;unicode-bidi:isolate}#rqKS .kd{color:var(--t);font-size:.95rem;line-height:1.5}";
+  document.head.appendChild(st);
+  var ROWS=[
+    ["C",{ar:"افتح السلة",en:"Open the cart"}],
+    ["/",{ar:"ابحث في المتجر",en:"Search the store"}],
+    ["F",{ar:"أضف المنتج للمفضلة، داخل نافذة المنتج",en:"Save the product as a favorite, inside a product window"}],
+    ["\u2190 \u2192",{ar:"تنقّل بين صور المنتج",en:"Move between product photos"}],
+    ["Esc",{ar:"أغلق أعلى نافذة مفتوحة",en:"Close the top open window"}],
+    ["?",{ar:"هذه القائمة",en:"This list"}]
+  ];
+  function isAr(){try{return (document.documentElement.getAttribute("lang")||"").toLowerCase().indexOf("ar")===0}catch(e){return false}}
+  var ov=document.createElement("div");
+  ov.className="ov";ov.id="rqKS";
+  ov.setAttribute("role","dialog");ov.setAttribute("aria-modal","true");ov.setAttribute("aria-labelledby","rqKSt");
+  ov.innerHTML='<div class="box" id="rqKSb"><button class="x" id="rqKSx" aria-label="close"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg></button><div id="rqKSh" style="margin-top:26px"></div></div>';
+  document.body.appendChild(ov);
+  function build(){
+    var ar=isAr(),h='';
+    h+='<h2 id="rqKSt">'+(ar?"اختصارات الكيبورد":"Keyboard shortcuts")+'</h2>';
+    h+='<p class="ksp">'+(ar?"على الكمبيوتر":"On a computer")+'</p>';
+    for(var i=0;i<ROWS.length;i++)h+='<div class="krow"><kbd>'+ROWS[i][0]+'</kbd><span class="kd">'+(ar?ROWS[i][1].ar:ROWS[i][1].en)+'</span></div>';
+    document.getElementById("rqKSh").innerHTML=h;
+  }
+  function shut(){
+    try{if(typeof window.cl==="function")window.cl("rqKS");else ov.classList.remove("on")}catch(e){ov.classList.remove("on")}
+  }
+  document.getElementById("rqKSx").addEventListener("click",function(e){e.preventDefault();shut()});
+  ov.addEventListener("click",function(e){if(e.target===ov)shut()});
+  function busy(){
+    try{
+      if(document.querySelector(".ov.on"))return true;
+      if(document.querySelector("#dr.on"))return true;
+      if(document.querySelector("#aiO.on"))return true;
+      if(document.querySelector("#zm.on"))return true;
+    }catch(e){}
+    return false;
+  }
+  document.addEventListener("keydown",function(e){try{
+    if(e.ctrlKey||e.metaKey||e.altKey||e.isComposing)return;
+    var t=e.target||{},tag=(t.tagName||"").toUpperCase();
+    if(tag==="INPUT"||tag==="TEXTAREA"||tag==="SELECT"||t.isContentEditable)return;
+    var hit=(e.key==="?"||e.key==="\u061F"||(e.code==="Slash"&&e.shiftKey));
+    if(!hit)return;
+    if(ov.classList.contains("on"))return;
+    if(busy())return;
+    e.preventDefault();
+    build();
+    ov._ret=document.activeElement;
+    ov.classList.add("on");
+    var x=document.getElementById("rqKSx");
+    if(x&&x.focus){try{x.focus({preventScroll:true})}catch(y){try{x.focus()}catch(z){}}}
+  }catch(x){}},false);
+  try{
+    var mo=new MutationObserver(function(){try{if(ov.classList.contains("on"))build()}catch(e){}});
+    mo.observe(document.documentElement,{attributes:true,attributeFilter:["lang"]});
+  }catch(e){}
+}catch(e){if(window.console)window.console.warn("r226",e)}
 })();
 </script>
 </body></html>
