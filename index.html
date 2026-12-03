@@ -5568,5 +5568,70 @@ try{
 }catch(e){if(window.console)window.console.warn("r227",e)}
 })();
 </script>
+
+<!-- r228: retry queue for the post-order worker calls (stock + order email) -->
+<script>
+/*r228*/(function(){try{
+  var K="rq_sync",MAX=20,GAP=45000;
+  function rd(){try{var a=JSON.parse(localStorage[K]||"[]");return Array.isArray(a)?a:[]}catch(e){return[]}}
+  function wr(a){try{localStorage[K]=JSON.stringify(a)}catch(e){}}
+  function same(i,u,b){return i&&i.u===u&&i.b===b}
+  function add(u,b){
+    try{
+      if(!u||!/\/stock$|\/order-mail$/.test(u))return;
+      var a=rd(),t=0;
+      for(var i=0;i<a.length;i++){if(same(a[i],u,b)){a[i].at=Date.now();a[i].n=(a[i].n||1)+1;t=1;break}}
+      if(!t)a.push({u:u,b:b||"",at:Date.now(),n:1});
+      wr(a);
+    }catch(e){}
+  }
+  function drop(u,b){
+    try{var a=rd(),o=[];for(var i=0;i<a.length;i++){if(!same(a[i],u,b))o.push(a[i])}if(o.length!==a.length)wr(o)}catch(e){}
+  }
+  function send(it){
+    return fetch(it.u,{method:"POST",headers:{"Content-Type":"application/json"},body:it.b}).then(function(r){
+      if(r&&r.ok){drop(it.u,it.b);return true}
+      return false;
+    },function(){return false});
+  }
+  function flush(){
+    try{
+      var a=rd();if(!a.length)return;
+      var keep=[];
+      a.forEach(function(it){
+        if(!it||!it.u)return;
+        if((it.n||1)>MAX)return;
+        send(it).then(function(ok){
+          if(!ok){try{it.n=(it.n||1)+1;var b=rd();for(var i=0;i<b.length;i++){if(same(b[i],it.u,it.b)){b[i].n=it.n}}wr(b)}catch(e){}}
+        });
+        keep.push(it);
+      });
+    }catch(e){}
+  }
+  var of=window.fetch;
+  if(typeof of==="function"&&!of.__r228){
+    var wf=function(u,o){
+      var p=of.apply(this,arguments);
+      try{
+        if(typeof u==="string"&&/\/stock$|\/order-mail$/.test(u)){
+          p=p.then(function(r){
+            if(!r||!r.ok){add(u,o&&o.body)}
+            else{drop(u,o&&o.body)}
+            return r;
+          },function(e){add(u,o&&o.body);throw e});
+        }
+      }catch(e){}
+      return p;
+    };
+    wf.__r228=1;window.fetch=wf;
+  }
+  try{window.addEventListener("online",function(){setTimeout(flush,1500)})}catch(e){}
+  setTimeout(flush,4000);
+  try{setInterval(function(){try{if(rd().length)flush()}catch(e){}},GAP)}catch(e){}
+  window.rqSyncPending=function(){return rd().length};
+  window.rqSyncFlush=flush;
+}catch(e){if(window.console)window.console.warn("r228",e)}
+})();
+</script>
 </body></html>
 
