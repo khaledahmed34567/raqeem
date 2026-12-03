@@ -5634,5 +5634,97 @@ try{
 }catch(e){if(window.console)window.console.warn("r228",e)}
 })();
 </script>
+
+<!-- r231: a failed catalogue read is never shown as an empty shop -->
+<script>
+/*r231*/(function(){try{
+  if(window.__r231)return;window.__r231=1;
+  var bad=0,seen=false;
+  function isAr(){try{return (document.documentElement.getAttribute("lang")||"").toLowerCase().indexOf("ar")===0}catch(e){return false}}
+  var of=window.fetch;
+  if(typeof of==="function"&&!of.__r231){
+    var wf=function(u,o){
+      var p=of.apply(this,arguments);
+      try{
+        if(typeof u==="string"&&/firestore\.googleapis\.com/.test(u)){
+          p=p.then(function(r){if(!r||!r.ok){if(!bad)bad=Date.now()}return r},function(e){if(!bad)bad=Date.now();throw e});
+        }
+      }catch(e){}
+      return p;
+    };
+    wf.__r231=1;window.fetch=wf;
+  }
+  function cards(){try{return document.querySelectorAll("#grid .card").length}catch(e){return 0}}
+  function claim(){
+    try{
+      var g=document.getElementById("grid");
+      if(!g||!g.parentNode)return null;
+      var nodes=g.parentNode.querySelectorAll("p,div,h3,span");
+      for(var i=0;i<nodes.length;i++){
+        var t=(nodes[i].textContent||"").trim();
+        if(t&&/لا توجد منتجات|no matching products|no products/i.test(t))return nodes[i];
+      }
+    }catch(e){}
+    return null;
+  }
+  function filtered(){
+    try{
+      var q=document.getElementById("qs");
+      if(q&&(q.value||"").trim())return true;
+      if(window.__rqFilt)return true;
+      var chips=document.querySelectorAll("#chips .on, #chips [aria-pressed=true]");
+      if(chips.length>1)return true;
+    }catch(e){}
+    return false;
+  }
+  function drop(){
+    try{var o=document.getElementById("rqNoShop");if(o&&o.parentNode)o.parentNode.removeChild(o)}catch(e){}
+    try{var c=document.getElementById("rcnt");if(c)c.style.visibility=""}catch(e){}
+  }
+  function paint(){
+    try{
+      if(cards()>0){drop();bad=0;return}
+      var c=claim();
+      var sure=false;
+      if(c&&!filtered())sure=true;
+      else if(bad&&Date.now()-bad>4000)sure=true;
+      if(!sure)return;
+      if(c)try{c.style.display="none"}catch(e){}
+      try{var rc=document.getElementById("rcnt");if(rc)rc.style.visibility="hidden"}catch(e){}
+      if(seen)return;
+      var g=document.getElementById("grid");
+      if(!g||!g.parentNode)return;
+      var ar=isAr();
+      var w=document.createElement("div");
+      w.id="rqNoShop";w.setAttribute("role","status");
+      w.style.cssText="background:var(--p);border:1px solid var(--l);border-radius:14px;padding:16px;margin:0 0 16px;display:flex;gap:12px;align-items:center;flex-wrap:wrap;justify-content:space-between";
+      var m=document.createElement("span");
+      m.style.cssText="color:var(--t);font-size:.95rem;line-height:1.7;flex:1 1 240px";
+      m.textContent=ar
+        ?"المتجر مش قادر يحمّل المنتجات دلوقتي. المشكلة من عندنا مش منك، جرّب تاني بعد شوية."
+        :"The store cannot load its products right now. The problem is on our side, not yours. Please try again in a moment.";
+      var b=document.createElement("button");
+      b.type="button";b.className="btn";b.style.flex="none";
+      b.textContent=ar?"حاول تاني":"Try again";
+      b.addEventListener("click",function(e){
+        e.preventDefault();
+        try{b.disabled=true;b.textContent=ar?"بيحاول...":"Trying..."}catch(x){}
+        try{location.reload()}catch(x){}
+      });
+      w.appendChild(m);w.appendChild(b);
+      g.parentNode.insertBefore(w,g);
+      seen=true;
+    }catch(e){}
+  }
+  function check(){try{paint()}catch(e){}}
+  [3000,6000,9000].forEach(function(t){setTimeout(check,t)});
+  var n=0,iv=setInterval(function(){n++;try{paint()}catch(e){}if(n>=13)clearInterval(iv)},4000);
+  try{
+    var t=document.getElementById("toast");
+    if(t)new MutationObserver(function(){try{var x=(t.textContent||"");if(/Database error|RESOURCE_EXHAUSTED|quota/i.test(x)){if(!bad)bad=Date.now();setTimeout(check,60)}}catch(e){}}).observe(t,{childList:true,subtree:true,characterData:true});
+  }catch(e){}
+}catch(e){if(window.console)window.console.warn("r231",e)}
+})();
+</script>
 </body></html>
 
