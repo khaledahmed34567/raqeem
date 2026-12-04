@@ -6107,5 +6107,45 @@ try{
 })();
 
 </script>
+<script id="hx-back">
+/* Back-button support for the panels that were not yet recorded in history. The product view, cart drawer and other early panels already push their own state; this covers the rest, so Back closes the open panel instead of leaving the shop. */
+(function(){
+  if(window.__hxBack) return; window.__hxBack=1;
+  var own=0, suppress=false, cur='';
+  function openOv(){ var l=document.querySelectorAll('.ov.on'); return l.length?l[l.length-1]:null; }
+  function closeOv(){
+    try{ if(typeof window.cl==='function'){ window.cl(); return true; } }catch(e){}
+    var o=openOv(); if(!o) return false;
+    var b=o.querySelector('[onclick*="cl("],[data-close],.x,.cls');
+    if(b){ b.click(); return true; }
+    o.classList.remove('on'); return true;
+  }
+  function sync(){
+    var o=openOv();
+    if(o && !cur){
+      cur='ov';
+      var st=history.state||{};
+      if(!st.rqOv && !st.rqDr && !st.hxOv){ history.pushState({hxOv:1},''); own++; }
+    } else if(!o && cur){
+      cur='';
+      if(own>0){ own--; if(history.state&&history.state.hxOv){ suppress=true; history.back(); } }
+    }
+  }
+  addEventListener('popstate', function(){
+    if(suppress){ suppress=false; return; }
+    if(own>0){
+      own--;
+      if(openOv()){ closeOv(); }
+      cur=openOv()?'ov':'';
+      return;
+    }
+    cur=openOv()?'ov':'';
+  });
+  var tmr=0;
+  new MutationObserver(function(){ clearTimeout(tmr); tmr=setTimeout(sync,50); })
+    .observe(document.documentElement,{childList:true,subtree:true,attributes:true,attributeFilter:['class','style']});
+  setTimeout(sync,800);
+})();
+</script>
 </body></html>
 
