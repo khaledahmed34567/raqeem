@@ -1,24 +1,16 @@
 <p align="center">
-  <img src="banner.png" alt="Raqeem: the laptop-accessory store" width="100%">
+  <img src="poster.png" alt="رقيم | Raqeem: متجر إلكتروني لإكسسوارات اللابتوب في مصر، بالعربي والإنجليزي." width="100%">
 </p>
 
 <div dir="rtl">
 
 # رقيم | Raqeem
 
+<p align="center"><a href="https://raqeem.qd.je"><b>raqeem.qd.je</b></a></p>
+
 متجر إلكتروني لإكسسوارات اللابتوب في مصر، بالعربي والإنجليزي.
 
-**الموقع:** https://raqeem.qd.je
-
 موقع ثابت: صفحة واحدة كبيرة تحمل المتجر كله، من غير خطوة build ومن غير إطار عمل.
-
-</div>
-
-<p align="center">
-  <img src="how-it-fits.svg" alt="How Raqeem fits together: the page, Firestore, the Workers and delivery" width="100%">
-</p>
-
-<div dir="rtl">
 
 ## المميزات
 
@@ -32,6 +24,26 @@
 - **مساعد:** مساعد ذكي يعمل عبر Worker مستقل.
 - **لغتان:** عربي وإنجليزي، مع اتجاه RTL وLTR.
 - **صفحات مساندة:** الشروط والأحكام، الاستبدال والاسترجاع، وصفحة 404.
+
+## الملفات
+
+| الملف | الوظيفة |
+| --- | --- |
+| `index.html` | المتجر كامل: الواجهة والمنطق والبيانات |
+| `terms.html` | الشروط والأحكام |
+| `returns.html` | الاستبدال والاسترجاع |
+| `404.html` | صفحة الخطأ |
+| `vid/` | فيديوهات الشرح بالعربي والإنجليزي |
+| `CNAME` | النطاق `raqeem.qd.je` |
+| `robots.txt`، `sitemap.xml` | لمحركات البحث |
+
+## التشغيل
+
+موقع ثابت من غير خطوة build. شغّله من سيرفر محلي:
+
+```bash
+npx serve .
+```
 
 ## البيانات (Firestore)
 
@@ -53,26 +65,6 @@
 | `raqeem-bot` | بريد الطلب (`/order-mail`) والمخزون (`/stock`) |
 | `raqeem-upload` | رفع الصور (`/upload`) |
 | `raqeem-ai` | المساعد الذكي |
-
-## الملفات
-
-| الملف | الوظيفة |
-| --- | --- |
-| `index.html` | المتجر كامل: الواجهة والمنطق والبيانات |
-| `terms.html` | الشروط والأحكام |
-| `returns.html` | الاستبدال والاسترجاع |
-| `404.html` | صفحة الخطأ |
-| `vid/` | فيديوهات الشرح بالعربي والإنجليزي |
-| `CNAME` | النطاق `raqeem.qd.je` |
-| `robots.txt`، `sitemap.xml` | لمحركات البحث |
-
-## التشغيل
-
-موقع ثابت من غير خطوة build. شغّله من سيرفر محلي:
-
-```bash
-npx serve .
-```
 
 ## مشاريع مرتبطة
 
