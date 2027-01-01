@@ -250,10 +250,18 @@
   /* ------------------------------------------- help suggestions on subject --- */
   var STOP = ["في","من","على","عن","مع","هو","هي","انا","أنا","عايز","عاوز","محتاج","مش","لا","ايه","إيه","ازاي","إزاي","ليه","و","او","أو","the","and","for","with","about","need","want","my","is","are","to","of"];
 
-  function words(q) {
-    return String(q || "").toLowerCase()
+  function norm(s) {
+    return String(s || "").toLowerCase()
+      .replace(/[\u064B-\u0652\u0640]/g, "")
       .replace(/[^\p{L}\p{N}\s]/gu, " ")
       .split(/\s+/)
+      .map(function (w) { return w.replace(/^ال/, ""); })
+      .filter(Boolean)
+      .join(" ");
+  }
+
+  function words(q) {
+    return norm(q).split(/\s+/)
       .filter(function (w) { return w.length >= 3 && STOP.indexOf(w) < 0; });
   }
 
@@ -275,10 +283,19 @@
     var items = [].slice.call(document.querySelectorAll("#kbList .kb-item"));
     var hits = [];
     items.forEach(function (it) {
-      var hay = (it.innerText || "").toLowerCase();
-      var score = q.filter(function (w) { return hay.indexOf(w) >= 0; }).length;
-      if (score > 0) hits.push({ it: it, score: score, title: (it.querySelector("h3") || it).innerText.trim() });
+      var h3 = it.querySelector("h3");
+      var titleTxt = norm(h3 ? h3.innerText : "");
+      var bodyTxt = norm(it.innerText);
+      var score = 0;
+      q.forEach(function (w) {
+        if (titleTxt.indexOf(w) >= 0) score += 3;
+        else if (bodyTxt.indexOf(w) >= 0) score += 1;
+      });
+      if (score > 0) hits.push({ it: it, score: score, title: (h3 || it).innerText.trim() });
     });
+    // a body-only match is usually noise: keep title matches when there are any
+    var strong = hits.filter(function (h) { return h.score >= 3; });
+    if (strong.length) hits = strong;
     hits.sort(function (a, b) { return b.score - a.score; });
     hits = hits.slice(0, 3);
     if (!hits.length) { box.innerHTML = ""; box.hidden = true; return; }
