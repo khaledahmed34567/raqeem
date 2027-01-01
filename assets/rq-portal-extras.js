@@ -655,13 +655,13 @@
           .catch(function () { finish(false); });
       } catch (e) { finish(false); }
     }
-    function check() {
-      if (navigator.onLine === false) reachable(function (ok) { paint(!ok); });
+    function check(force) {
+      if (navigator.onLine === false || force) reachable(function (ok) { paint(!ok); });
       else paint(false);
     }
-    window.addEventListener("offline", check);
-    window.addEventListener("online", check);
-    if (navigator.onLine === false) check();
+    window.addEventListener("offline", function () { check(true); });
+    window.addEventListener("online", function () { check(true); });
+    if (navigator.onLine === false) check(true);
   }
 
 /* ------------------------------------------------------------- wiring ---- */
