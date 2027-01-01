@@ -206,6 +206,51 @@
     });
   }
 
+  /* ---------------------------------------------------- draft reminder ----- */
+  function draft() {
+    var sec = document.getElementById("ticket");
+    if (!sec || sec.getAttribute("data-rqd") === "1") return;
+    var raw = null;
+    try { raw = JSON.parse(localStorage.getItem("rq_tk_draft") || "null"); } catch (e) {}
+    var hasContent = raw && (raw.name || raw.phone || raw.subj || raw.msg);
+    var box = document.getElementById("rqDraft");
+    if (!hasContent) { if (box) box.remove(); return; }
+    if (box) return;
+    var h = sec.querySelector("h2");
+    if (!h) return;
+    sec.setAttribute("data-rqd", "1");
+
+    box = document.createElement("div");
+    box.id = "rqDraft";
+    box.className = "rq-card";
+    box.style.cssText = "margin:10px 0 14px;display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap";
+    box.innerHTML =
+      '<span class="rq-small">' + esc(t("عندك مسودة تذكرة محفوظة على الجهاز — الحقول مليانة بيها تحت.", "You have a saved ticket draft on this device — the fields below are filled from it.")) + "</span>" +
+      '<span class="rq-row" style="gap:8px">' +
+      '<button class="rq-btn" type="button" data-d="go">' + esc(t("كمّل التذكرة", "Continue")) + "</button>" +
+      '<button class="rq-btn ghost" type="button" data-d="clear">' + esc(t("امسح المسودة", "Discard draft")) + "</button>" +
+      "</span>";
+    var chips = sec.querySelector("[data-q]");
+    if (chips && chips.parentNode) chips.parentNode.insertAdjacentElement("afterend", box);
+    else h.insertAdjacentElement("afterend", box);
+
+    box.addEventListener("click", function (e) {
+      var b = e.target.closest ? e.target.closest("[data-d]") : null;
+      if (!b) return;
+      if (b.getAttribute("data-d") === "go") {
+        try { document.getElementById("f-msg").focus(); } catch (err) {}
+      } else {
+        try { localStorage.removeItem("rq_tk_draft"); } catch (err) {}
+        ["f-name", "f-phone", "f-email", "f-order", "f-subj", "f-msg"].forEach(function (id) {
+          var el = document.getElementById(id);
+          if (el) { el.value = ""; try { el.dispatchEvent(new Event("input", { bubbles: true })); } catch (err) {} }
+        });
+        box.remove();
+        sec.removeAttribute("data-rqd");
+      }
+    });
+  }
+
   /* --------------------------------------------------- duplicate guard ----- */
   function guard() {
     var order = document.getElementById("f-order");
@@ -241,7 +286,7 @@
     pending = true;
     setTimeout(function () {
       pending = false;
-      try { summary(); decorate(); quick(); guard(); } catch (e) {}
+      try { summary(); decorate(); quick(); draft(); guard(); } catch (e) {}
     }, 150);
   }
 
@@ -249,6 +294,7 @@
     summary();
     decorate();
     quick();
+    draft();
     guard();
     var grid = document.getElementById("myTickets");
     if (grid) {
