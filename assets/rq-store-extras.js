@@ -213,6 +213,69 @@
            document.querySelector('input[type="search"]');
   }
 
+  /* ------------------------------------------------------ saved searches --- */
+  var SEARCH_KEY = "rq_searches";
+
+  function readSearches() {
+    try {
+      var a = JSON.parse(localStorage.getItem(SEARCH_KEY) || "[]");
+      return Array.isArray(a) ? a : [];
+    } catch (e) { return []; }
+  }
+  function saveSearch(q) {
+    var v = String(q || "").trim();
+    if (v.length < 2) return;
+    var list = readSearches().filter(function (x) { return x.toLowerCase() !== v.toLowerCase(); });
+    list.unshift(v);
+    try { localStorage.setItem(SEARCH_KEY, JSON.stringify(list.slice(0, 6))); } catch (e) {}
+    paintSearches();
+  }
+  function paintSearches() {
+    var input = searchInput();
+    if (!input || !input.parentNode) return;
+    var list = readSearches();
+    var box = document.getElementById("rqSaved");
+    if (!list.length) { if (box) box.remove(); return; }
+    if (!box) {
+      box = document.createElement("div");
+      box.id = "rqSaved";
+      box.className = "rq-row";
+      box.style.cssText = "gap:8px;flex-wrap:wrap;margin:8px 0 0;font-size:12px;align-items:center";
+      input.parentNode.insertAdjacentElement("afterend", box);
+    }
+    var markup = '<span style="opacity:.65">' + t("بحثت عنه قبل كده:", "You searched before:") + "</span>" +
+      list.map(function (q, i) {
+        return '<button type="button" data-sq="' + i + '" style="border:1px solid rgba(224,84,36,.45);background:transparent;color:inherit;border-radius:999px;padding:3px 10px;font:inherit;font-size:12px;cursor:pointer">' + q.replace(/[<>&"]/g, "") + "</button>";
+      }).join("");
+    if (box.innerHTML !== markup) {
+      box.innerHTML = markup;
+      Array.prototype.forEach.call(box.querySelectorAll("[data-sq]"), function (b) {
+        b.addEventListener("click", function () {
+          var q = list[+b.getAttribute("data-sq")] || "";
+          var inp = searchInput();
+          if (!inp) return;
+          inp.value = q;
+          try { inp.dispatchEvent(new Event("input", { bubbles: true })); } catch (e) {}
+          inp.focus();
+        });
+      });
+    }
+  }
+  function watchSearch() {
+    var input = searchInput();
+    if (!input || input.getAttribute("data-rqsaved") === "1") return;
+    input.setAttribute("data-rqsaved", "1");
+    var timer = null;
+    input.addEventListener("input", function () {
+      clearTimeout(timer);
+      timer = setTimeout(function () { saveSearch(input.value); }, 1200);
+    });
+    input.addEventListener("keydown", function (e) {
+      if (e.key === "Enter") { clearTimeout(timer); saveSearch(input.value); }
+    });
+    paintSearches();
+  }
+
   function shortcuts() {
     if (window.__rqKeys) return;
     window.__rqKeys = 1;
@@ -268,6 +331,7 @@
     css();
     topButton();
     shortcuts();
+    watchSearch();
     decorateAll();
     renderRecent();
 
@@ -283,13 +347,13 @@
 
       // new cards arrive on filter, search and sort
       try {
-        new MutationObserver(function () { decorateAll(); })
+        new MutationObserver(function () { decorateAll(); paintSearches(); })
           .observe(g, { childList: true, subtree: true });
       } catch (e) {}
     }
     // language toggle re-renders labels
     try {
-      new MutationObserver(function () { decorateAll(); renderRecent(); })
+      new MutationObserver(function () { decorateAll(); renderRecent(); paintSearches(); })
         .observe(document.documentElement, { attributes: true, attributeFilter: ["lang"] });
     } catch (e) {}
   }
