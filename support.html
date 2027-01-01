@@ -90,6 +90,8 @@
         <a class="rq-btn" href="#ticket" data-i="cta1">افتح تذكرة</a>
         <a class="rq-btn ghost" href="#kb" data-i="cta2">اقرأ الأسئلة الشائعة</a>
         <a class="rq-btn ghost" href="#track" data-i="cta3">تابع تذكرة قديمة</a>
+        <button class="rq-btn ghost" type="button" id="shareBtn" data-i="share">شارك الصفحة</button>
+        <button class="rq-btn ghost" type="button" id="printBtn" data-i="printPg">اطبع الصفحة</button>
       </div>
     </div>
   </section>
@@ -280,6 +282,7 @@
 <footer class="rq-footer no-print">
   <div class="rq-wrap rq-row" style="justify-content:space-between">
     <span data-i="foot1">رقيم — إكسسوارات اللابتوب</span>
+    <span class="rq-small" id="updated"></span>
     <span class="rq-row">
       <a href="/" data-i="footStore">المتجر</a>
       <a href="/terms.html" data-i="terms">الشروط</a>
@@ -335,7 +338,9 @@ const L = {
   helpful:"نفعتك؟",helpedCount:"استفادوا",
   retStart:"افتح طلب استرجاع بالبيانات دي",statusH:"حالة الخدمة",statusBtn:"افحص",
   statusIdle:"افحص بضغطة إن المتجر ورفع الصور والدعم شغالين دلوقتي.",statusChecking:"بنفحص…",
-  st_store:"المتجر",st_upload:"رفع الصور",st_data:"قاعدة البيانات"},
+  st_store:"المتجر",st_upload:"رفع الصور",st_data:"قاعدة البيانات",
+  share:"شارك الصفحة",printPg:"اطبع الصفحة",printAns:"اطبع الإجابة",
+  shareText:"بوابة الدعم الفني في رقيم — تذاكر وأسئلة وضمان",copied:"اتنسخ"},
  en:{skip:"Skip to content",store:"Store",support:"Support",returns:"Returns",terms:"Terms",
   eyebrow:"Help centre",h1:"Technical support portal",
   lead:"Everything about your order in one place: open a ticket, read the answer yourself, or reach us on WhatsApp and Telegram.",
@@ -372,7 +377,9 @@ const L = {
   helpful:"Was this useful?",helpedCount:"found this useful",
   retStart:"Open a return request with these details",statusH:"Service status",statusBtn:"Check",
   statusIdle:"One tap to check the store, image upload and data services are up.",statusChecking:"Checking…",
-  st_store:"Store",st_upload:"Image upload",st_data:"Database"}
+  st_store:"Store",st_upload:"Image upload",st_data:"Database",
+  share:"Share page",printPg:"Print page",printAns:"Print answer",
+  shareText:"Raqeem support portal — tickets, answers, warranty",copied:"Copied"}
 };
 let lang = (localStorage.getItem("rq_lang")==="en")?"en":"ar";
 const t = k => (L[lang] && L[lang][k]) || L.ar[k] || k;
@@ -488,10 +495,17 @@ function renderKB(){
     return `<div class="kb-item" data-kb="${idx}"><span class="kb-cat">${esc(x.c)}</span><h3>${hl(qq,q)}</h3><p>${hl(aa,q)}</p>
       <div class="rq-row" style="margin-top:10px">
         <button class="rq-chip" type="button" data-helpful="${idx}">${esc(t("helpful"))}</button>
+        <button class="rq-chip" type="button" data-printkb="${idx}">${esc(t("printAns"))}</button>
         <span class="rq-small" data-votes="${idx}">${vote? esc(vote + " " + t("helpedCount")) : ""}</span>
       </div></div>`;
   }).join("");
   document.getElementById("kbEmpty").hidden = items.length>0;
+  document.querySelectorAll("[data-printkb]").forEach(b=>b.addEventListener("click",()=>{
+    const it = b.closest(".kb-item");
+    document.querySelectorAll(".kb-item").forEach(x=>{ if(x!==it) x.setAttribute("hidden",""); });
+    window.print();
+    setTimeout(()=>document.querySelectorAll(".kb-item[hidden]").forEach(x=>x.removeAttribute("hidden")), 600);
+  }));
   document.querySelectorAll("[data-helpful]").forEach(b=>b.addEventListener("click",()=>{
     const i = b.getAttribute("data-helpful");
     const v = kbVotes(); v[i] = (v[i]||0)+1;
@@ -793,7 +807,27 @@ document.getElementById("contrastBtn").addEventListener("click",()=>{
 });
 applyPrefs();
 
-/* ---------------------------------------------------------- lookup --- */
+/* ------------------------------------------------- share and print --- */
+document.getElementById("shareBtn").addEventListener("click", async ()=>{
+  const btn = document.getElementById("shareBtn");
+  const data = {title: document.title, text: t("shareText"), url: location.href};
+  try{
+    if(navigator.share){ await navigator.share(data); return; }
+    await navigator.clipboard.writeText(location.href);
+    btn.textContent = t("copied"); setTimeout(()=>{ btn.textContent = t("share"); }, 1800);
+  }catch(e){}
+});
+document.getElementById("printBtn").addEventListener("click", ()=>window.print());
+
+/* -------------------------------------------------------- shortcuts --- */
+document.addEventListener("keydown", (e)=>{
+  if(/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)) return;
+  if(e.key === "/"){ e.preventDefault(); document.getElementById("kbQ").focus(); }
+  else if(e.key === "t" || e.key === "T"){ document.getElementById("ticket").scrollIntoView({behavior:"smooth"}); setTimeout(()=>document.getElementById("f-name").focus(), 350); }
+  else if(e.key === "Escape"){ const p = document.getElementById("a11yPanel"); if(p && !p.hidden){ p.hidden = true; document.getElementById("a11yBtn").setAttribute("aria-expanded","false"); } }
+});
+
+/* ------------------------------------------------------------ lookup --- */
 document.getElementById("lookupBtn").addEventListener("click",()=>{
   const q = (document.getElementById("lookupNo").value||"").trim().toUpperCase();
   const out = document.getElementById("lookupOut");
