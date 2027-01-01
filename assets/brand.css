@@ -68,6 +68,7 @@ html{-webkit-text-size-adjust:100%}
 body{
   font-family:var(--rq-font);
   background:var(--rq-ink);
+  color:var(--rq-text);
 }
 a{color:var(--rq-orange);text-underline-offset:3px}
 small,.rq-small{font-size:var(--rq-fs-sm);color:var(--rq-muted)}
