@@ -114,7 +114,7 @@
     q.className = "rqask";
     q.setAttribute("aria-label", t("اسأل عن المنتج", "Ask about this product"));
     q.title = t("اسأل عن المنتج", "Ask about this product");
-    q.innerHTML = '<svg viewBox="0 0 24 24"><path d="M21 12a8 8 0 1 1-3.2-6.4"/><path d="M21 4v5h-5"/></svg>';
+    q.innerHTML = '<svg viewBox="0 0 24 24"><path d="M21 11.5a8.4 8.4 0 0 1-8.5 8.5 9 9 0 0 1-3.8-.8L3 21l1.8-5.7A8.4 8.4 0 0 1 12.5 3 8.4 8.4 0 0 1 21 11.5z"/></svg>';
     q.addEventListener("click", function (e) {
       e.stopPropagation(); e.preventDefault();
       var u = "/support.html?ask=" + encodeURIComponent(info.name || "") + "&pid=" + encodeURIComponent(info.id);
