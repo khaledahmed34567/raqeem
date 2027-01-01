@@ -318,6 +318,46 @@
     });
   }
 
+  /* ------------------------------------------------------ pre-send recap --- */
+  function recap() {
+    var form = document.getElementById("f-msg");
+    var subj = document.getElementById("f-subj");
+    if (!form || !subj) return;
+    var sec = document.getElementById("ticket");
+    var box = document.getElementById("rqRecap");
+    if (!box) {
+      box = document.createElement("div");
+      box.id = "rqRecap";
+      box.className = "rq-card";
+      box.style.cssText = "margin:10px 0;display:none";
+      var send = sec ? sec.querySelector("button[type=submit], #sendTk, .rq-btn") : null;
+      var host = form.closest ? form.closest(".rq-field") : null;
+      if (host && host.parentNode) host.insertAdjacentElement("afterend", box);
+      else if (sec) sec.appendChild(box);
+    }
+    var subjV = (subj.value || "").trim();
+    var msgV = (form.value || "").trim();
+    if (subjV.length < 4 || msgV.length < 10) { box.style.display = "none"; return; }
+
+    var cat = document.getElementById("f-cat");
+    var catTxt = cat && cat.selectedIndex >= 0 ? cat.options[cat.selectedIndex].textContent : "";
+    var name = (document.getElementById("f-name") || {}).value || "";
+    var phone = (document.getElementById("f-phone") || {}).value || "";
+    var order = (document.getElementById("f-order") || {}).value || "";
+
+    box.style.display = "";
+    box.innerHTML =
+      '<p class="rq-small" style="margin:0 0 8px;font-weight:700">' + esc(t("مراجعة سريعة قبل الإرسال", "Quick check before sending")) + "</p>" +
+      '<table class="rq-table"><tbody>' +
+      (name ? "<tr><th>" + esc(t("الاسم", "Name")) + "</th><td>" + esc(name) + "</td></tr>" : "") +
+      (phone ? "<tr><th>" + esc(t("الموبايل", "Phone")) + "</th><td dir=\"ltr\">" + esc(phone) + "</td></tr>" : "") +
+      '<tr><th>' + esc(t("النوع", "Category")) + "</th><td>" + esc(catTxt) + "</td></tr>" +
+      (order ? "<tr><th>" + esc(t("رقم الطلب", "Order")) + "</th><td dir=\"ltr\">" + esc(order) + "</td></tr>" : "") +
+      '<tr><th>' + esc(t("الموضوع", "Subject")) + "</th><td>" + esc(subjV) + "</td></tr>" +
+      '<tr><th>' + esc(t("التفاصيل", "Details")) + "</th><td>" + esc(msgV.slice(0, 140)) + (msgV.length > 140 ? "…" : "") + "</td></tr>" +
+      "</tbody></table>";
+  }
+
   /* ---------------------------------------------------- draft reminder ----- */
   function draft() {
     var sec = document.getElementById("ticket");
@@ -365,6 +405,14 @@
 
   /* --------------------------------------------------- duplicate guard ----- */
   function guard() {
+    ["f-subj", "f-msg", "f-name", "f-phone", "f-order", "f-cat"].forEach(function (id) {
+      var el = document.getElementById(id);
+      if (el && el.getAttribute("data-rqr") !== "1") {
+        el.setAttribute("data-rqr", "1");
+        el.addEventListener("input", function () { try { recap(); } catch (e) {} });
+        el.addEventListener("change", function () { try { recap(); } catch (e) {} });
+      }
+    });
     var subj = document.getElementById("f-subj");
     if (subj && subj.getAttribute("data-rqs") !== "1") {
       subj.setAttribute("data-rqs", "1");
@@ -403,7 +451,7 @@
     pending = true;
     setTimeout(function () {
       pending = false;
-      try { title(); summary(); decorate(); quick(); draft(); suggest(); guard(); } catch (e) {}
+      try { title(); summary(); decorate(); quick(); draft(); suggest(); recap(); guard(); } catch (e) {}
     }, 150);
   }
 
@@ -414,6 +462,7 @@
     quick();
     draft();
     suggest();
+    recap();
     guard();
     try {
       new MutationObserver(title).observe(document.documentElement, { attributes: true, attributeFilter: ["lang"] });
