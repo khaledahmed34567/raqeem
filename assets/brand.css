@@ -2,8 +2,10 @@
    رقيم | Raqeem — نظام الهوية البصرية الكامل
    Raqeem brand system: tokens, typography, components.
    Loaded by index.html, terms.html, returns.html, 404.html, support.html,
-   brand.html. Fonts: Alexandria (SIL Open Font License 1.1), self-declared
-   through Google Fonts in each page's <head>.
+   brand.html. Typeface: IBM Plex Sans Arabic + IBM Plex Sans (both SIL Open
+   Font License 1.1), loaded from Google Fonts in each page's <head>.
+   It replaces the previous "Al Jazeera 360 New" face, whose licence covers
+   Al Jazeera Network only. Closest open face by measured width (+17%).
    Revert the typeface in one line: --rq-font (see below).
    ========================================================================== */
 
@@ -28,7 +30,7 @@
   --rq-blue:#3b82f6;         /* info */
 
   /* ---- typography ---- */
-  --rq-font:'Alexandria','Segoe UI',Tahoma,'Noto Sans Arabic',Arial,sans-serif;
+  --rq-font:'IBM Plex Sans Arabic','IBM Plex Sans','Segoe UI',Tahoma,Arial,sans-serif;
   --rq-font-mono:ui-monospace,'Cascadia Mono','Segoe UI Mono',Menlo,Consolas,monospace;
   --rq-fs-xs:12px;
   --rq-fs-sm:13.5px;
