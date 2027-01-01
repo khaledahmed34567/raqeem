@@ -32,6 +32,12 @@
   function fmt(ts) {
     try { return new Date(ts).toLocaleString(isAr() ? "ar-EG" : "en-GB"); } catch (e) { return ""; }
   }
+  var SHOP_WA = "201097916886";
+  function waHref(rec, tno) {
+    var txt = t("مرحباً، بخصوص تذكرة رقم ", "Hello, about ticket ") + tno +
+      (rec && rec.subj ? t(" — ", " — ") + rec.subj : "");
+    return "https://wa.me/" + SHOP_WA + "?text=" + encodeURIComponent(txt);
+  }
   function arPlural(n, one, two, few, many) {
     if (n === 1) return one;
     if (n === 2) return two;
@@ -335,6 +341,7 @@
       bar.style.cssText = "gap:8px;flex-wrap:wrap;margin-top:10px";
       bar.innerHTML =
         '<button class="rq-btn ghost" type="button" data-act="copy">' + esc(t("انسخ الرقم", "Copy number")) + "</button>" +
+        '<a class="rq-btn ghost" data-act="wa" target="_blank" rel="noopener noreferrer" href="' + esc(waHref(rec, tno)) + '">' + esc(t("تابع على واتساب", "Follow up on WhatsApp")) + "</a>" +
         '<button class="rq-btn ghost" type="button" data-act="save">' + esc(t("نزّل نسخة", "Download")) + "</button>" +
         '<button class="rq-btn ghost" type="button" data-act="print">' + esc(t("اطبع التذكرة", "Print")) + "</button>" +
         '<button class="rq-btn ghost" type="button" data-act="del">' + esc(t("احذف من القائمة", "Remove")) + "</button>";
