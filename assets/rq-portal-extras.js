@@ -163,6 +163,16 @@
       var rec = byNo[tno];
       card.setAttribute("data-rqx", "1");
 
+      // the saved copy cannot know the live status, so never claim the ticket is open
+      var badge = card.querySelector(".rq-badge");
+      if (badge) {
+        var label = t("محفوظة على الجهاز", "Saved on this device");
+        if (badge.textContent.trim() !== label) badge.textContent = label;
+        badge.className = "rq-badge";
+        badge.title = t("الحالة الفعلية بنعرفها من لوحة الإدارة. الرقم محفوظ عندك هنا للمتابعة.",
+                        "The live status lives in the admin panel. This number is saved here for follow-up.");
+      }
+
       var meta = document.createElement("p");
       meta.className = "rq-small";
       meta.style.margin = "6px 0 0";
