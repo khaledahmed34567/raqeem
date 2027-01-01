@@ -240,6 +240,60 @@
     });
   }
 
+  /* ------------------------------------------- help suggestions on subject --- */
+  var STOP = ["في","من","على","عن","مع","هو","هي","انا","أنا","عايز","عاوز","محتاج","مش","لا","ايه","إيه","ازاي","إزاي","ليه","و","او","أو","the","and","for","with","about","need","want","my","is","are","to","of"];
+
+  function words(q) {
+    return String(q || "").toLowerCase()
+      .replace(/[^\p{L}\p{N}\s]/gu, " ")
+      .split(/\s+/)
+      .filter(function (w) { return w.length >= 3 && STOP.indexOf(w) < 0; });
+  }
+
+  function suggest() {
+    var subj = document.getElementById("f-subj");
+    var sec = document.getElementById("ticket");
+    if (!subj || !sec) return;
+    var box = document.getElementById("rqSugg");
+    if (!box) {
+      box = document.createElement("div");
+      box.id = "rqSugg";
+      box.className = "rq-small";
+      box.style.cssText = "margin:6px 0 0";
+      subj.insertAdjacentElement("afterend", box);
+    }
+    var q = words(subj.value);
+    if (!q.length) { box.innerHTML = ""; box.hidden = true; return; }
+
+    var items = [].slice.call(document.querySelectorAll("#kbList .kb-item"));
+    var hits = [];
+    items.forEach(function (it) {
+      var hay = (it.innerText || "").toLowerCase();
+      var score = q.filter(function (w) { return hay.indexOf(w) >= 0; }).length;
+      if (score > 0) hits.push({ it: it, score: score, title: (it.querySelector("h3") || it).innerText.trim() });
+    });
+    hits.sort(function (a, b) { return b.score - a.score; });
+    hits = hits.slice(0, 3);
+    if (!hits.length) { box.innerHTML = ""; box.hidden = true; return; }
+
+    box.hidden = false;
+    box.innerHTML = "<span>" + esc(t("قبل ما تبعت، يمكن تلاقي الإجابة هنا: ", "Before you send, one of these may answer it: ")) + "</span>" +
+      hits.map(function (h, i) {
+        return '<button class="rq-btn ghost" type="button" data-s="' + i + '" style="margin:2px 4px 0 0;padding:4px 10px;font-size:inherit">' + esc(h.title.slice(0, 70)) + "</button>";
+      }).join("");
+
+    Array.prototype.forEach.call(box.querySelectorAll("[data-s]"), function (b) {
+      b.addEventListener("click", function () {
+        var h = hits[+b.getAttribute("data-s")];
+        if (!h) return;
+        h.it.scrollIntoView({ behavior: "smooth", block: "center" });
+        h.it.style.transition = "background .3s";
+        h.it.style.background = "rgba(224,84,36,.18)";
+        setTimeout(function () { h.it.style.background = ""; }, 1600);
+      });
+    });
+  }
+
   /* ---------------------------------------------------- draft reminder ----- */
   function draft() {
     var sec = document.getElementById("ticket");
@@ -287,6 +341,11 @@
 
   /* --------------------------------------------------- duplicate guard ----- */
   function guard() {
+    var subj = document.getElementById("f-subj");
+    if (subj && subj.getAttribute("data-rqs") !== "1") {
+      subj.setAttribute("data-rqs", "1");
+      subj.addEventListener("input", function () { try { suggest(); } catch (e) {} });
+    }
     var order = document.getElementById("f-order");
     if (!order || order.getAttribute("data-rqg") === "1") return;
     order.setAttribute("data-rqg", "1");
@@ -320,7 +379,7 @@
     pending = true;
     setTimeout(function () {
       pending = false;
-      try { summary(); decorate(); quick(); draft(); guard(); } catch (e) {}
+      try { summary(); decorate(); quick(); draft(); suggest(); guard(); } catch (e) {}
     }, 150);
   }
 
@@ -329,6 +388,7 @@
     decorate();
     quick();
     draft();
+    suggest();
     guard();
     var grid = document.getElementById("myTickets");
     if (grid) {
