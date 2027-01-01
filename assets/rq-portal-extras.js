@@ -32,14 +32,20 @@
   function fmt(ts) {
     try { return new Date(ts).toLocaleString(isAr() ? "ar-EG" : "en-GB"); } catch (e) { return ""; }
   }
+  function arPlural(n, one, two, few, many) {
+    if (n === 1) return one;
+    if (n === 2) return two;
+    if (n >= 3 && n <= 10) return few.replace("N", n);
+    return many.replace("N", n);
+  }
   function age(ts) {
     var d = Date.now() - new Date(ts).getTime();
     if (!isFinite(d) || d < 0) return "";
     var h = Math.floor(d / 3600000);
-    if (h < 1) return t("بعد أقل من ساعة", "less than an hour ago");
-    if (h < 24) return t("بعد " + h + " ساعة", h + "h ago");
+    if (h < 1) return t("منذ أقل من ساعة", "less than an hour ago");
+    if (h < 24) return t(arPlural(h, "منذ ساعة", "منذ ساعتين", "منذ N ساعات", "منذ N ساعة"), h + "h ago");
     var days = Math.floor(h / 24);
-    return t("بعد " + days + " يوم", days + "d ago");
+    return t(arPlural(days, "منذ يوم", "منذ يومين", "منذ N أيام", "منذ N يوم"), days + "d ago");
   }
 
   /* ------------------------------------------------------------ export ---- */
