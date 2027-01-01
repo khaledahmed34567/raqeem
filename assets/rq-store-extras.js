@@ -68,6 +68,23 @@
     document.head.appendChild(s);
   }
 
+  /* back-to-top */
+  function cssTop() {
+    if (document.getElementById("rqTopCss")) return;
+    var st = document.createElement("style");
+    st.id = "rqTopCss";
+    st.textContent =
+      "#rqTop{position:fixed;inset-inline-end:16px;bottom:96px;z-index:60;width:42px;height:42px;border-radius:50%;" +
+      "display:none;align-items:center;justify-content:center;cursor:pointer;padding:0;" +
+      "background:rgba(11,9,8,.92);color:#e05424;border:1px solid rgba(224,84,36,.55);" +
+      "box-shadow:0 6px 18px rgba(0,0,0,.35);transition:opacity .18s,transform .18s}" +
+      "#rqTop:hover{transform:translateY(-2px)}" +
+      "#rqTop[data-on=\"1\"]{display:flex}" +
+      "#rqTop svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}" +
+      "@media (max-width:520px){#rqTop{bottom:84px;inset-inline-end:12px;width:38px;height:38px}}";
+    document.head.appendChild(st);
+  }
+
   /* ------------------------------------------------------------- share --- */
   function shareUrl(info) {
     return location.origin + "/?p=" + encodeURIComponent(info.id);
@@ -162,8 +179,39 @@
   }
 
   /* ------------------------------------------------------------- wiring --- */
+  function topButton() {
+    cssTop();
+    var b = document.getElementById("rqTop");
+    if (!b) {
+      b = document.createElement("button");
+      b.id = "rqTop";
+      b.type = "button";
+      b.setAttribute("aria-label", t("ارجع لأول الصفحة", "Back to top"));
+      b.title = t("ارجع لأول الصفحة", "Back to top");
+      b.innerHTML = '<svg viewBox="0 0 24 24"><path d="M12 19V6M6 12l6-6 6 6"/></svg>';
+      b.addEventListener("click", function () {
+        try { window.scrollTo({ top: 0, behavior: "smooth" }); }
+        catch (e) { window.scrollTo(0, 0); }
+      });
+      document.body.appendChild(b);
+    }
+    var ticking = false;
+    function sync() {
+      ticking = false;
+      var on = (window.pageYOffset || document.documentElement.scrollTop || 0) > 600;
+      b.setAttribute("data-on", on ? "1" : "0");
+    }
+    window.addEventListener("scroll", function () {
+      if (ticking) return;
+      ticking = true;
+      (window.requestAnimationFrame || function (f) { setTimeout(f, 16); })(sync);
+    }, { passive: true });
+    sync();
+  }
+
   function init() {
     css();
+    topButton();
     decorateAll();
     renderRecent();
 
