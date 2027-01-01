@@ -121,6 +121,12 @@ input::placeholder,textarea::placeholder{color:var(--rq-muted-2)}
 .strip{background:var(--rq-surface)}
 footer{border-top:1px solid var(--rq-line)}
 
+
+/* hero copy: the licensed face is wider than the old one, so the lead
+   paragraph keeps one line and clears the floating app button. */
+.hero p{font-size:16px!important;max-width:min(78ch,100%)!important;margin-bottom:16px!important;line-height:1.7!important}
+.hero h1{letter-spacing:0}
+
 /* --------------------------------------------------- portal components --- */
 .rq-wrap{width:var(--rq-page);margin-inline:auto}
 .rq-header{
