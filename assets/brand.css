@@ -2,10 +2,9 @@
    رقيم | Raqeem — نظام الهوية البصرية الكامل
    Raqeem brand system: tokens, typography, components.
    Loaded by index.html, terms.html, returns.html, 404.html, support.html,
-   brand.html. Typeface: IBM Plex Sans Arabic + IBM Plex Sans (both SIL Open
-   Font License 1.1), loaded from Google Fonts in each page's <head>.
-   It replaces the previous "Al Jazeera 360 New" face, whose licence covers
-   Al Jazeera Network only. Closest open face by measured width (+17%).
+   brand.html. Typeface: unchanged — the store keeps its own face (AJ, the
+   embedded "Al Jazeera 360 New" family). This file adds colour tokens and
+   components only; it does not change type sizes or spacing on the store.
    Revert the typeface in one line: --rq-font (see below).
    ========================================================================== */
 
@@ -30,7 +29,7 @@
   --rq-blue:#3b82f6;         /* info */
 
   /* ---- typography ---- */
-  --rq-font:'IBM Plex Sans Arabic','IBM Plex Sans','Segoe UI',Tahoma,Arial,sans-serif;
+  --rq-font:AJ,'Segoe UI',Tahoma,Arial,sans-serif;
   --rq-font-mono:ui-monospace,'Cascadia Mono','Segoe UI Mono',Menlo,Consolas,monospace;
   --rq-fs-xs:12px;
   --rq-fs-sm:13.5px;
@@ -68,23 +67,10 @@
 html{-webkit-text-size-adjust:100%}
 body{
   font-family:var(--rq-font);
-  font-size:var(--rq-fs-base);
-  line-height:var(--rq-lh-base);
-  letter-spacing:0;
-  color:var(--rq-text);
   background:var(--rq-ink);
-  -webkit-font-smoothing:antialiased;
-  text-rendering:optimizeLegibility;
 }
-h1,h2,h3,h4{font-family:var(--rq-font);line-height:var(--rq-lh-tight);font-weight:700;letter-spacing:0;margin:0 0 var(--rq-s3)}
-h1{font-size:var(--rq-fs-3xl)}
-h2{font-size:var(--rq-fs-2xl)}
-h3{font-size:var(--rq-fs-xl)}
-h4{font-size:var(--rq-fs-lg)}
-p{margin:0 0 var(--rq-s3)}
-small,.rq-small{font-size:var(--rq-fs-sm);color:var(--rq-muted)}
 a{color:var(--rq-orange);text-underline-offset:3px}
-b,strong{font-weight:700}
+small,.rq-small{font-size:var(--rq-fs-sm);color:var(--rq-muted)}
 ::selection{background:var(--rq-orange);color:#fff}
 :focus-visible{outline:none;box-shadow:var(--rq-ring);border-radius:var(--rq-r-sm)}
 img{max-width:100%}
@@ -97,35 +83,21 @@ img{max-width:100%}
 ::-webkit-scrollbar-track{background:transparent}
 
 /* ----------------------------------------------------- store refinements --- */
-/* These only restyle what the store already renders; no layout rewrite. */
+/* Colour, border and shape only. No font sizes, paddings or spacing, so the
+   store reads exactly as it did before this layer existed. */
 body{background:var(--rq-ink)}
-header .lg{max-height:46px}
-.sec h2{font-size:var(--rq-fs-2xl);font-weight:800}
-.btn{
-  font-family:var(--rq-font);font-weight:700;font-size:var(--rq-fs-sm);
-  border-radius:var(--rq-r-pill);padding:12px 22px;line-height:1.2;
-  transition:transform var(--rq-fast) var(--rq-ease),box-shadow var(--rq-fast) var(--rq-ease),background var(--rq-fast) var(--rq-ease);
-}
-.btn:hover{transform:translateY(-1px);box-shadow:var(--rq-shadow-2)}
-.btn:active{transform:translateY(0)}
 .box,.li,.hvc{background:var(--rq-surface);border-color:var(--rq-line)}
 input,select,textarea{
-  font-family:var(--rq-font);font-size:var(--rq-fs-base);
-  border-radius:var(--rq-r);background:var(--rq-surface-2);
-  border:1px solid var(--rq-line-strong);color:var(--rq-text);
-  padding:11px 13px;line-height:1.5;
+  font-family:var(--rq-font);
+  background:var(--rq-surface-2);
+  border-color:var(--rq-line-strong);
+  color:var(--rq-text);
 }
 input:focus,select:focus,textarea:focus{outline:none;border-color:var(--rq-orange);box-shadow:var(--rq-ring)}
 input::placeholder,textarea::placeholder{color:var(--rq-muted-2)}
-.sc,.badge{border-radius:var(--rq-r-pill);font-weight:700;font-size:var(--rq-fs-xs)}
+.sc,.badge{border-radius:var(--rq-r-pill);font-weight:700}
 .strip{background:var(--rq-surface)}
 footer{border-top:1px solid var(--rq-line)}
-
-
-/* hero copy: the licensed face is wider than the old one, so the lead
-   paragraph keeps one line and clears the floating app button. */
-.hero p{font-size:16px!important;max-width:min(78ch,100%)!important;margin-bottom:16px!important;line-height:1.7!important}
-.hero h1{letter-spacing:0}
 
 /* --------------------------------------------------- portal components --- */
 .rq-wrap{width:var(--rq-page);margin-inline:auto}
