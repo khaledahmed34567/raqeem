@@ -1,0 +1,199 @@
+/* ==========================================================================
+   رقيم — إضافات بوابة الدعم (ملف مستقل، مش بيلمس كود الصفحة)
+   Raqeem support-portal extras: per-ticket actions, a summary line above the
+   saved list, a duplicate-order guard, and a text export. Loaded with one
+   <script src> line; the portal keeps working if this file is removed.
+   ========================================================================== */
+(function () {
+  "use strict";
+
+  var STORE_KEY = "rq_tk";
+  var MAX_AGE_MS = 24 * 60 * 60 * 1000;
+
+  function isAr() {
+    return (document.documentElement.lang || "ar").indexOf("ar") === 0;
+  }
+  function t(ar, en) { return isAr() ? ar : en; }
+
+  function read() {
+    try {
+      var a = JSON.parse(localStorage.getItem(STORE_KEY) || "[]");
+      return Array.isArray(a) ? a : [];
+    } catch (e) { return []; }
+  }
+  function write(list) {
+    try { localStorage.setItem(STORE_KEY, JSON.stringify(list.slice(0, 20))); } catch (e) {}
+  }
+  function esc(s) {
+    return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) {
+      return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
+    });
+  }
+  function fmt(ts) {
+    try { return new Date(ts).toLocaleString(isAr() ? "ar-EG" : "en-GB"); } catch (e) { return ""; }
+  }
+  function age(ts) {
+    var d = Date.now() - new Date(ts).getTime();
+    if (!isFinite(d) || d < 0) return "";
+    var h = Math.floor(d / 3600000);
+    if (h < 1) return t("بعد أقل من ساعة", "less than an hour ago");
+    if (h < 24) return t("بعد " + h + " ساعة", h + "h ago");
+    var days = Math.floor(h / 24);
+    return t("بعد " + days + " يوم", days + "d ago");
+  }
+
+  /* ------------------------------------------------------------ export ---- */
+  function asText(rec) {
+    var lines = [
+      "Raqeem — " + t("تذكرة دعم", "support ticket"),
+      "--------------------------------",
+      t("رقم التذكرة", "Ticket") + ": " + (rec.tno || ""),
+      t("الموضوع", "Subject") + ": " + (rec.subj || ""),
+      t("الفئة", "Category") + ": " + (rec.cat || ""),
+      rec.order ? t("رقم الطلب", "Order") + ": " + rec.order : null,
+      t("التواصل", "Channel") + ": " + (rec.chan || ""),
+      t("التاريخ", "Date") + ": " + fmt(rec.at),
+      rec.msg ? "\n" + t("الرسالة", "Message") + ":\n" + rec.msg : null
+    ].filter(Boolean);
+    return lines.join("\n") + "\n";
+  }
+  function download(name, text) {
+    try {
+      var blob = new Blob([text], { type: "text/plain;charset=utf-8" });
+      var url = URL.createObjectURL(blob);
+      var a = document.createElement("a");
+      a.href = url;
+      a.download = name;
+      document.body.appendChild(a);
+      a.click();
+      setTimeout(function () { URL.revokeObjectURL(url); a.remove(); }, 800);
+    } catch (e) {}
+  }
+
+  /* --------------------------------------------------------- summary bar --- */
+  function summary() {
+    var grid = document.getElementById("myTickets");
+    if (!grid || !grid.parentNode) return;
+    var list = read();
+    var bar = document.getElementById("rqTkBar");
+    if (!bar) {
+      bar = document.createElement("div");
+      bar.id = "rqTkBar";
+      bar.className = "rq-row";
+      bar.style.cssText = "justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin:0 0 12px";
+      grid.parentNode.insertBefore(bar, grid);
+    }
+    if (!list.length) { bar.innerHTML = ""; return; }
+    bar.innerHTML =
+      '<span class="rq-small">' +
+      esc(t("عندك " + list.length + " تذكرة محفوظة على الجهاز ده", list.length + " ticket(s) saved on this device")) +
+      "</span>" +
+      '<span class="rq-row" style="gap:8px">' +
+      '<button class="rq-btn ghost" type="button" id="rqTkAll">' + esc(t("نزّل الكل", "Download all")) + "</button>" +
+      "</span>";
+    var all = document.getElementById("rqTkAll");
+    if (all) all.addEventListener("click", function () {
+      download("raqeem-tickets.txt", read().map(asText).join("\n\n"));
+    });
+  }
+
+  /* ------------------------------------------------------ per-card tools --- */
+  function decorate() {
+    var grid = document.getElementById("myTickets");
+    if (!grid) return;
+    var list = read();
+    var byNo = {};
+    list.forEach(function (r) { byNo[r.tno] = r; });
+
+    Array.prototype.forEach.call(grid.children, function (card) {
+      if (!card.querySelector) return;
+      if (card.getAttribute("data-rqx") === "1") return;
+      var numEl = card.querySelector(".rq-mono");
+      var tno = numEl ? numEl.textContent.trim() : "";
+      if (!tno || !byNo[tno]) return;
+      var rec = byNo[tno];
+      card.setAttribute("data-rqx", "1");
+
+      var meta = document.createElement("p");
+      meta.className = "rq-small";
+      meta.style.margin = "6px 0 0";
+      meta.textContent = age(rec.at);
+      var host = card.querySelector(".rq-small");
+      if (host && host.parentNode === card) host.insertAdjacentElement("afterend", meta);
+      else card.appendChild(meta);
+
+      var bar = document.createElement("div");
+      bar.className = "rq-row";
+      bar.style.cssText = "gap:8px;flex-wrap:wrap;margin-top:10px";
+      bar.innerHTML =
+        '<button class="rq-btn ghost" type="button" data-act="copy">' + esc(t("انسخ الرقم", "Copy number")) + "</button>" +
+        '<button class="rq-btn ghost" type="button" data-act="save">' + esc(t("نزّل نسخة", "Download")) + "</button>" +
+        '<button class="rq-btn ghost" type="button" data-act="del">' + esc(t("احذف من القائمة", "Remove")) + "</button>";
+      card.appendChild(bar);
+
+      bar.addEventListener("click", function (e) {
+        var b = e.target.closest ? e.target.closest("[data-act]") : null;
+        if (!b) return;
+        var act = b.getAttribute("data-act");
+        if (act === "copy") {
+          navigator.clipboard && navigator.clipboard.writeText(tno).then(function () {
+            b.textContent = t("اتنسخ", "Copied");
+            setTimeout(function () { b.textContent = t("انسخ الرقم", "Copy number"); }, 1800);
+          }).catch(function () {});
+        } else if (act === "save") {
+          download("raqeem-" + tno + ".txt", asText(rec));
+        } else if (act === "del") {
+          write(read().filter(function (r) { return r.tno !== tno; }));
+          card.remove();
+          summary();
+        }
+      });
+    });
+  }
+
+  /* --------------------------------------------------- duplicate guard ----- */
+  function guard() {
+    var order = document.getElementById("f-order");
+    if (!order || order.getAttribute("data-rqg") === "1") return;
+    order.setAttribute("data-rqg", "1");
+    var note = document.createElement("p");
+    note.className = "rq-small";
+    note.style.cssText = "margin:6px 0 0;color:#e05424";
+    note.hidden = true;
+    order.insertAdjacentElement("afterend", note);
+
+    order.addEventListener("input", function () {
+      var v = order.value.trim().toUpperCase();
+      if (v.length < 4) { note.hidden = true; return; }
+      var hit = read().filter(function (r) {
+        return (r.order || "").toUpperCase() === v &&
+          Date.now() - new Date(r.at).getTime() < MAX_AGE_MS;
+      })[0];
+      if (hit) {
+        note.hidden = false;
+        note.textContent = t(
+          "فيه تذكرة على نفس الطلب من أقل من ٢٤ ساعة (" + hit.tno + "). تقدر تتابعها بدل ما تفتح واحدة جديدة.",
+          "A ticket for this order was opened in the last 24h (" + hit.tno + "). You can follow it up instead."
+        );
+      } else { note.hidden = true; }
+    });
+  }
+
+  /* ------------------------------------------------------------- wiring ---- */
+  function run() {
+    summary();
+    decorate();
+    guard();
+    try {
+      new MutationObserver(function () { summary(); decorate(); })
+        .observe(document.body, { childList: true, subtree: true });
+    } catch (e) {}
+    document.addEventListener("click", function (e) {
+      var b = e.target.closest ? e.target.closest("#langBtn") : null;
+      if (b) setTimeout(function () { run(); }, 60);
+    }, true);
+  }
+
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", run);
+  else run();
+})();
