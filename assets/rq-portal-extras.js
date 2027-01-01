@@ -32,6 +32,14 @@
   function fmt(ts) {
     try { return new Date(ts).toLocaleString(isAr() ? "ar-EG" : "en-GB"); } catch (e) { return ""; }
   }
+  // the saved card prints the raw category code; take the label from the page's own select
+  function catLabel(code) {
+    try {
+      var o = document.querySelector('#f-cat option[value="' + code + '"]');
+      if (o) return o.textContent.trim();
+    } catch (e) {}
+    return code;
+  }
   var NOTES_KEY = "rq_tk_notes";
   function notes() {
     try { var o = JSON.parse(localStorage.getItem(NOTES_KEY) || "{}"); return o && typeof o === "object" ? o : {}; } catch (e) { return {}; }
@@ -383,6 +391,14 @@
         badge.title = t("الحالة الفعلية بنعرفها من لوحة الإدارة. الرقم محفوظ عندك هنا للمتابعة.",
                         "The live status lives in the admin panel. This number is saved here for follow-up.");
       }
+
+      Array.prototype.forEach.call(card.querySelectorAll("p"), function (p) {
+        if (p.className === "rq-small") return;
+        var tx = (p.textContent || "").trim();
+        if (tx === rec.cat || tx.indexOf(rec.cat + " \u00b7 ") === 0) {
+          p.textContent = catLabel(rec.cat) + tx.slice(rec.cat.length);
+        }
+      });
 
       var meta = document.createElement("p");
       meta.className = "rq-small";
