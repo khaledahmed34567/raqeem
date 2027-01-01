@@ -275,10 +275,19 @@
     var items = [].slice.call(document.querySelectorAll("#kbList .kb-item"));
     var hits = [];
     items.forEach(function (it) {
-      var hay = (it.innerText || "").toLowerCase();
-      var score = q.filter(function (w) { return hay.indexOf(w) >= 0; }).length;
-      if (score > 0) hits.push({ it: it, score: score, title: (it.querySelector("h3") || it).innerText.trim() });
+      var h3 = it.querySelector("h3");
+      var titleTxt = (h3 ? h3.innerText : "").toLowerCase();
+      var bodyTxt = (it.innerText || "").toLowerCase();
+      var score = 0;
+      q.forEach(function (w) {
+        if (titleTxt.indexOf(w) >= 0) score += 3;
+        else if (bodyTxt.indexOf(w) >= 0) score += 1;
+      });
+      if (score > 0) hits.push({ it: it, score: score, title: (h3 || it).innerText.trim() });
     });
+    // a body-only match is usually noise: keep title matches when there are any
+    var strong = hits.filter(function (h) { return h.score >= 3; });
+    if (strong.length) hits = strong;
     hits.sort(function (a, b) { return b.score - a.score; });
     hits = hits.slice(0, 3);
     if (!hits.length) { box.innerHTML = ""; box.hidden = true; return; }
