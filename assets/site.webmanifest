@@ -1,0 +1,18 @@
+{
+  "name": "رقيم | Raqeem Store",
+  "short_name": "رقيم",
+  "description": "متجر إكسسوارات اللابتوب في مصر — Raqeem laptop accessories store.",
+  "lang": "ar",
+  "dir": "rtl",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#0b0908",
+  "theme_color": "#0b0908",
+  "categories": ["shopping"],
+  "icons": [
+    { "src": "/assets/favicon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" },
+    { "src": "https://i.ibb.co/mVSZzb5r/raqeem.png", "sizes": "2062x2062", "type": "image/png", "purpose": "any maskable" }
+  ]
+}
