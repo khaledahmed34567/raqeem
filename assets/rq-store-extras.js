@@ -179,6 +179,33 @@
   }
 
   /* ------------------------------------------------------------- wiring --- */
+  function searchInput() {
+    return document.querySelector('input[type="search"][oninput*="setQ"]') ||
+           document.getElementById("qs") ||
+           document.querySelector('input[type="search"]');
+  }
+
+  function shortcuts() {
+    if (window.__rqKeys) return;
+    window.__rqKeys = 1;
+    document.addEventListener("keydown", function (e) {
+      if (e.metaKey || e.ctrlKey || e.altKey) return;
+      var el = e.target;
+      var tag = el && el.tagName ? el.tagName.toLowerCase() : "";
+      var typing = tag === "input" || tag === "textarea" || tag === "select" || (el && el.isContentEditable);
+
+      if (e.key === "/" && !typing) {
+        var s = searchInput();
+        if (!s) return;
+        e.preventDefault();
+        try { s.scrollIntoView({ behavior: "smooth", block: "center" }); } catch (err) {}
+        s.focus();
+        if (s.select) s.select();
+        return;
+      }
+    }, true);
+  }
+
   function topButton() {
     cssTop();
     var b = document.getElementById("rqTop");
@@ -212,6 +239,7 @@
   function init() {
     css();
     topButton();
+    shortcuts();
     decorateAll();
     renderRecent();
 
