@@ -664,6 +664,32 @@
     if (navigator.onLine === false) check(true);
   }
 
+  /* ------------------------------------------------- phone hint ---- */
+  function phoneHint() {
+    var el = document.getElementById("f-phone");
+    if (!el || el.getAttribute("data-rqph") === "1") return;
+    el.setAttribute("data-rqph", "1");
+    var hint = document.createElement("div");
+    hint.className = "hint";
+    hint.id = "rqPhoneHint";
+    hint.setAttribute("aria-live", "polite");
+    hint.hidden = true;
+    el.parentNode.appendChild(hint);
+    var ok = function (v) { return /^(?:\+?20|0)?1[0125]\d{8}$/.test(v.replace(/[\s-]/g, "")); };
+    var upd = function () {
+      var v = (el.value || "").trim();
+      if (!v || ok(v)) { hint.hidden = true; hint.textContent = ""; return; }
+      hint.hidden = false;
+      hint.textContent = t(
+        "الرقم المصري ١١ رقم ويبدأ بـ 01 (أو +20).",
+        "An Egyptian mobile is 11 digits and starts with 01 (or +20)."
+      );
+    };
+    el.addEventListener("input", upd);
+    el.addEventListener("blur", upd);
+    upd();
+  }
+
 /* ------------------------------------------------------------- wiring ---- */
   var pending = false;
   function refresh() {
@@ -671,7 +697,7 @@
     pending = true;
     setTimeout(function () {
       pending = false;
-      try { title(); summary(); decorate(); quick(); draft(); suggest(); recap(); guard(); receiptHelp(); watchReads(); } catch (e) {}
+      try { title(); summary(); decorate(); quick(); draft(); suggest(); recap(); guard(); receiptHelp(); watchReads(); phoneHint(); } catch (e) {}
     }, 150);
   }
 
@@ -686,6 +712,7 @@
     guard();
     receiptHelp();
     watchReads();
+    phoneHint();
     offline();
     try {
       new MutationObserver(title).observe(document.documentElement, { attributes: true, attributeFilter: ["lang"] });
