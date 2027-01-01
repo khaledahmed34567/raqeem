@@ -104,6 +104,74 @@
     });
   }
 
+  /* -------------------------------------------------- most-read articles --- */
+  var READ_KEY = "rq_kb_read";
+
+  function readCounts() {
+    try {
+      var o = JSON.parse(localStorage.getItem(READ_KEY) || "{}");
+      return o && typeof o === "object" ? o : {};
+    } catch (e) { return {}; }
+  }
+  function bumpRead(title) {
+    if (!title) return;
+    var c = readCounts();
+    c[title] = (c[title] || 0) + 1;
+    try { localStorage.setItem(READ_KEY, JSON.stringify(c)); } catch (e) {}
+    paintMostRead();
+  }
+  function paintMostRead() {
+    var list = document.getElementById("kbList");
+    if (!list || !list.parentNode) return;
+    var counts = readCounts();
+    var top = Object.keys(counts)
+      .filter(function (k) { return counts[k] > 0; })
+      .sort(function (a, b) { return counts[b] - counts[a]; })
+      .slice(0, 3);
+    var box = document.getElementById("rqMostRead");
+    if (top.length < 2) { if (box) box.remove(); return; }
+    if (!box) {
+      box = document.createElement("div");
+      box.id = "rqMostRead";
+      box.className = "rq-row";
+      box.style.cssText = "gap:8px;flex-wrap:wrap;margin:10px 0;font-size:12px;align-items:center";
+      list.parentNode.insertBefore(box, list);
+    }
+    var markup = '<span style="opacity:.65">' + t("أكتر حاجة قريتها:", "You read most:") + "</span>" +
+      top.map(function (q, i) {
+        return '<button type="button" data-mr="' + i + '" style="border:1px solid rgba(224,84,36,.45);background:transparent;color:inherit;border-radius:999px;padding:3px 10px;font:inherit;font-size:12px;cursor:pointer">' + esc(q.slice(0, 42)) + "</button>";
+      }).join("");
+    if (box.innerHTML === markup) return;
+    box.innerHTML = markup;
+    Array.prototype.forEach.call(box.querySelectorAll("[data-mr]"), function (b) {
+      b.addEventListener("click", function () {
+        var want = top[+b.getAttribute("data-mr")];
+        var items = [].slice.call(document.querySelectorAll("#kbList .kb-item"));
+        var hit = items.filter(function (it) {
+          var h = it.querySelector("h3");
+          return h && h.innerText.trim() === want;
+        })[0];
+        if (!hit) return;
+        hit.scrollIntoView({ behavior: "smooth", block: "center" });
+        hit.style.transition = "background .3s";
+        hit.style.background = "rgba(224,84,36,.18)";
+        setTimeout(function () { hit.style.background = ""; }, 1600);
+      });
+    });
+  }
+  function watchReads() {
+    var list = document.getElementById("kbList");
+    if (!list || list.getAttribute("data-rqread") === "1") return;
+    list.setAttribute("data-rqread", "1");
+    list.addEventListener("click", function (e) {
+      var item = e.target.closest ? e.target.closest(".kb-item") : null;
+      if (!item) return;
+      var h = item.querySelector("h3");
+      bumpRead(h ? h.innerText.trim() : "");
+    }, true);
+    paintMostRead();
+  }
+
   /* ------------------------------------------------------- document title --- */
   var TITLES = { ar: "الدعم الفني | رقيم", en: "Support | Raqeem" };
   function title() {
@@ -517,7 +585,7 @@
     pending = true;
     setTimeout(function () {
       pending = false;
-      try { title(); summary(); decorate(); quick(); draft(); suggest(); recap(); guard(); receiptHelp(); } catch (e) {}
+      try { title(); summary(); decorate(); quick(); draft(); suggest(); recap(); guard(); receiptHelp(); watchReads(); } catch (e) {}
     }, 150);
   }
 
@@ -531,6 +599,7 @@
     recap();
     guard();
     receiptHelp();
+    watchReads();
     try {
       new MutationObserver(title).observe(document.documentElement, { attributes: true, attributeFilter: ["lang"] });
     } catch (e) {}
