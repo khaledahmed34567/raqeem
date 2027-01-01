@@ -83,14 +83,16 @@
       bar.style.cssText = "justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin:0 0 12px";
       grid.parentNode.insertBefore(bar, grid);
     }
-    if (!list.length) { bar.innerHTML = ""; return; }
-    bar.innerHTML =
+    if (!list.length) { if (bar.innerHTML !== "") bar.innerHTML = ""; return; }
+    var markup =
       '<span class="rq-small">' +
       esc(t("عندك " + list.length + " تذكرة محفوظة على الجهاز ده", list.length + " ticket(s) saved on this device")) +
       "</span>" +
       '<span class="rq-row" style="gap:8px">' +
       '<button class="rq-btn ghost" type="button" id="rqTkAll">' + esc(t("نزّل الكل", "Download all")) + "</button>" +
       "</span>";
+    if (bar.innerHTML === markup) return;
+    bar.innerHTML = markup;
     var all = document.getElementById("rqTkAll");
     if (all) all.addEventListener("click", function () {
       download("raqeem-tickets.txt", read().map(asText).join("\n\n"));
@@ -180,17 +182,27 @@
   }
 
   /* ------------------------------------------------------------- wiring ---- */
+  var pending = false;
+  function refresh() {
+    if (pending) return;
+    pending = true;
+    setTimeout(function () {
+      pending = false;
+      try { summary(); decorate(); guard(); } catch (e) {}
+    }, 150);
+  }
+
   function run() {
     summary();
     decorate();
     guard();
-    try {
-      new MutationObserver(function () { summary(); decorate(); })
-        .observe(document.body, { childList: true, subtree: true });
-    } catch (e) {}
+    var grid = document.getElementById("myTickets");
+    if (grid) {
+      try { new MutationObserver(refresh).observe(grid, { childList: true }); } catch (e) {}
+    }
     document.addEventListener("click", function (e) {
-      var b = e.target.closest ? e.target.closest("#langBtn") : null;
-      if (b) setTimeout(function () { run(); }, 60);
+      var b = e.target && e.target.closest ? e.target.closest("#langBtn") : null;
+      if (b) setTimeout(refresh, 80);
     }, true);
   }
 
