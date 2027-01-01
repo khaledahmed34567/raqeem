@@ -104,6 +104,31 @@
     });
   }
 
+  /* ------------------------------------------------------- print a ticket --- */
+  function printCss() {
+    if (document.getElementById("rqPrintCss")) return;
+    var st = document.createElement("style");
+    st.id = "rqPrintCss";
+    st.textContent =
+      "@media print{body.rq-tk-printing *{visibility:hidden!important}" +
+      "body.rq-tk-printing .rq-print-ticket,body.rq-tk-printing .rq-print-ticket *{visibility:visible!important}" +
+      "body.rq-tk-printing .rq-print-ticket{position:absolute!important;inset-inline-start:0!important;top:0!important;width:100%!important;box-shadow:none!important;background:#fff!important;color:#111!important}" +
+      "body.rq-tk-printing .rq-print-ticket button{display:none!important}}";
+    document.head.appendChild(st);
+  }
+  function printTicket(card) {
+    printCss();
+    document.body.classList.add("rq-tk-printing");
+    card.classList.add("rq-print-ticket");
+    var done = function () {
+      document.body.classList.remove("rq-tk-printing");
+      card.classList.remove("rq-print-ticket");
+      window.removeEventListener("afterprint", done);
+    };
+    window.addEventListener("afterprint", done);
+    setTimeout(function () { try { window.print(); } catch (e) { done(); } }, 60);
+  }
+
   /* -------------------------------------------------- most-read articles --- */
   var READ_KEY = "rq_kb_read";
 
@@ -311,6 +336,7 @@
       bar.innerHTML =
         '<button class="rq-btn ghost" type="button" data-act="copy">' + esc(t("انسخ الرقم", "Copy number")) + "</button>" +
         '<button class="rq-btn ghost" type="button" data-act="save">' + esc(t("نزّل نسخة", "Download")) + "</button>" +
+        '<button class="rq-btn ghost" type="button" data-act="print">' + esc(t("اطبع التذكرة", "Print")) + "</button>" +
         '<button class="rq-btn ghost" type="button" data-act="del">' + esc(t("احذف من القائمة", "Remove")) + "</button>";
       card.appendChild(bar);
 
@@ -325,6 +351,8 @@
           }).catch(function () {});
         } else if (act === "save") {
           download("raqeem-" + tno + ".txt", asText(rec));
+        } else if (act === "print") {
+          printTicket(card);
         } else if (act === "del") {
           write(read().filter(function (r) { return r.tno !== tno; }));
           card.remove();
