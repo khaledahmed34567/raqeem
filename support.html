@@ -40,6 +40,14 @@
   .att-list li{display:flex;gap:8px;align-items:center;padding:4px 0}
   .att-list a{color:var(--rq-orange)}
   .tbl-scroll{overflow:auto}
+  @media (max-width:620px){
+    .rq-header .rq-wrap{flex-wrap:wrap;gap:8px;padding-block:8px}
+    .rq-nav{gap:4px}
+    .rq-nav a{padding:6px 9px;font-size:12.5px}
+    .rq-nav a[href="/returns.html"],.rq-nav a[href="/terms.html"]{display:none}
+    .rq-hero{padding-top:var(--rq-s6)}
+    .rq-hero h1{font-size:clamp(26px,7vw,34px)}
+  }
   @media print{.rq-header,.rq-footer,.no-print,.rq-hero{display:none!important}}
 </style>
 </head>
