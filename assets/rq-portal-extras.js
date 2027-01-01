@@ -32,6 +32,18 @@
   function fmt(ts) {
     try { return new Date(ts).toLocaleString(isAr() ? "ar-EG" : "en-GB"); } catch (e) { return ""; }
   }
+  var REMIND_KEY = "rq_tk_remind";
+  var REMIND_MS = 3 * 24 * 60 * 60 * 1000;
+  function reminders() {
+    try { var o = JSON.parse(localStorage.getItem(REMIND_KEY) || "{}"); return o && typeof o === "object" ? o : {}; } catch (e) { return {}; }
+  }
+  function setRemind(tno, ts) {
+    try {
+      var o = reminders();
+      if (ts) o[tno] = ts; else delete o[tno];
+      localStorage.setItem(REMIND_KEY, JSON.stringify(o));
+    } catch (e) {}
+  }
   var curCat = "";
   function applyFilter() {
     var grid = document.getElementById("myTickets");
@@ -466,6 +478,25 @@
         '<button class="rq-btn ghost" type="button" data-act="print">' + esc(t("اطبع التذكرة", "Print")) + "</button>" +
         '<button class="rq-btn ghost" type="button" data-act="del">' + esc(t("احذف من القائمة", "Remove")) + "</button>";
       card.appendChild(bar);
+
+      var rts = reminders()[tno] || 0;
+      var rb = document.createElement("button");
+      rb.type = "button";
+      rb.className = "rq-btn ghost";
+      rb.setAttribute("data-act", "remind");
+      rb.textContent = !rts ? t("فكّرني بعد ٣ أيام", "Remind me in 3 days")
+        : (rts > Date.now() ? t("شيل التذكير", "Clear reminder") : t("مدّد ٣ أيام", "Snooze 3 days"));
+      bar.appendChild(rb);
+      if (rts && rts <= Date.now()) {
+        var due = document.createElement("span");
+        due.className = "rq-badge";
+        due.setAttribute("data-rqdue", "1");
+        due.style.cssText = "margin-inline-start:8px";
+        due.textContent = t("محتاجة متابعة", "Follow-up due");
+        var head = card.querySelector(".rq-row");
+        if (head) head.appendChild(due); else card.appendChild(due);
+      }
+
       noteRow(card, tno);
 
       bar.addEventListener("click", function (e) {
@@ -481,6 +512,17 @@
           download("raqeem-" + tno + ".txt", asText(rec));
         } else if (act === "print") {
           printTicket(card);
+        } else if (act === "remind") {
+          var cur = reminders()[tno] || 0;
+          var next = (!cur || cur <= Date.now()) ? Date.now() + REMIND_MS : 0;
+          setRemind(tno, next);
+          if (!next) {
+            b.textContent = t("فكّرني بعد ٣ أيام", "Remind me in 3 days");
+            var db = card.querySelector("[data-rqdue]");
+            if (db) db.remove();
+          } else {
+            b.textContent = t("شيل التذكير", "Clear reminder");
+          }
         } else if (act === "del") {
           write(read().filter(function (r) { return r.tno !== tno; }));
           card.remove();
