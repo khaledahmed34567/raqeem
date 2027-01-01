@@ -376,9 +376,12 @@
       grid.parentNode.insertBefore(bar, grid);
     }
     if (!list.length) { if (bar.innerHTML !== "") bar.innerHTML = ""; return; }
+    var rem = reminders();
+    var dueCount = list.filter(function (r) { var ts = rem[r.tno] || 0; return ts && ts <= Date.now(); }).length;
     var markup =
       '<span class="rq-small">' +
       esc(t("عندك " + list.length + " تذكرة محفوظة على الجهاز ده", list.length + " ticket(s) saved on this device")) +
+      (dueCount ? esc(t(" · " + dueCount + " محتاجة متابعة", " · " + dueCount + " need follow-up")) : "") +
       "</span>" +
       '<span class="rq-row" style="gap:8px">' +
       (list.length >= 3
@@ -523,6 +526,7 @@
           } else {
             b.textContent = t("شيل التذكير", "Clear reminder");
           }
+          summary();
         } else if (act === "del") {
           write(read().filter(function (r) { return r.tno !== tno; }));
           card.remove();
