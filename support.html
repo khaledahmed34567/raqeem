@@ -61,11 +61,25 @@
       <a href="/support.html" aria-current="page" data-i="support">الدعم الفني</a>
       <a href="/returns.html" data-i="returns">الاسترجاع</a>
       <a href="/terms.html" data-i="terms">الشروط</a>
+      <button class="rq-chip" id="a11yBtn" type="button" aria-expanded="false" aria-controls="a11yPanel" data-i="a11y">الوصول</button>
       <button class="rq-chip" id="langBtn" type="button" aria-label="Switch language">EN</button>
     </nav>
   </div>
 </header>
 
+<div id="a11yPanel" hidden class="no-print">
+  <div class="rq-wrap" style="padding:12px 0">
+    <div class="rq-card" style="display:flex;gap:12px;flex-wrap:wrap;align-items:center">
+      <b style="font-size:var(--rq-fs-sm)" data-i="a11yH">إعدادات القراءة</b>
+      <div class="rq-row" role="group" aria-label="Text size">
+        <button class="rq-chip" type="button" data-fs="sm" data-i="fsSm">نص أصغر</button>
+        <button class="rq-chip" type="button" data-fs="md" data-i="fsMd">عادي</button>
+        <button class="rq-chip" type="button" data-fs="lg" data-i="fsLg">نص أكبر</button>
+      </div>
+      <button class="rq-chip" type="button" id="contrastBtn" aria-pressed="false" data-i="contrast">تباين عالٍ</button>
+    </div>
+  </div>
+</div>
 <main id="main">
   <section class="rq-hero">
     <div class="rq-wrap">
@@ -191,6 +205,11 @@
     <div class="rq-wrap">
       <h2 data-i="trkH">تابع تذاكرك</h2>
       <p class="rq-muted" style="font-size:var(--rq-fs-sm);max-width:70ch" data-i="trkLead">تذاكرك محفوظة على الجهاز اللي بعت منها، عشان تقدر تشوف رقمها وتطبعها. لو غيّرت جهاز، ابعتلنا رقم التذكرة على واتساب وهنرجعلك بالحالة.</p>
+      <div class="kb-search" style="max-width:520px">
+        <input id="lookupNo" type="text" dir="ltr" placeholder="RQ-XXXXXX-XXXX" aria-label="Ticket number" data-i-ph="lookupPh">
+        <button class="rq-btn ghost" type="button" id="lookupBtn" data-i="lookup">دوّر</button>
+      </div>
+      <div id="lookupOut" style="margin-bottom:16px"></div>
       <div id="myTickets" class="rq-grid g2"></div>
     </div>
   </section>
@@ -203,6 +222,7 @@
         <button class="rq-btn ghost" type="button" id="kbClear" data-i="clear">مسح</button>
       </div>
       <div class="pill-row" id="kbCats"></div>
+      <div class="pill-row" id="kbPop" aria-label="Popular searches"></div>
       <div id="kbList"></div>
       <p class="rq-small" id="kbEmpty" hidden data-i="kbNone">مفيش نتيجة للكلمة دي. جرّب كلمة أبسط، أو افتح تذكرة.</p>
     </div>
@@ -304,7 +324,10 @@ const L = {
   sentFail:"التذكرة مبعتتش. جرّب تاني، أو ابعتلنا على واتساب.",draftSaved:"اتحفظت مسودة على الجهاز.",draftCleared:"المسودة اتمسحت.",
   attMax:"أقصى عدد 3 صور.",attBig:"الصورة أكبر من 5 ميجا.",attFail:"الصورة مش اترفعت.",
   days:"يوم",today:"النهارده",eligYes:"الطلب داخل مدة الاسترجاع.",eligNo:"الطلب خرج من مدة الاسترجاع (14 يوم).",eligDef:"العيب الصناعي داخل 30 يوم، ارفع صورة العيب في التذكرة.",eligUsed:"المنتج المستخدم أو العلبة التالفة مش داخل الاسترجاع إلا لو فيه عيب صناعة.",pickDate:"اختار تاريخ الاستلام الأول.",
-  wizRestart:"من الأول",wizTicket:"افتح تذكرة بالتفاصيل"},
+  wizRestart:"من الأول",wizTicket:"افتح تذكرة بالتفاصيل",
+  a11y:"الوصول",a11yH:"إعدادات القراءة",fsSm:"نص أصغر",fsMd:"عادي",fsLg:"نص أكبر",contrast:"تباين عالٍ",
+  lookup:"دوّر",lookupPh:"RQ-XXXXXX-XXXX",waFollow:"كلّمنا على واتساب",follow:"متابعة التذكرة",
+  helpful:"نفعتك؟",helpedCount:"استفادوا"},
  en:{skip:"Skip to content",store:"Store",support:"Support",returns:"Returns",terms:"Terms",
   eyebrow:"Help centre",h1:"Technical support portal",
   lead:"Everything about your order in one place: open a ticket, read the answer yourself, or reach us on WhatsApp and Telegram.",
@@ -335,7 +358,10 @@ const L = {
   sentFail:"The ticket did not send. Try again, or message us on WhatsApp.",draftSaved:"Draft saved on this device.",draftCleared:"Draft cleared.",
   attMax:"Up to 3 images.",attBig:"That image is over 5 MB.",attFail:"The image did not upload.",
   days:"days",today:"today",eligYes:"This order is inside the return window.",eligNo:"This order is past the 14-day return window.",eligDef:"Defect inside the 30-day window — attach a photo of the fault to the ticket.",eligUsed:"Used items or damaged packaging are outside the return window unless there is a manufacturing defect.",pickDate:"Pick the delivery date first.",
-  wizRestart:"Start again",wizTicket:"Open a ticket with these details"}
+  wizRestart:"Start again",wizTicket:"Open a ticket with these details",
+  a11y:"Access",a11yH:"Reading settings",fsSm:"Smaller text",fsMd:"Default",fsLg:"Larger text",contrast:"High contrast",
+  lookup:"Find",lookupPh:"RQ-XXXXXX-XXXX",waFollow:"Message us on WhatsApp",follow:"Follow up",
+  helpful:"Was this useful?",helpedCount:"found this useful"}
 };
 let lang = (localStorage.getItem("rq_lang")==="en")?"en":"ar";
 const t = k => (L[lang] && L[lang][k]) || L.ar[k] || k;
@@ -348,7 +374,7 @@ function applyLang(){
   document.querySelectorAll("[data-i-ph]").forEach(el=>{ const k=el.getAttribute("data-i-ph"); if(L[lang][k]) el.placeholder = L[lang][k]; });
   document.getElementById("langBtn").textContent = lang==="ar" ? "EN" : "ع";
   localStorage.setItem("rq_lang", lang);
-  renderKB(); renderWiz(); renderTickets(); updatePrio();
+  renderKB(); renderPopular(); renderWiz(); renderTickets(); updatePrio();
 }
 
 /* ---------------------------------------------------------- knowledge base --- */
@@ -416,9 +442,34 @@ function renderKB(){
   });
   document.getElementById("kbList").innerHTML = items.map(x=>{
     const qq = lang==="ar"?x.q:x.qEn, aa = lang==="ar"?x.a:x.aEn;
-    return `<div class="kb-item"><span class="kb-cat">${esc(x.c)}</span><h3>${hl(qq,q)}</h3><p>${hl(aa,q)}</p></div>`;
+    const idx = KB.indexOf(x);
+    const vote = kbVotes()[idx] || 0;
+    return `<div class="kb-item" data-kb="${idx}"><span class="kb-cat">${esc(x.c)}</span><h3>${hl(qq,q)}</h3><p>${hl(aa,q)}</p>
+      <div class="rq-row" style="margin-top:10px">
+        <button class="rq-chip" type="button" data-helpful="${idx}">${esc(t("helpful"))}</button>
+        <span class="rq-small" data-votes="${idx}">${vote? esc(vote + " " + t("helpedCount")) : ""}</span>
+      </div></div>`;
   }).join("");
   document.getElementById("kbEmpty").hidden = items.length>0;
+  document.querySelectorAll("[data-helpful]").forEach(b=>b.addEventListener("click",()=>{
+    const i = b.getAttribute("data-helpful");
+    const v = kbVotes(); v[i] = (v[i]||0)+1;
+    localStorage.setItem("rq_kb_votes", JSON.stringify(v));
+    const c = document.querySelector('[data-votes="'+i+'"]');
+    if(c) c.textContent = v[i] + " " + t("helpedCount");
+    b.disabled = true;
+  }));
+}
+
+function kbVotes(){ try{ return JSON.parse(localStorage.getItem("rq_kb_votes")||"{}"); }catch(e){ return {}; } }
+function renderPopular(){
+  const pops = lang==="ar" ? ["شاحن","استرجاع","دفع","ضمان","توصيل"] : ["charger","return","payment","warranty","delivery"];
+  const box = document.getElementById("kbPop");
+  if(!box) return;
+  box.innerHTML = pops.map(k=>`<button type="button" class="rq-chip" data-pop="${esc(k)}">${esc(k)}</button>`).join("");
+  box.querySelectorAll("[data-pop]").forEach(b=>b.addEventListener("click",()=>{
+    document.getElementById("kbQ").value = b.dataset.pop; kbQuery = b.dataset.pop; renderKB();
+  }));
 }
 document.getElementById("kbQ").addEventListener("input",e=>{kbQuery=e.target.value;renderKB();});
 document.getElementById("kbClear").addEventListener("click",()=>{kbQuery="";document.getElementById("kbQ").value="";renderKB();});
@@ -593,7 +644,8 @@ form.addEventListener("submit", async e=>{
     chan: val("f-chan"), prio: ["order","pay","return"].includes(val("f-cat")) ? "high" : "normal",
     lang, tno, status: "new", src: "portal",
     attach: state.att.map(a=>a.url), attachNames: state.att.map(a=>a.name),
-    ua: navigator.userAgent.slice(0,180)
+    ua: navigator.userAgent.slice(0,180),
+    parent: window.RQ_PARENT || null
   };
   try{
     await addDoc(collection(db,"tickets"), doc);
@@ -658,11 +710,76 @@ function renderTickets(){
     <h3 style="margin-top:10px">${esc(r.subj)}</h3>
     <p>${esc(r.cat)}${r.order?" · "+esc(r.order):""}</p>
     <p class="rq-small" dir="ltr">${new Date(r.at).toLocaleString(lang==="ar"?"ar-EG":"en-GB")}</p>
+    <button class="rq-btn ghost" type="button" data-follow="${esc(r.tno)}" data-subj="${esc(r.subj)}" style="margin-top:10px">${esc(t("follow"))}</button>
   </div>`).join("");
+  box.querySelectorAll("[data-follow]").forEach(b=>b.addEventListener("click",()=>followUp(b.dataset.follow, b.dataset.subj)));
 }
 
 document.getElementById("langBtn").addEventListener("click", ()=>{ lang = lang==="ar"?"en":"ar"; applyLang(); });
 applyLang();
+
+
+/* ------------------------------------------------------ accessibility --- */
+const FS = {sm:"14px", md:"", lg:"17.5px"};
+function applyPrefs(){
+  const fs = localStorage.getItem("rq_fs")||"md";
+  document.documentElement.style.fontSize = FS[fs] || "";
+  document.querySelectorAll("[data-fs]").forEach(b=>b.setAttribute("aria-pressed", String(b.dataset.fs===fs)));
+  const hc = localStorage.getItem("rq_hc")==="1";
+  document.documentElement.setAttribute("data-rq-contrast", hc?"high":"normal");
+  const cb = document.getElementById("contrastBtn"); if(cb) cb.setAttribute("aria-pressed", String(hc));
+}
+document.getElementById("a11yBtn").addEventListener("click",()=>{
+  const p = document.getElementById("a11yPanel");
+  const open = p.hidden; p.hidden = !open;
+  document.getElementById("a11yBtn").setAttribute("aria-expanded", String(open));
+});
+document.querySelectorAll("[data-fs]").forEach(b=>b.addEventListener("click",()=>{ localStorage.setItem("rq_fs", b.dataset.fs); applyPrefs(); }));
+document.getElementById("contrastBtn").addEventListener("click",()=>{
+  const on = localStorage.getItem("rq_hc")==="1";
+  localStorage.setItem("rq_hc", on?"0":"1"); applyPrefs();
+});
+applyPrefs();
+
+/* ---------------------------------------------------------- lookup --- */
+document.getElementById("lookupBtn").addEventListener("click",()=>{
+  const q = (document.getElementById("lookupNo").value||"").trim().toUpperCase();
+  const out = document.getElementById("lookupOut");
+  if(!q){ out.innerHTML = ""; return; }
+  let all = [];
+  try{ all = JSON.parse(localStorage.getItem("rq_tk")||"[]"); }catch(e){}
+  const hit = all.find(x=>String(x.tno).toUpperCase()===q);
+  if(hit){
+    out.innerHTML = `<div class="rq-alert ok"><div><b class="rq-mono" dir="ltr">${esc(hit.tno)}</b> — ${esc(hit.subj)}<br>
+      <span class="rq-small">${new Date(hit.at).toLocaleString(lang==="ar"?"ar-EG":"en-GB")}</span></div></div>`;
+  } else {
+    const msg = lang==="ar"
+      ? "الرقم ده مش محفوظ على الجهاز ده. ابعتلنا الرقم على واتساب وهنرجعلك بالحالة."
+      : "That number is not saved on this device. Send it to us on WhatsApp and we will come back with the status.";
+    out.innerHTML = `<div class="rq-alert warn"><div>${esc(msg)}
+      <div style="margin-top:10px"><a class="rq-btn green" target="_blank" rel="noopener"
+        href="https://wa.me/201097916886?text=${encodeURIComponent((lang==="ar"?"متابعة تذكرة ":"Following up on ticket ")+q)}">${esc(t("waFollow"))}</a></div></div></div>`;
+  }
+});
+
+/* ------------------------------------------------ follow up a ticket --- */
+function followUp(tno, subj){
+  const f = document.getElementById("ticketForm");
+  document.getElementById("f-subj").value = (lang==="ar"?"متابعة تذكرة ":"Follow-up on ticket ") + tno;
+  document.getElementById("f-msg").value = (lang==="ar"?"متابعة للتذكرة "+tno+" ("+subj+"): ":"Following up on ticket "+tno+" ("+subj+"): ");
+  window.RQ_PARENT = tno;
+  document.getElementById("ticket").scrollIntoView({behavior:"smooth"});
+  setTimeout(()=>document.getElementById("f-msg").focus(), 400);
+}
+
+/* ------------------------------------------------------ structured data --- */
+try{
+  const ld = {"@context":"https://schema.org","@type":"FAQPage","inLanguage":"ar",
+    "mainEntity": KB.map(x=>({"@type":"Question","name":x.q,
+      "acceptedAnswer":{"@type":"Answer","text":x.a}}))};
+  const sc = document.createElement("script"); sc.type = "application/ld+json";
+  sc.textContent = JSON.stringify(ld); document.head.appendChild(sc);
+}catch(e){}
 
 /* restore a draft if there is one */
 try{
