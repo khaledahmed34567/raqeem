@@ -606,7 +606,46 @@
     });
   }
 
-  /* ------------------------------------------------------------- wiring ---- */
+    /* --------------------------------------------------- offline notice ---- */
+  function offline() {
+    if (document.getElementById("rqOff")) return;
+    var st = document.createElement("style");
+    st.id = "rqOffCss";
+    st.textContent =
+      "#rqOff{position:fixed;left:50%;transform:translateX(-50%);bottom:14px;z-index:9999;" +
+      "max-width:min(92vw,520px);padding:10px 14px;border-radius:12px;font-size:.86rem;line-height:1.7;" +
+      "box-shadow:0 8px 24px rgba(0,0,0,.18);display:none;text-align:center}" +
+      "#rqOff.on{display:block}" +
+      "#rqOff.off{background:#7a1f1f;color:#fff}" +
+      "#rqOff.back{background:#1f5d3a;color:#fff}" +
+      "@media print{#rqOff{display:none!important}}";
+    document.head.appendChild(st);
+    var b = document.createElement("div");
+    b.id = "rqOff";
+    b.setAttribute("role", "status");
+    b.setAttribute("aria-live", "polite");
+    document.body.appendChild(b);
+    var timer = null;
+    function show(isOff) {
+      clearTimeout(timer);
+      if (isOff) {
+        b.className = "on off";
+        b.textContent = t(
+          "مفيش اتصال بالإنترنت. التذاكر المحفوظة على جهازك زي ما هي، وأي إرسال هيستنى لما الاتصال يرجع.",
+          "You are offline. Your saved tickets stay on this device, and sending waits until you reconnect."
+        );
+      } else {
+        b.className = "on back";
+        b.textContent = t("رجع الاتصال.", "Back online.");
+        timer = setTimeout(function () { b.className = ""; b.textContent = ""; }, 2500);
+      }
+    }
+    window.addEventListener("offline", function () { show(true); });
+    window.addEventListener("online", function () { show(false); });
+    if (navigator.onLine === false) show(true);
+  }
+
+/* ------------------------------------------------------------- wiring ---- */
   var pending = false;
   function refresh() {
     if (pending) return;
@@ -628,6 +667,7 @@
     guard();
     receiptHelp();
     watchReads();
+    offline();
     try {
       new MutationObserver(title).observe(document.documentElement, { attributes: true, attributeFilter: ["lang"] });
     } catch (e) {}
