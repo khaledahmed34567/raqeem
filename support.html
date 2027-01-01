@@ -25,6 +25,10 @@
   .kb-item+.kb-item{margin-top:8px}
   .kb-item h3{margin:0 0 6px;font-size:var(--rq-fs-sm)}
   .kb-item p{margin:0;color:var(--rq-muted);font-size:var(--rq-fs-sm);line-height:1.8}
+ /* visible keyboard focus on every control */
+ a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,[tabindex]:focus-visible{outline:3px solid var(--rq-orange);outline-offset:3px;border-radius:8px}
+ .rq-skip{position:absolute;inset-inline-start:-9999px;top:8px;z-index:99;background:var(--rq-orange);color:#0b0908;padding:10px 16px;border-radius:10px;font-weight:800}
+ .rq-skip:focus,.rq-skip:focus-visible{inset-inline-start:16px;outline:3px solid #fff;outline-offset:2px}
   .kb-item mark{background:var(--rq-orange);color:#fff;border-radius:3px;padding:0 2px}
   .kb-cat{font-size:11px;color:var(--rq-orange);font-weight:700;letter-spacing:.06em;text-transform:uppercase}
   .wiz{background:var(--rq-surface);border:1px solid var(--rq-line);border-radius:var(--rq-r-lg);padding:var(--rq-s5)}
@@ -893,6 +897,20 @@ try{
       "acceptedAnswer":{"@type":"Answer","text":x.a}}))};
   const sc = document.createElement("script"); sc.type = "application/ld+json";
   sc.textContent = JSON.stringify(ld); document.head.appendChild(sc);
+}catch(e){}
+
+/* ------------------------------------------- arriving from a product --- */
+try{
+  const qp = new URLSearchParams(location.search);
+  const ask = qp.get("ask"), pid = qp.get("pid");
+  if(ask){
+    document.getElementById("f-cat").value = "product"; updatePrio();
+    document.getElementById("f-subj").value = (lang==="ar"?"سؤال عن منتج: ":"Question about: ") + ask;
+    document.getElementById("f-msg").value = (lang==="ar"
+      ? "عايز أعرف أكتر عن: " + ask + (pid ? " (رقم المنتج " + pid + ")" : "") + "\n\nسؤالي: "
+      : "I would like to know more about: " + ask + (pid ? " (product " + pid + ")" : "") + "\n\nMy question: ");
+    setTimeout(()=>{ document.getElementById("ticket").scrollIntoView({behavior:"smooth"}); document.getElementById("f-msg").focus(); }, 500);
+  }
 }catch(e){}
 
 /* restore a draft if there is one */
