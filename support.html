@@ -107,6 +107,11 @@
         <a class="rq-card is-link ch" href="mailto:contact@raqeem.qd.je">
           <span class="ico">@</span><span><b data-i="mail">البريد</b><span dir="ltr">contact@raqeem.qd.je</span></span></a>
       </div>
+      <div class="rq-card" style="margin-top:16px;display:flex;gap:12px;flex-wrap:wrap;align-items:center;justify-content:space-between">
+        <div><b style="font-size:var(--rq-fs-sm)" data-i="statusH">حالة الخدمة</b>
+          <div class="rq-small" id="statusOut" data-i="statusIdle">افحص بضغطة إن المتجر ورفع الصور والدعم شغالين دلوقتي.</div></div>
+        <button class="rq-btn ghost" type="button" id="statusBtn" data-i="statusBtn">افحص</button>
+      </div>
     </div>
   </section>
 
@@ -327,7 +332,10 @@ const L = {
   wizRestart:"من الأول",wizTicket:"افتح تذكرة بالتفاصيل",
   a11y:"الوصول",a11yH:"إعدادات القراءة",fsSm:"نص أصغر",fsMd:"عادي",fsLg:"نص أكبر",contrast:"تباين عالٍ",
   lookup:"دوّر",lookupPh:"RQ-XXXXXX-XXXX",waFollow:"كلّمنا على واتساب",follow:"متابعة التذكرة",
-  helpful:"نفعتك؟",helpedCount:"استفادوا"},
+  helpful:"نفعتك؟",helpedCount:"استفادوا",
+  retStart:"افتح طلب استرجاع بالبيانات دي",statusH:"حالة الخدمة",statusBtn:"افحص",
+  statusIdle:"افحص بضغطة إن المتجر ورفع الصور والدعم شغالين دلوقتي.",statusChecking:"بنفحص…",
+  st_store:"المتجر",st_upload:"رفع الصور",st_data:"قاعدة البيانات"},
  en:{skip:"Skip to content",store:"Store",support:"Support",returns:"Returns",terms:"Terms",
   eyebrow:"Help centre",h1:"Technical support portal",
   lead:"Everything about your order in one place: open a ticket, read the answer yourself, or reach us on WhatsApp and Telegram.",
@@ -361,7 +369,10 @@ const L = {
   wizRestart:"Start again",wizTicket:"Open a ticket with these details",
   a11y:"Access",a11yH:"Reading settings",fsSm:"Smaller text",fsMd:"Default",fsLg:"Larger text",contrast:"High contrast",
   lookup:"Find",lookupPh:"RQ-XXXXXX-XXXX",waFollow:"Message us on WhatsApp",follow:"Follow up",
-  helpful:"Was this useful?",helpedCount:"found this useful"}
+  helpful:"Was this useful?",helpedCount:"found this useful",
+  retStart:"Open a return request with these details",statusH:"Service status",statusBtn:"Check",
+  statusIdle:"One tap to check the store, image upload and data services are up.",statusChecking:"Checking…",
+  st_store:"Store",st_upload:"Image upload",st_data:"Database"}
 };
 let lang = (localStorage.getItem("rq_lang")==="en")?"en":"ar";
 const t = k => (L[lang] && L[lang][k]) || L.ar[k] || k;
@@ -412,6 +423,36 @@ const KB = [
  {c:"الاستلام",cat:"Delivery",q:"استلمت منتج مختلف أو تالف",qEn:"I received the wrong or damaged item",
   a:"صوّر المنتج والعلبة والفاتورة، وافتح تذكرة استرجاع على طول. متستخدمش المنتج لو ناوي ترجّعه، عشان الحالة بتأثر على القبول.",
   aEn:"Photograph the item, the box and the invoice, then open a return ticket straight away. Do not use the item if you plan to return it."},
+ {c:"الدفع",cat:"Payment",q:"إزاي أرفع إيصال التحويل؟",qEn:"How do I upload the transfer receipt?",
+  a:"من صفحة الدفع بعد تأكيد الطلب، اكتب رقم عملية التحويل وارفع صورة الإيصال. الصورة لازم تكون JPG أو PNG أو WEBP وبحد أقصى 5 ميجا، والاتنين مطلوبين قبل ما الفاتورة تروح للمراجعة.",
+  aEn:"From the payment page after confirming the order, add the transfer reference and upload the receipt. The image must be JPG, PNG or WEBP up to 5 MB, and both are required before the invoice goes to review."},
+ {c:"الدفع",cat:"Payment",q:"الدفع عند الاستلام متاح؟",qEn:"Is cash on delivery available?",
+  a:"أيوه، الدفع عند الاستلام متاح كخيار مع فودافون كاش وإنستاباي. اختار الطريقة اللي تريحك وقت تأكيد الطلب.",
+  aEn:"Yes, cash on delivery is available alongside Vodafone Cash and InstaPay. Pick whichever suits you when confirming the order."},
+ {c:"الطلبات",cat:"Order",q:"إزاي ألغي الطلب؟",qEn:"How do I cancel an order?",
+  a:"الإلغاء ممكن قبل ما الطلب يخرج للتوصيل. ابعت رقم الطلب على واتساب بسرعة، ولو الطلب اتحرك خلاص بنشوف إمكانية الرجوع.",
+  aEn:"Cancellation is possible before the order leaves for delivery. Send the order number on WhatsApp quickly; once it has moved we check whether it can be recalled."},
+ {c:"الطلبات",cat:"Order",q:"أقصى كمية أقدر أطلبها من منتج؟",qEn:"Is there a quantity limit?",
+  a:"السلة بتسمح بحد أقصى 8 قطع من نفس المنتج. لو محتاج كمية أكبر للشركة أو المدرسة، اكتبها في تذكرة ونرتبها معاك.",
+  aEn:"The cart allows up to 8 units of the same product. For larger quantities for a company or school, send a ticket and we arrange it."},
+ {c:"الدفع",cat:"Payment",q:"كود الخصم مش شغال، ليه؟",qEn:"My discount code is not working, why?",
+  a:"كل كود خصم بيتستخدم مرة واحدة لكل حساب، وبيتحسب قبل الإجمالي في السلة. لو الكود قديم أو مستخدم قبل كده، ابعتلنا الكود في تذكرة ونتأكد منه.",
+  aEn:"Each code works once per account and is applied in the cart before the total. If it is old or already used, send it in a ticket and we check it."},
+ {c:"المنتجات",cat:"Products",q:"إزاي أختار حقيبة مناسبة لمقاس لابتوبي؟",qEn:"How do I pick a bag for my laptop size?",
+  a:"قيس عرض وطول اللابتوب بالسنتيمتر، وقارنهم بمقاس الحقيبة المكتوب في صفحة المنتج. لو على الحد، اختار مقاس أكبر شوية عشان البطانة.",
+  aEn:"Measure your laptop in centimetres and compare with the bag size on the product page. If it is borderline, size up to allow for padding."},
+ {c:"المنتجات",cat:"Products",q:"الشاحن بيسخن، ده طبيعي؟",qEn:"My charger gets warm, is that normal?",
+  a:"سخونة خفيفة أثناء الشحن طبيعية. لو بيسخن بشكل مقلق أو بيفصل، افصل الكهرباء على طول وافتح تذكرة بصور وموديل الشاحن.",
+  aEn:"Mild warmth while charging is normal. If it gets alarmingly hot or cuts out, unplug it and open a ticket with photos and the model."},
+ {c:"الاسترجاع",cat:"Returns",q:"الاسترجاع بياخد قد إيه؟",qEn:"How long does a return take?",
+  a:"بعد ما نستلم المنتج ونتأكد من حالته، بنرجع المبلغ بنفس طريقة الدفع. المدة الفعلية بتتوقف على طريقة الدفع، وهنأكدها لك في التذكرة.",
+  aEn:"Once we receive the item and check its condition, the refund goes back by the same payment method. The actual time depends on the method and we confirm it in the ticket."},
+ {c:"الحساب",cat:"Account",q:"بياناتي محفوظة إزاي؟",qEn:"How is my data stored?",
+  a:"بياناتك محفوظة في حسابك عندنا وبس بتستخدم لتأكيد الطلبات والتوصيل والدعم. بنستخدمها في حدود تشغيل المتجر فقط، ولو عايز تحذف حسابك ابعت تذكرة.",
+  aEn:"Your details stay in your account and are used only for orders, delivery and support. If you want your account deleted, send a ticket."},
+ {c:"الدعم",cat:"Support",q:"إمتى الرد بيوصل؟",qEn:"When will I hear back?",
+  a:"الرد بيجي على القناة اللي تختارها في التذكرة. واتساب وتيليجرام أسرع من البريد، والتذاكر بتترتب بالأولوية اللي بتتحدد من نوع المشكلة.",
+  aEn:"The reply comes on the channel you pick in the ticket. WhatsApp and Telegram are faster than email, and tickets are ordered by the priority set from the problem type."},
  {c:"الاستلام",cat:"Delivery",q:"التوصيل بيغطي منطقتي؟",qEn:"Do you deliver to my area?",
   a:"التوصيل حاليًا لمراكز الدكلهلية، والرسوم بتظهر في السلة حسب المركز. لو مركزك مش ظاهر، اكتبه في تذكرة ونشوف.",
   aEn:"Delivery currently covers Dakahlia districts and the fee shows in the cart by district. If yours is missing, send it in a ticket."}
@@ -549,7 +590,18 @@ document.getElementById("checkBtn").addEventListener("click",()=>{
   } else if(days<=14 && cond==="ok"){ msg = t("eligYes"); }
   else if(days>14){ cls="err"; msg = t("eligNo"); }
   else { cls="warn"; msg = t("eligUsed"); }
-  out.innerHTML = `<div class="rq-alert ${cls}"><div><b>${days>=0?days:0} ${esc(t("days"))}</b> — ${esc(msg)}</div></div>`;
+  out.innerHTML = `<div class="rq-alert ${cls}"><div><b>${days>=0?days:0} ${esc(t("days"))}</b> — ${esc(msg)}
+    <div style="margin-top:10px"><button class="rq-btn" type="button" id="retStart">${esc(t("retStart"))}</button></div></div></div>`;
+  const rb = document.getElementById("retStart");
+  if(rb) rb.addEventListener("click", ()=>{
+    document.getElementById("f-cat").value = "return"; updatePrio();
+    document.getElementById("f-subj").value = lang==="ar" ? "طلب استرجاع/استبدال" : "Return or exchange request";
+    document.getElementById("f-msg").value = lang==="ar"
+      ? "تاريخ الاستلام: " + d + "\nحالة المنتج: " + document.getElementById("c-cond").selectedOptions[0].textContent + "\nسبب الطلب: "
+      : "Delivery date: " + d + "\nCondition: " + document.getElementById("c-cond").selectedOptions[0].textContent + "\nReason: ";
+    document.getElementById("ticket").scrollIntoView({behavior:"smooth"});
+    setTimeout(()=>document.getElementById("f-msg").focus(), 400);
+  });
 });
 
 /* ------------------------------------------------------------- ticket form --- */
@@ -771,6 +823,29 @@ function followUp(tno, subj){
   document.getElementById("ticket").scrollIntoView({behavior:"smooth"});
   setTimeout(()=>document.getElementById("f-msg").focus(), 400);
 }
+
+/* -------------------------------------------------------- status check --- */
+document.getElementById("statusBtn").addEventListener("click", async ()=>{
+  const out = document.getElementById("statusOut");
+  out.textContent = t("statusChecking");
+  const checks = [
+    {k:"store", url:"/?ping="+Date.now()},
+    {k:"upload", url:"https://raqeem-upload.khaledahmedelbrbary80.workers.dev/upload", opt:{method:"HEAD"}},
+    {k:"data", url:"https://firestore.googleapis.com/v1/projects/studio-1103988675-b2bf8/databases/(default)/documents/settings?pageSize=1&key=AIzaSyAh6U_SyBdhvcy9JI89YHu3jlXIS1ANW8A"}
+  ];
+  const rows = [];
+  for(const c of checks){
+    let ok = false;
+    try{
+      const ctl = new AbortController(); const tm = setTimeout(()=>ctl.abort(), 6000);
+      const r = await fetch(c.url, Object.assign({cache:"no-store", signal:ctl.signal}, c.opt||{}));
+      clearTimeout(tm);
+      ok = r.ok || r.status === 405 || r.status === 0;
+    }catch(e){ ok = false; }
+    rows.push(`<span class="rq-badge ${ok?"ok":"err"}">${esc(t("st_"+c.k))}: ${ok? "✓" : "✕"}</span>`);
+  }
+  out.innerHTML = rows.join(" ");
+});
 
 /* ------------------------------------------------------ structured data --- */
 try{
