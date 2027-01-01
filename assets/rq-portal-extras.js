@@ -48,6 +48,62 @@
     return t(arPlural(days, "منذ يوم", "منذ يومين", "منذ N أيام", "منذ N يوم"), days + "d ago");
   }
 
+  /* ------------------------------------------- related articles on receipt --- */
+  function relatedFor(subject) {
+    var q = words(subject);
+    if (!q.length) return [];
+    var items = [].slice.call(document.querySelectorAll("#kbList .kb-item"));
+    var hits = [];
+    items.forEach(function (it) {
+      var h3 = it.querySelector("h3");
+      var tt = norm(h3 ? h3.innerText : "");
+      var bt = norm(it.innerText);
+      var sc = 0;
+      q.forEach(function (w) {
+        if (tt.indexOf(w) >= 0) sc += 3;
+        else if (bt.indexOf(w) >= 0) sc += 1;
+      });
+      if (sc > 0) hits.push({ it: it, score: sc, title: (h3 || it).innerText.trim() });
+    });
+    hits.sort(function (a, b) { return b.score - a.score; });
+    return hits.slice(0, 3);
+  }
+
+  function receiptHelp() {
+    var box = document.getElementById("receipt");
+    if (!box || box.hidden) return;
+    var subj = document.getElementById("f-subj");
+    var text = (subj && subj.value) || "";
+    var hits = relatedFor(text);
+    var host = box.querySelector(".recv") || box;
+    var old = document.getElementById("rqRecHelp");
+    if (!hits.length) { if (old) old.remove(); return; }
+    var key = hits.map(function (h) { return h.title; }).join("|");
+    if (old && old.getAttribute("data-k") === key) return;
+    if (old) old.remove();
+    var wrap = document.createElement("div");
+    wrap.id = "rqRecHelp";
+    wrap.setAttribute("data-k", key);
+    wrap.style.cssText = "margin-top:14px;border-top:1px solid rgba(255,255,255,.08);padding-top:12px";
+    wrap.innerHTML = '<p class="rq-small" style="margin:0 0 8px">' +
+      esc(t("يمكن ده يفيدك وانت مستني:", "This may help while you wait:")) + "</p>" +
+      hits.map(function (h, i) {
+        return '<button class="rq-btn ghost" type="button" data-rh="' + i + '" style="margin:2px 4px 0 0;padding:4px 10px;font-size:inherit">' +
+          esc(h.title.slice(0, 70)) + "</button>";
+      }).join("");
+    host.appendChild(wrap);
+    Array.prototype.forEach.call(wrap.querySelectorAll("[data-rh]"), function (b) {
+      b.addEventListener("click", function () {
+        var h = hits[+b.getAttribute("data-rh")];
+        if (!h) return;
+        h.it.scrollIntoView({ behavior: "smooth", block: "center" });
+        h.it.style.transition = "background .3s";
+        h.it.style.background = "rgba(224,84,36,.18)";
+        setTimeout(function () { h.it.style.background = ""; }, 1600);
+      });
+    });
+  }
+
   /* ------------------------------------------------------- document title --- */
   var TITLES = { ar: "الدعم الفني | رقيم", en: "Support | Raqeem" };
   function title() {
@@ -461,7 +517,7 @@
     pending = true;
     setTimeout(function () {
       pending = false;
-      try { title(); summary(); decorate(); quick(); draft(); suggest(); recap(); guard(); } catch (e) {}
+      try { title(); summary(); decorate(); quick(); draft(); suggest(); recap(); guard(); receiptHelp(); } catch (e) {}
     }, 150);
   }
 
@@ -474,9 +530,14 @@
     suggest();
     recap();
     guard();
+    receiptHelp();
     try {
       new MutationObserver(title).observe(document.documentElement, { attributes: true, attributeFilter: ["lang"] });
     } catch (e) {}
+    var rec = document.getElementById("receipt");
+    if (rec) {
+      try { new MutationObserver(refresh).observe(rec, { childList: true, attributes: true, attributeFilter: ["hidden"] }); } catch (e) {}
+    }
     var grid = document.getElementById("myTickets");
     if (grid) {
       try { new MutationObserver(refresh).observe(grid, { childList: true }); } catch (e) {}
