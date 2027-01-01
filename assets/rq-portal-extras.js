@@ -32,6 +32,54 @@
   function fmt(ts) {
     try { return new Date(ts).toLocaleString(isAr() ? "ar-EG" : "en-GB"); } catch (e) { return ""; }
   }
+  var curCat = "";
+  function applyFilter() {
+    var grid = document.getElementById("myTickets");
+    if (!grid) return;
+    var byNo = {};
+    read().forEach(function (r) { byNo[r.tno] = r; });
+    Array.prototype.forEach.call(grid.children, function (card) {
+      if (!card.querySelector) return;
+      var n = card.querySelector(".rq-mono");
+      var rec = n ? byNo[n.textContent.trim()] : null;
+      var show = !curCat || (rec && rec.cat === curCat);
+      card.style.display = show ? "" : "none";
+    });
+  }
+  function filters() {
+    var grid = document.getElementById("myTickets");
+    if (!grid || !grid.parentNode) return;
+    var list = read();
+    var host = document.getElementById("rqFilter");
+    if (list.length < 2) {
+      if (host) host.remove();
+      curCat = "";
+      return;
+    }
+    var cats = [];
+    list.forEach(function (r) { if (r.cat && cats.indexOf(r.cat) < 0) cats.push(r.cat); });
+    if (!host) {
+      host = document.createElement("div");
+      host.id = "rqFilter";
+      host.className = "rq-row";
+      host.style.cssText = "gap:8px;flex-wrap:wrap;margin:0 0 12px";
+      host.setAttribute("role", "group");
+      host.setAttribute("aria-label", t("تصفية التذاكر بالنوع", "Filter tickets by type"));
+      grid.parentNode.insertBefore(host, grid);
+    }
+    host.textContent = "";
+    [{ v: "", l: t("الكل", "All") }].concat(cats.map(function (c) { return { v: c, l: catLabel(c) }; })).forEach(function (o) {
+      var b = document.createElement("button");
+      b.type = "button";
+      b.className = "rq-btn ghost";
+      b.setAttribute("aria-pressed", curCat === o.v ? "true" : "false");
+      if (curCat === o.v) b.style.fontWeight = "600";
+      b.textContent = o.l;
+      b.addEventListener("click", function () { curCat = o.v; filters(); applyFilter(); });
+      host.appendChild(b);
+    });
+  }
+
   // the saved card prints the raw category code; take the label from the page's own select
   function catLabel(code) {
     try {
@@ -440,6 +488,8 @@
         }
       });
     });
+    filters();
+    applyFilter();
   }
 
   /* ---------------------------------------------------- quick services ----- */
