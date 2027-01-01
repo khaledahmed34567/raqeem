@@ -138,7 +138,12 @@
     if (!box) {
       box = document.createElement("div");
       box.id = "rqRecent";
-      g.parentNode.insertBefore(box, g);
+      // sit at the top of the shop section, above the toolbar and the grid
+      var shop = document.getElementById("shop");
+      var h2 = shop ? shop.querySelector("h2") : null;
+      if (shop && h2 && h2.parentNode === shop) shop.insertBefore(box, h2.nextSibling);
+      else if (shop) shop.insertBefore(box, shop.firstChild);
+      else g.parentNode.insertBefore(box, g);
     }
     if (!list.length) { box.classList.remove("on"); return; }
     box.innerHTML = '<h3>' + t("شاهدته مؤخرًا", "Recently viewed") + "</h3><div class=\"row\"></div>";
