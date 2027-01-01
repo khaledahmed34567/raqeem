@@ -32,6 +32,62 @@
   function fmt(ts) {
     try { return new Date(ts).toLocaleString(isAr() ? "ar-EG" : "en-GB"); } catch (e) { return ""; }
   }
+  var NOTES_KEY = "rq_tk_notes";
+  function notes() {
+    try { var o = JSON.parse(localStorage.getItem(NOTES_KEY) || "{}"); return o && typeof o === "object" ? o : {}; } catch (e) { return {}; }
+  }
+  function saveNote(tno, text) {
+    try {
+      var o = notes();
+      if (text) o[tno] = text.slice(0, 400); else delete o[tno];
+      localStorage.setItem(NOTES_KEY, JSON.stringify(o));
+    } catch (e) {}
+  }
+  function noteRow(card, tno) {
+    if (card.getAttribute("data-rqnote") === "1") return;
+    card.setAttribute("data-rqnote", "1");
+    var row = document.createElement("div");
+    row.className = "rq-small";
+    row.style.cssText = "margin-top:10px;display:flex;gap:8px;align-items:flex-start;flex-wrap:wrap";
+    card.appendChild(row);
+    function view() {
+      var all = notes();
+      var cur = all[tno] || "";
+      row.textContent = "";
+      if (cur) {
+        var p = document.createElement("span");
+        p.style.cssText = "flex:1 1 220px;white-space:pre-wrap";
+        p.textContent = t("ملاحظتك: ", "Your note: ") + cur;
+        row.appendChild(p);
+      }
+      var b = document.createElement("button");
+      b.type = "button";
+      b.className = "rq-btn ghost";
+      b.textContent = cur ? t("عدّل الملاحظة", "Edit note") : t("أضف ملاحظة", "Add a note");
+      b.addEventListener("click", edit);
+      row.appendChild(b);
+    }
+    function edit() {
+      var all = notes();
+      row.textContent = "";
+      var ta = document.createElement("textarea");
+      ta.value = all[tno] || "";
+      ta.maxLength = 400;
+      ta.rows = 2;
+      ta.style.cssText = "flex:1 1 220px;resize:vertical";
+      ta.setAttribute("aria-label", t("ملاحظتك على التذكرة", "Your note on this ticket"));
+      var save = document.createElement("button");
+      save.type = "button"; save.className = "rq-btn"; save.textContent = t("احفظ", "Save");
+      var cancel = document.createElement("button");
+      cancel.type = "button"; cancel.className = "rq-btn ghost"; cancel.textContent = t("إلغاء", "Cancel");
+      save.addEventListener("click", function () { saveNote(tno, ta.value.trim()); view(); });
+      cancel.addEventListener("click", view);
+      row.appendChild(ta); row.appendChild(save); row.appendChild(cancel);
+      ta.focus();
+    }
+    view();
+  }
+
   var SHOP_WA = "201097916886";
   function waHref(rec, tno) {
     var txt = t("مرحباً، بخصوص تذكرة رقم ", "Hello, about ticket ") + tno +
@@ -346,6 +402,7 @@
         '<button class="rq-btn ghost" type="button" data-act="print">' + esc(t("اطبع التذكرة", "Print")) + "</button>" +
         '<button class="rq-btn ghost" type="button" data-act="del">' + esc(t("احذف من القائمة", "Remove")) + "</button>";
       card.appendChild(bar);
+      noteRow(card, tno);
 
       bar.addEventListener("click", function (e) {
         var b = e.target.closest ? e.target.closest("[data-act]") : null;
