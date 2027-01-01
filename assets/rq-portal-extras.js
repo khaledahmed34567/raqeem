@@ -48,6 +48,13 @@
     return t(arPlural(days, "منذ يوم", "منذ يومين", "منذ N أيام", "منذ N يوم"), days + "d ago");
   }
 
+  /* ------------------------------------------------------- document title --- */
+  var TITLES = { ar: "الدعم الفني | رقيم", en: "Support | Raqeem" };
+  function title() {
+    var want = isAr() ? TITLES.ar : TITLES.en;
+    if (document.title !== want) document.title = want;
+  }
+
   /* ------------------------------------------------------------ export ---- */
   function asText(rec) {
     var lines = [
@@ -379,17 +386,21 @@
     pending = true;
     setTimeout(function () {
       pending = false;
-      try { summary(); decorate(); quick(); draft(); suggest(); guard(); } catch (e) {}
+      try { title(); summary(); decorate(); quick(); draft(); suggest(); guard(); } catch (e) {}
     }, 150);
   }
 
   function run() {
+    title();
     summary();
     decorate();
     quick();
     draft();
     suggest();
     guard();
+    try {
+      new MutationObserver(title).observe(document.documentElement, { attributes: true, attributeFilter: ["lang"] });
+    } catch (e) {}
     var grid = document.getElementById("myTickets");
     if (grid) {
       try { new MutationObserver(refresh).observe(grid, { childList: true }); } catch (e) {}
