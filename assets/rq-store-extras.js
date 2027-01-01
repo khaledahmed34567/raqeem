@@ -81,7 +81,14 @@
       "#rqTop:hover{transform:translateY(-2px)}" +
       "#rqTop[data-on=\"1\"]{display:flex}" +
       "#rqTop svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}" +
-      "@media (max-width:520px){#rqTop{bottom:84px;inset-inline-end:12px;width:38px;height:38px}}";
+      "@media (max-width:520px){#rqTop{bottom:84px;inset-inline-end:12px;width:38px;height:38px}}" +
+      ".rqprint{position:absolute;inset-inline-start:8px;top:84px;z-index:3;width:32px;height:32px;border-radius:50%;" +
+      "display:grid;place-items:center;cursor:pointer;background:rgba(11,9,8,.72);color:#f4f1ec;border:1px solid rgba(255,255,255,.18)}" +
+      ".rqprint svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}" +
+      "@media print{body.rq-printing *{visibility:hidden!important}" +
+      "body.rq-printing .rq-print-target,body.rq-printing .rq-print-target *{visibility:visible!important}" +
+      "body.rq-printing .rq-print-target{position:absolute!important;inset-inline-start:0!important;top:0!important;width:100%!important;box-shadow:none!important}}" +
+      "@media print{.rqprint,.rqshare,.rqask,#rqTop{display:none!important}}";
     document.head.appendChild(st);
   }
 
@@ -125,6 +132,27 @@
     s.innerHTML = '<svg viewBox="0 0 24 24"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4"/></svg>';
     s.addEventListener("click", function (e) { e.stopPropagation(); e.preventDefault(); doShare(info, s); });
     ph.appendChild(s);
+
+    var pr = document.createElement("button");
+    pr.type = "button";
+    pr.className = "rqprint";
+    pr.setAttribute("aria-label", t("اطبع بطاقة المنتج", "Print this product"));
+    pr.title = t("اطبع بطاقة المنتج", "Print this product");
+    pr.innerHTML = '<svg viewBox="0 0 24 24"><path d="M6 9V3h12v6"/><rect x="6" y="13" width="12" height="8"/><path d="M6 17H3V9h18v8h-3"/></svg>';
+    pr.addEventListener("click", function (e) {
+      e.stopPropagation();
+      e.preventDefault();
+      document.body.classList.add("rq-printing");
+      card.classList.add("rq-print-target");
+      var done = function () {
+        document.body.classList.remove("rq-printing");
+        card.classList.remove("rq-print-target");
+        window.removeEventListener("afterprint", done);
+      };
+      window.addEventListener("afterprint", done);
+      setTimeout(function () { try { window.print(); } catch (err) { done(); } }, 60);
+    });
+    ph.appendChild(pr);
 
     var q = document.createElement("button");
     q.type = "button";
