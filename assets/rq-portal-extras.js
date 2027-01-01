@@ -626,23 +626,42 @@
     b.setAttribute("aria-live", "polite");
     document.body.appendChild(b);
     var timer = null;
-    function show(isOff) {
+    var showing = false;
+    function paint(isOff) {
       clearTimeout(timer);
       if (isOff) {
+        showing = true;
         b.className = "on off";
         b.textContent = t(
           "مفيش اتصال بالإنترنت. التذاكر المحفوظة على جهازك زي ما هي، وأي إرسال هيستنى لما الاتصال يرجع.",
           "You are offline. Your saved tickets stay on this device, and sending waits until you reconnect."
         );
-      } else {
+      } else if (showing) {
+        showing = false;
         b.className = "on back";
         b.textContent = t("رجع الاتصال.", "Back online.");
         timer = setTimeout(function () { b.className = ""; b.textContent = ""; }, 2500);
       }
     }
-    window.addEventListener("offline", function () { show(true); });
-    window.addEventListener("online", function () { show(false); });
-    if (navigator.onLine === false) show(true);
+    // The browser's own onLine flag can be wrong (VPNs, some proxies), so probe
+    // before telling anyone they are offline. Only a failed probe shows the bar.
+    function reachable(next) {
+      var done = false;
+      var finish = function (ok) { if (!done) { done = true; next(ok); } };
+      setTimeout(function () { finish(true); }, 4000);
+      try {
+        fetch(location.href, { method: "HEAD", cache: "no-store" })
+          .then(function (r) { finish(!!r); })
+          .catch(function () { finish(false); });
+      } catch (e) { finish(false); }
+    }
+    function check(force) {
+      if (navigator.onLine === false || force) reachable(function (ok) { paint(!ok); });
+      else paint(false);
+    }
+    window.addEventListener("offline", function () { check(true); });
+    window.addEventListener("online", function () { check(true); });
+    if (navigator.onLine === false) check(true);
   }
 
 /* ------------------------------------------------------------- wiring ---- */
