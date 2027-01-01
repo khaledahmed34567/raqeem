@@ -95,6 +95,10 @@
       esc(t("عندك " + list.length + " تذكرة محفوظة على الجهاز ده", list.length + " ticket(s) saved on this device")) +
       "</span>" +
       '<span class="rq-row" style="gap:8px">' +
+      (list.length >= 3
+        ? '<input id="rqTkFind" type="search" class="rq-input" style="max-width:220px" placeholder="' +
+          esc(t("دوّر في تذاكرك", "Search your tickets")) + '" aria-label="' + esc(t("دوّر في تذاكرك", "Search your tickets")) + '">'
+        : "") +
       '<button class="rq-btn ghost" type="button" id="rqTkAll">' + esc(t("نزّل الكل", "Download all")) + "</button>" +
       "</span>";
     if (bar.innerHTML === markup) return;
@@ -103,6 +107,36 @@
     if (all) all.addEventListener("click", function () {
       download("raqeem-tickets.txt", read().map(asText).join("\n\n"));
     });
+    var find = document.getElementById("rqTkFind");
+    if (find) {
+      if (find.getAttribute("data-wired") !== "1") {
+        find.setAttribute("data-wired", "1");
+        find.addEventListener("input", function () { filter(find.value); });
+      }
+      filter(find.value);
+    }
+  }
+
+  function filter(q) {
+    var grid = document.getElementById("myTickets");
+    if (!grid) return;
+    var needle = String(q || "").trim().toLowerCase();
+    var shown = 0;
+    Array.prototype.forEach.call(grid.children, function (card) {
+      var hay = (card.innerText || "").toLowerCase();
+      var ok = !needle || hay.indexOf(needle) >= 0;
+      card.hidden = !ok;
+      if (ok) shown++;
+    });
+    var empty = document.getElementById("rqTkNone");
+    if (!needle || shown) { if (empty) empty.remove(); return; }
+    if (!empty) {
+      empty = document.createElement("p");
+      empty.id = "rqTkNone";
+      empty.className = "rq-small";
+      empty.textContent = t("مفيش تذكرة بالكلمة دي.", "No ticket matches that.");
+      grid.parentNode.insertBefore(empty, grid.nextSibling);
+    }
   }
 
   /* ------------------------------------------------------ per-card tools --- */
