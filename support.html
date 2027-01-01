@@ -782,7 +782,12 @@ function renderTickets(){
 }
 
 document.getElementById("langBtn").addEventListener("click", ()=>{ lang = lang==="ar"?"en":"ar"; applyLang(); });
+function stampUpdated(){
+  const el = document.getElementById("updated");
+  if(el) el.textContent = (lang==="ar"?"آخر تحديث ":"Last updated ") + "2027-01-01";
+}
 applyLang();
+stampUpdated();
 
 
 /* ------------------------------------------------------ accessibility --- */
