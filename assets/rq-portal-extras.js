@@ -159,6 +159,53 @@
     });
   }
 
+  /* ---------------------------------------------------- quick services ----- */
+  var QUICK = [
+    { id: "inv", cat: "pay", ar: "أعيدوا لي الفاتورة", en: "Resend my invoice",
+      subjAr: "طلب إعادة إرسال الفاتورة", subjEn: "Please resend my invoice",
+      msgAr: "محتاج نسخة من فاتورة الطلب.\nرقم الطلب: ", msgEn: "I need a copy of my order invoice.\nOrder number: " },
+    { id: "ship", cat: "order", ar: "أعدّل بيانات الشحن", en: "Change shipping details",
+      subjAr: "تعديل بيانات الشحن", subjEn: "Change shipping details",
+      msgAr: "عايز أعدّل بيانات الشحن للطلب.\nرقم الطلب: \nالبيانات الصح: ", msgEn: "I want to change the shipping details.\nOrder number: \nCorrect details: " },
+    { id: "cancel", cat: "order", ar: "ألغي طلب", en: "Cancel an order",
+      subjAr: "طلب إلغاء أوردر", subjEn: "Request to cancel an order",
+      msgAr: "عايز ألغي الطلب من فضلكم.\nرقم الطلب: ", msgEn: "I would like to cancel this order.\nOrder number: " }
+  ];
+
+  function quick() {
+    var sec = document.getElementById("ticket");
+    if (!sec || sec.getAttribute("data-rqq") === "1") return;
+    var h = sec.querySelector("h2");
+    if (!h) return;
+    sec.setAttribute("data-rqq", "1");
+
+    var wrap = document.createElement("div");
+    wrap.className = "rq-row";
+    wrap.style.cssText = "gap:8px;flex-wrap:wrap;margin:10px 0 4px";
+    wrap.innerHTML = QUICK.map(function (q) {
+      return '<button class="rq-btn ghost" type="button" data-q="' + q.id + '">' + esc(t(q.ar, q.en)) + "</button>";
+    }).join("");
+    h.insertAdjacentElement("afterend", wrap);
+
+    wrap.addEventListener("click", function (e) {
+      var b = e.target.closest ? e.target.closest("[data-q]") : null;
+      if (!b) return;
+      var q = QUICK.filter(function (x) { return x.id === b.getAttribute("data-q"); })[0];
+      if (!q) return;
+      var cat = document.getElementById("f-cat");
+      var subj = document.getElementById("f-subj");
+      var msg = document.getElementById("f-msg");
+      if (cat) cat.value = q.cat;
+      if (subj) subj.value = t(q.subjAr, q.subjEn);
+      if (msg) {
+        msg.value = t(q.msgAr, q.msgEn);
+        try { msg.dispatchEvent(new Event("input", { bubbles: true })); } catch (err) {}
+      }
+      try { document.getElementById("f-order").focus(); } catch (err) {}
+      sec.scrollIntoView({ behavior: "smooth", block: "start" });
+    });
+  }
+
   /* --------------------------------------------------- duplicate guard ----- */
   function guard() {
     var order = document.getElementById("f-order");
@@ -194,13 +241,14 @@
     pending = true;
     setTimeout(function () {
       pending = false;
-      try { summary(); decorate(); guard(); } catch (e) {}
+      try { summary(); decorate(); quick(); guard(); } catch (e) {}
     }, 150);
   }
 
   function run() {
     summary();
     decorate();
+    quick();
     guard();
     var grid = document.getElementById("myTickets");
     if (grid) {
