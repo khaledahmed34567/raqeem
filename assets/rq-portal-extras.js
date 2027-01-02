@@ -984,7 +984,7 @@
      "My order is late, what do I do?", "Open a ticket with the order number, pick WhatsApp if you need a faster reply, and we'll get back to you on the channel you choose."]
   ];
   function qaText(pair) {
-    return lang() === "ar" ? [pair[0], pair[1]] : [pair[2], pair[3]];
+    return isAr() ? [pair[0], pair[1]] : [pair[2], pair[3]];
   }
   function helpQA() {
     if (document.getElementById("rqHelpQA")) return;
