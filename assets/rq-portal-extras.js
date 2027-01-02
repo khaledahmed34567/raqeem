@@ -268,6 +268,32 @@
   }
 
   /* ----------------------------------------------------- escalate a ticket --- */
+ /* ------------------------------------------------ escalate from a card --- */
+ function escalateCards() {
+ var grid = document.getElementById("myTickets");
+ if (!grid) return;
+ var list = read();
+ var byNo = {};
+ list.forEach(function (r) { byNo[r.tno] = r; });
+ Array.prototype.forEach.call(grid.children, function (card) {
+ if (!card.querySelector) return;
+ if (card.querySelector("[data-esc]")) return;
+ var numEl = card.querySelector(".rq-mono");
+ var tno = numEl ? numEl.textContent.trim() : "";
+ if (!tno) return;
+ var a = document.createElement("a");
+ a.setAttribute("data-esc", "1");
+ a.className = "rq-small";
+ a.href = waHref(byNo[tno] || {}, tno);
+ a.target = "_blank";
+ a.rel = "noopener";
+ a.style.cssText = "display:inline-block;margin-top:8px;color:var(--rq-orange);text-decoration:none";
+ a.textContent = t("ØªØµØ¹ÙØ¯ Ø¹ÙÙ ÙØ§ØªØ³Ø§Ø¨", "Escalate on WhatsApp");
+ a.setAttribute("aria-label", t("ØªØµØ¹ÙØ¯ Ø§ÙØªØ°ÙØ±Ø© Ø±ÙÙ ", "Escalate ticket ") + tno + t(" Ø¹ÙÙ ÙØ§ØªØ³Ø§Ø¨", " on WhatsApp"));
+ card.appendChild(a);
+ });
+ }
+
  function escalate() {
  var box = document.getElementById("receipt");
  if (!box || box.hidden) return;
@@ -1231,7 +1257,7 @@
     pending = true;
     setTimeout(function () {
       pending = false;
-      try { title(); summary(); decorate(); quick(); draft(); suggest(); recap(); guard(); receiptHelp(); receiptRemind(); escalate(); watchReads(); phoneHint(); orderHint(); siteReport(); repaintQA(); } catch (e) {}
+      try { title(); summary(); decorate(); quick(); draft(); suggest(); recap(); guard(); receiptHelp(); receiptRemind(); escalate(); escalateCards(); watchReads(); phoneHint(); orderHint(); siteReport(); repaintQA(); } catch (e) {}
     }, 150);
   }
 
@@ -1246,7 +1272,7 @@
     guard();
     receiptHelp();
     receiptRemind();
-    escalate();
+    escalate(); escalateCards();
     watchReads();
     phoneHint();
     orderHint();
