@@ -277,7 +277,8 @@
  list.forEach(function (r) { byNo[r.tno] = r; });
  Array.prototype.forEach.call(grid.children, function (card) {
  if (!card.querySelector) return;
- if (card.querySelector("[data-esc]")) return;
+ var prevA = card.querySelector("[data-esc]");
+ if (prevA) { prevA.textContent = t("تصعيد على واتساب", "Escalate on WhatsApp"); return; }
  var numEl = card.querySelector(".rq-mono");
  var tno = numEl ? numEl.textContent.trim() : "";
  if (!tno) return;
@@ -317,7 +318,7 @@
  var box = document.getElementById("rqTrackShare");
  if (!/^RQ-[0-9]{6}-[A-Z0-9]{4,8}$/.test(no)) { if (box) box.remove(); return; }
  if (!(out.innerText || "").trim()) { if (box) box.remove(); return; }
- if (box) return;
+ if (box) { box.textContent = t("انسخ رابط التتبع", "Copy tracking link"); return; }
  var b = document.createElement("button");
  b.type = "button";
  b.id = "rqTrackShare";
@@ -359,7 +360,12 @@
  var tno = numEl ? numEl.textContent.trim() : "";
  var old = document.getElementById("rqEscalate");
  if (!tno) { if (old) old.remove(); return; }
- if (old && old.getAttribute("data-k") === tno) return;
+ if (old && old.getAttribute("data-k") === tno) {
+ var op = old.querySelector("span"), oa = old.querySelector("a");
+ if (op) op.textContent = t("محتاج حد من الفريق يتابع بنفسه؟ ابعت التذكرة على واتساب ورقمها معاك في الرسالة.", "Need a person from the team to follow up? Send it on WhatsApp and the ticket number goes with the message.");
+ if (oa) { oa.textContent = t("تصعيد على واتساب", "Escalate on WhatsApp"); oa.setAttribute("aria-label", t("تصعيد التذكرة رقم ", "Escalate ticket ") + tno + t(" على واتساب", " on WhatsApp")); }
+ return;
+ }
  if (old) old.remove();
  var subjEl = document.getElementById("f-subj");
  var wrap = document.createElement("div");
