@@ -968,6 +968,29 @@
     upd();
   }
 
+  /* ------------------------------------------------ report a site problem --- */
+  function siteReport() {
+    var ta = document.getElementById("f-msg");
+    if (!ta || document.getElementById("rqRep")) return;
+    var b = document.createElement("button");
+    b.type = "button";
+    b.id = "rqRep";
+    b.style.cssText = "margin-top:8px;font-size:14px;padding:8px 14px;border-radius:10px;border:1px solid var(--rq-line);background:transparent;color:inherit;cursor:pointer";
+    b.textContent = t("فيه مشكلة في الموقع؟ املأ التفاصيل", "Something wrong with the site? Fill in the details");
+    b.addEventListener("click", function () {
+      var tpl = t("مشكلة في الموقع:\n", "Site problem:\n") +
+        t("الصفحة: ", "Page: ") + location.href + "\n" +
+        t("المتصفح: ", "Browser: ") + navigator.userAgent + "\n" +
+        t("الوصف: ", "What happened: ");
+      if (!ta.value.trim()) ta.value = tpl;
+      else ta.value = ta.value.replace(/\s+$/, "") + "\n\n" + tpl;
+      ta.focus();
+      try { ta.setSelectionRange(ta.value.length, ta.value.length); } catch (e) {}
+      b.textContent = t("اتضاف — كمّل الوصف فوق", "Added — finish the description above");
+    });
+    ta.parentNode.insertBefore(b, ta.nextSibling);
+  }
+
   /* ------------------------------------------------ help answers ---- */
   var QA = [
     ["التوصيل بكام؟", "التكلفة بتظهرلك قبل ما تأكد الطلب، حسب المحافظة والمركز والقرية. فيه مناطق توصيلها مجاني وده بيبان في نفس الخطوة.",
@@ -1108,6 +1131,8 @@
       if (sum) sum.textContent = tx[0];
       if (p) p.textContent = tx[1];
     });
+    var rb = document.getElementById("rqRep");
+    if (rb) rb.textContent = t("فيه مشكلة في الموقع؟ املأ التفاصيل", "Something wrong with the site? Fill in the details");
     var qin = document.getElementById("rqHelpQ");
     if (qin && qin.value) {
       var ev = document.createEvent("Event");
@@ -1174,7 +1199,7 @@
     pending = true;
     setTimeout(function () {
       pending = false;
-      try { title(); summary(); decorate(); quick(); draft(); suggest(); recap(); guard(); receiptHelp(); receiptRemind(); watchReads(); phoneHint(); orderHint(); repaintQA(); } catch (e) {}
+      try { title(); summary(); decorate(); quick(); draft(); suggest(); recap(); guard(); receiptHelp(); receiptRemind(); watchReads(); phoneHint(); orderHint(); siteReport(); repaintQA(); } catch (e) {}
     }, 150);
   }
 
