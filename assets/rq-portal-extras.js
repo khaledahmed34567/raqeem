@@ -1122,6 +1122,7 @@
     ["/guide.html", "دليل الشراء الأول", "First buying guide", "من أول ما تختار لحد ما يوصلك، والدفع والتوصيل خطوة بخطوة.", "From picking a product to delivery, payment and shipping step by step."],
     ["/glossary.html", "قاموس المصطلحات", "Glossary", "USB-C وPD والواط وmAh بأسلوب مبسّط.", "USB-C, PD, watts and mAh explained simply."],
     ["/charger.html", "اختيار الشاحن المناسب", "Choosing a charger", "الواط والمنفذ والكابل قبل ما تشتري شاحن.", "Watts, connector and cable before you buy a charger."],
+    ["/original.html", "الشاحن الأصلي ولا مقلد", "Genuine or a copy", "سبع علامات تفرّق بين الأصلي والمقلد قبل ما يضر جهازك.", "Seven signs that tell a genuine charger from a copy."],
     ["/returns.html", "الاسترجاع والضمان", "Returns and warranty", "١٤ يوم استرجاع و٣٠ يوم ضمان على العيوب.", "14-day returns and a 30-day warranty on defects."],
     ["/terms.html", "الشروط والأحكام", "Terms", "شروط البيع والتوصيل والدفع كاملة.", "The full terms for buying, delivery and payment."]
   ];
