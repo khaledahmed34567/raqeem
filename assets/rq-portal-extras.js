@@ -968,6 +968,79 @@
     upd();
   }
 
+  /* ------------------------------------------------ help answers ---- */
+  var QA = [
+    ["التوصيل بكام؟", "التكلفة بتظهرلك قبل ما تأكد الطلب، حسب المحافظة والمركز والقرية. فيه مناطق توصيلها مجاني وده بيبان في نفس الخطوة."],
+    ["أقدر أرجّع المنتج؟", "الاسترجاع خلال ١٤ يوم من الاستلام، والضمان ٣٠ يوم على عيوب الصناعة. التفاصيل الكاملة في صفحة الاسترجاع."],
+    ["أدفع إزاي؟", "كاش عند التوصيل، أو تحويل على فودافون كاش أو إنستاباي. لو حوّلت، ارفع صورة الإيصال وبنراجعها قبل التجهيز."],
+    ["أتابع طلبي إزاي؟", "رقم الطلب بيبدأ بـ RQ-، وتلاقيه في رسالة التأكيد وفي صفحة «طلباتي» في المتجر، وتقدر تتابع حالته من هناك."],
+    ["ألغي الطلب إزاي؟", "طول ما الطلب ما خرجش للتوصيل، تقدر تلغيه من «طلباتي». لو خرج خلاص، افتح تذكرة واكتب رقم الطلب."],
+    ["اتأخر عليّ الطلب، أعمل إيه؟", "افتح تذكرة واكتب رقم الطلب، واختار واتساب لو محتاج رد أسرع، وهنرجعلك من نفس القناة اللي تختارها."]
+  ];
+  function helpQA() {
+    if (document.getElementById("rqHelpQA")) return;
+    var anchor = document.getElementById("ticket");
+    if (!anchor || !anchor.parentNode) return;
+    var sec = document.createElement("section");
+    sec.className = "rq-section";
+    sec.id = "rqHelpQA";
+    var wrap = document.createElement("div");
+    wrap.className = "rq-wrap";
+    var h = document.createElement("h2");
+    h.textContent = t("إجابات سريعة", "Quick answers");
+    var lead = document.createElement("p");
+    lead.className = "rq-muted";
+    lead.style.fontSize = "var(--rq-fs-sm)";
+    lead.textContent = t("لو إجابتك هنا، مش محتاج تفتح تذكرة.", "If your answer is here, you don't need a ticket.");
+    var box = document.createElement("div");
+    box.className = "rq-card";
+    var inp = document.createElement("input");
+    inp.type = "search";
+    inp.id = "rqHelpQ";
+    inp.setAttribute("aria-label", t("دوّر في الإجابات", "Search the answers"));
+    inp.placeholder = t("دوّر: توصيل، استرجاع، دفع…", "Search: delivery, returns, payment…");
+    inp.style.cssText = "width:100%;margin-bottom:10px";
+    var list = document.createElement("div");
+    list.id = "rqHelpList";
+    var items = [];
+    QA.forEach(function (pair) {
+      var d = document.createElement("details");
+      d.style.cssText = "border-top:1px solid var(--rq-line);padding:10px 0";
+      var sum = document.createElement("summary");
+      sum.textContent = pair[0];
+      sum.style.cssText = "cursor:pointer;font-weight:600;font-size:var(--rq-fs-sm)";
+      var p = document.createElement("p");
+      p.textContent = pair[1];
+      p.style.cssText = "margin:8px 0 0;line-height:1.9;color:var(--rq-muted)";
+      d.appendChild(sum);
+      d.appendChild(p);
+      list.appendChild(d);
+      items.push({ el: d, hay: (pair[0] + " " + pair[1]) });
+    });
+    var none = document.createElement("div");
+    none.className = "rq-muted";
+    none.style.cssText = "padding:10px 0;display:none";
+    none.textContent = t("مفيش إجابة مطابقة. افتح تذكرة تحت وهنرد عليك.", "No matching answer. Open a ticket below.");
+    inp.addEventListener("input", function () {
+      var v = (inp.value || "").trim().toLowerCase();
+      var shown = 0;
+      items.forEach(function (it) {
+        var ok = !v || it.hay.toLowerCase().indexOf(v) > -1;
+        it.el.style.display = ok ? "" : "none";
+        if (ok) shown++;
+      });
+      none.style.display = shown ? "none" : "block";
+    });
+    box.appendChild(inp);
+    box.appendChild(list);
+    box.appendChild(none);
+    wrap.appendChild(h);
+    wrap.appendChild(lead);
+    wrap.appendChild(box);
+    sec.appendChild(wrap);
+    anchor.parentNode.insertBefore(sec, anchor);
+  }
+
 /* ------------------------------------------------------------- wiring ---- */
   var pending = false;
   function refresh() {
@@ -993,6 +1066,7 @@
     watchReads();
     phoneHint();
     orderHint();
+    helpQA();
     offline();
     try {
       new MutationObserver(title).observe(document.documentElement, { attributes: true, attributeFilter: ["lang"] });
