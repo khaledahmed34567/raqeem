@@ -294,6 +294,64 @@
  });
  }
 
+ /* ------------------------------------------------ share a tracking link --- */
+ function trackWatch() {
+ var btn = document.getElementById("lookupBtn");
+ if (!btn || btn.getAttribute("data-rqtw") === "1") return;
+ btn.setAttribute("data-rqtw", "1");
+ btn.addEventListener("click", function () {
+ var n = 0;
+ var t0 = setInterval(function () {
+ n++;
+ trackShare();
+ if (document.getElementById("rqTrackShare") || n > 20) clearInterval(t0);
+ }, 200);
+ });
+ }
+
+ function trackShare() {
+ var out = document.getElementById("lookupOut");
+ var inp = document.getElementById("lookupNo");
+ if (!out || !inp) return;
+ var no = (inp.value || "").trim().toUpperCase();
+ var box = document.getElementById("rqTrackShare");
+ if (!/^RQ-[0-9]{6}-[A-Z0-9]{4,8}$/.test(no)) { if (box) box.remove(); return; }
+ if (!(out.innerText || "").trim()) { if (box) box.remove(); return; }
+ if (box) return;
+ var b = document.createElement("button");
+ b.type = "button";
+ b.id = "rqTrackShare";
+ b.className = "rq-btn ghost";
+ b.style.cssText = "margin-top:8px";
+ b.textContent = t("Ø§ÙØ³Ø® Ø±Ø§Ø¨Ø· Ø§ÙØªØªØ¨Ø¹", "Copy tracking link");
+ var msg = document.createElement("span");
+ msg.className = "rq-small";
+ msg.style.cssText = "margin-inline-start:8px";
+ b.addEventListener("click", function () {
+ var link = location.origin + location.pathname + "?no=" + encodeURIComponent(no) + "#track";
+ var done = function () { msg.textContent = t("Ø§ØªÙØ³Ø® â Ø§Ø¨Ø¹ØªÙ ÙØ£Ù Ø­Ø¯.", "Copied - send it to anyone."); };
+ try {
+ if (navigator.clipboard && navigator.clipboard.writeText) {
+ navigator.clipboard.writeText(link).then(done, function () { window.prompt(t("Ø§ÙØ³Ø® Ø§ÙØ±Ø§Ø¨Ø·:", "Copy the link:"), link); });
+ } else { window.prompt(t("Ø§ÙØ³Ø® Ø§ÙØ±Ø§Ø¨Ø·:", "Copy the link:"), link); }
+ } catch (e) { window.prompt(t("Ø§ÙØ³Ø® Ø§ÙØ±Ø§Ø¨Ø·:", "Copy the link:"), link); }
+ });
+ out.appendChild(b);
+ out.appendChild(msg);
+ }
+
+ function trackPrefill() {
+ if (trackPrefill.done) return;
+ trackPrefill.done = 1;
+ var m = /[?&]no=([^&]+)/.exec(location.search);
+ if (!m) return;
+ var inp = document.getElementById("lookupNo");
+ var btn = document.getElementById("lookupBtn");
+ if (!inp || !btn) return;
+ try { inp.value = decodeURIComponent(m[1]); } catch (e) { return; }
+ setTimeout(function () { try { btn.click(); } catch (e) {} }, 250);
+ }
+
  function escalate() {
  var box = document.getElementById("receipt");
  if (!box || box.hidden) return;
@@ -1257,7 +1315,7 @@
     pending = true;
     setTimeout(function () {
       pending = false;
-      try { title(); summary(); decorate(); quick(); draft(); suggest(); recap(); guard(); receiptHelp(); receiptRemind(); escalate(); escalateCards(); watchReads(); phoneHint(); orderHint(); siteReport(); repaintQA(); } catch (e) {}
+      try { title(); summary(); decorate(); quick(); draft(); suggest(); recap(); guard(); receiptHelp(); receiptRemind(); escalate(); escalateCards(); trackShare(); trackPrefill(); trackWatch(); watchReads(); phoneHint(); orderHint(); siteReport(); repaintQA(); } catch (e) {}
     }, 150);
   }
 
@@ -1272,7 +1330,7 @@
     guard();
     receiptHelp();
     receiptRemind();
-    escalate(); escalateCards();
+    escalate(); escalateCards(); trackShare(); trackPrefill(); trackWatch();
     try { if ("serviceWorker" in navigator) navigator.serviceWorker.register("/sw.js").catch(function () {}); } catch (e) {}
     watchReads();
     phoneHint();
