@@ -970,13 +970,22 @@
 
   /* ------------------------------------------------ help answers ---- */
   var QA = [
-    ["التوصيل بكام؟", "التكلفة بتظهرلك قبل ما تأكد الطلب، حسب المحافظة والمركز والقرية. فيه مناطق توصيلها مجاني وده بيبان في نفس الخطوة."],
-    ["أقدر أرجّع المنتج؟", "الاسترجاع خلال ١٤ يوم من الاستلام، والضمان ٣٠ يوم على عيوب الصناعة. التفاصيل الكاملة في صفحة الاسترجاع."],
-    ["أدفع إزاي؟", "كاش عند التوصيل، أو تحويل على فودافون كاش أو إنستاباي. لو حوّلت، ارفع صورة الإيصال وبنراجعها قبل التجهيز."],
-    ["أتابع طلبي إزاي؟", "رقم الطلب بيبدأ بـ RQ-، وتلاقيه في رسالة التأكيد وفي صفحة «طلباتي» في المتجر، وتقدر تتابع حالته من هناك."],
-    ["ألغي الطلب إزاي؟", "طول ما الطلب ما خرجش للتوصيل، تقدر تلغيه من «طلباتي». لو خرج خلاص، افتح تذكرة واكتب رقم الطلب."],
-    ["اتأخر عليّ الطلب، أعمل إيه؟", "افتح تذكرة واكتب رقم الطلب، واختار واتساب لو محتاج رد أسرع، وهنرجعلك من نفس القناة اللي تختارها."]
+    ["التوصيل بكام؟", "التكلفة بتظهرلك قبل ما تأكد الطلب، حسب المحافظة والمركز والقرية. فيه مناطق توصيلها مجاني وده بيبان في نفس الخطوة.",
+     "How much is delivery?", "The cost shows before you confirm the order, based on governorate, markaz and village. Some areas have free delivery and that shows in the same step."],
+    ["أقدر أرجّع المنتج؟", "الاسترجاع خلال ١٤ يوم من الاستلام، والضمان ٣٠ يوم على عيوب الصناعة. التفاصيل الكاملة في صفحة الاسترجاع.",
+     "Can I return a product?", "Returns within 14 days of delivery, and a 30-day warranty on manufacturing defects. Full details are on the returns page."],
+    ["أدفع إزاي؟", "كاش عند التوصيل، أو تحويل على فودافون كاش أو إنستاباي. لو حوّلت، ارفع صورة الإيصال وبنراجعها قبل التجهيز.",
+     "How do I pay?", "Cash on delivery, or a transfer to Vodafone Cash or InstaPay. If you transfer, upload the receipt and we review it before preparing the order."],
+    ["أتابع طلبي إزاي؟", "رقم الطلب بيبدأ بـ RQ-، وتلاقيه في رسالة التأكيد وفي صفحة «طلباتي» في المتجر، وتقدر تتابع حالته من هناك.",
+     "How do I track my order?", "The order number starts with RQ-. You'll find it in the confirmation message and in My Orders in the store, and you can follow its status there."],
+    ["ألغي الطلب إزاي؟", "طول ما الطلب ما خرجش للتوصيل، تقدر تلغيه من «طلباتي». لو خرج خلاص، افتح تذكرة واكتب رقم الطلب.",
+     "How do I cancel an order?", "As long as the order hasn't gone out for delivery you can cancel it from My Orders. If it's already out, open a ticket with the order number."],
+    ["اتأخر عليّ الطلب، أعمل إيه؟", "افتح تذكرة واكتب رقم الطلب، واختار واتساب لو محتاج رد أسرع، وهنرجعلك من نفس القناة اللي تختارها.",
+     "My order is late, what do I do?", "Open a ticket with the order number, pick WhatsApp if you need a faster reply, and we'll get back to you on the channel you choose."]
   ];
+  function qaText(pair) {
+    return lang() === "ar" ? [pair[0], pair[1]] : [pair[2], pair[3]];
+  }
   function helpQA() {
     if (document.getElementById("rqHelpQA")) return;
     var anchor = document.getElementById("ticket");
@@ -1004,18 +1013,19 @@
     list.id = "rqHelpList";
     var items = [];
     QA.forEach(function (pair) {
+      var tx = qaText(pair);
       var d = document.createElement("details");
       d.style.cssText = "border-top:1px solid var(--rq-line);padding:10px 0";
       var sum = document.createElement("summary");
-      sum.textContent = pair[0];
+      sum.textContent = tx[0];
       sum.style.cssText = "cursor:pointer;font-weight:600;font-size:var(--rq-fs-sm)";
       var p = document.createElement("p");
-      p.textContent = pair[1];
+      p.textContent = tx[1];
       p.style.cssText = "margin:8px 0 0;line-height:1.9;color:var(--rq-muted)";
       d.appendChild(sum);
       d.appendChild(p);
       list.appendChild(d);
-      items.push({ el: d, hay: (pair[0] + " " + pair[1]) });
+      items.push({ el: d, sum: sum, p: p, pair: pair, hay: (tx[0] + " " + tx[1]) });
     });
     var none = document.createElement("div");
     none.className = "rq-muted";
@@ -1041,6 +1051,31 @@
     anchor.parentNode.insertBefore(sec, anchor);
   }
 
+  function repaintQA() {
+    var sec = document.getElementById("rqHelpQA");
+    if (!sec) return;
+    var h = sec.querySelector("h2");
+    if (h) h.textContent = t("إجابات سريعة", "Quick answers");
+    var lead = sec.querySelector("p.rq-muted");
+    if (lead) lead.textContent = t("لو إجابتك هنا، مش محتاج تفتح تذكرة.", "If your answer is here, you don't need a ticket.");
+    var inp = document.getElementById("rqHelpQ");
+    if (inp) {
+      inp.placeholder = t("دوّر: توصيل، استرجاع، دفع…", "Search: delivery, returns, payment…");
+      inp.setAttribute("aria-label", t("دوّر في الإجابات", "Search the answers"));
+    }
+    var list = document.getElementById("rqHelpList");
+    if (!list) return;
+    Array.prototype.forEach.call(list.querySelectorAll("details"), function (d, i) {
+      var pair = QA[i];
+      if (!pair) return;
+      var tx = qaText(pair);
+      var sum = d.querySelector("summary");
+      var p = d.querySelector("p");
+      if (sum) sum.textContent = tx[0];
+      if (p) p.textContent = tx[1];
+    });
+  }
+
 /* ------------------------------------------------------------- wiring ---- */
   var pending = false;
   function refresh() {
@@ -1048,7 +1083,7 @@
     pending = true;
     setTimeout(function () {
       pending = false;
-      try { title(); summary(); decorate(); quick(); draft(); suggest(); recap(); guard(); receiptHelp(); receiptRemind(); watchReads(); phoneHint(); orderHint(); } catch (e) {}
+      try { title(); summary(); decorate(); quick(); draft(); suggest(); recap(); guard(); receiptHelp(); receiptRemind(); watchReads(); phoneHint(); orderHint(); repaintQA(); } catch (e) {}
     }, 150);
   }
 
