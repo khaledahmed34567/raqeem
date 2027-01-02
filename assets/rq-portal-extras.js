@@ -1035,7 +1035,9 @@
       var v = (inp.value || "").trim().toLowerCase();
       var shown = 0;
       items.forEach(function (it) {
-        var ok = !v || it.hay.toLowerCase().indexOf(v) > -1;
+        var tx = qaText(it.pair);
+        var hay = (tx[0] + " " + tx[1]).toLowerCase();
+        var ok = !v || hay.indexOf(v) > -1;
         it.el.style.display = ok ? "" : "none";
         if (ok) shown++;
       });
