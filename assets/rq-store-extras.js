@@ -389,9 +389,28 @@
     if (/[?&]rqerr=1/.test(location.search)) setTimeout(errPanel, 600);
   }
 
+  /* ---------------------------------------------- offline shell (PWA) --- */
+  function registerSW() {
+    if (!("serviceWorker" in navigator)) return;
+    if (/[?&]nosw=1/.test(location.search)) {
+      try {
+        navigator.serviceWorker.getRegistrations().then(function (list) {
+          list.forEach(function (r) { r.unregister(); });
+        });
+      } catch (e) {}
+      return;
+    }
+    window.addEventListener("load", function () {
+      setTimeout(function () {
+        try { navigator.serviceWorker.register("/sw.js", { scope: "/" }).catch(function () {}); } catch (e) {}
+      }, 2500);
+    });
+  }
+
   function init() {
     css();
     watchErrors();
+    registerSW();
     topButton();
     shortcuts();
     watchSearch();
