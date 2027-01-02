@@ -583,4 +583,19 @@
   try { watchPay(); } catch (e) {}
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init);
   else init();
+  /* keep the payment row right under the buy buttons */
+  document.addEventListener("click", function () {
+    setTimeout(function () {
+      try {
+        var r = document.getElementById("rqPay");
+        if (!r) return;
+        var b = null;
+        Array.prototype.forEach.call(document.querySelectorAll("#ovP button"), function (x) {
+          var tx = (x.textContent || "").trim();
+          if (!b && (tx.indexOf("أضف للسلة") > -1 || /add to (cart|bag)/i.test(tx))) b = x;
+        });
+        if (b && b.parentElement && r.previousElementSibling !== b.parentElement) b.parentElement.insertAdjacentElement("afterend", r);
+      } catch (e) {}
+    }, 420);
+  }, true);
 })();
