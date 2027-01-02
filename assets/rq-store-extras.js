@@ -644,7 +644,7 @@
       var m = (c.getAttribute("onclick") || "").match(/showP\('([^']+)'\)/);
       if (!m || m[1] === rqCur) return;
       var h = c.querySelector("h3");
-      var b = c.querySelector("b");
+      var b = c.querySelector(".pr") || c.querySelector("b");
       var ph = c.querySelector(".ph");
       var img = "";
       if (ph) { var sm = (ph.getAttribute("style") || "").match(/url\('?"?([^"')]+)/); if (sm) img = sm[1]; }
