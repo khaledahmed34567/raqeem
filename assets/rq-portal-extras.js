@@ -1077,6 +1077,55 @@
     });
   }
 
+  /* ------------------------------------------------ help articles --- */
+  var ART = [
+    ["/guide.html", "دليل الشراء الأول", "First buying guide", "من أول ما تختار لحد ما يوصلك، والدفع والتوصيل خطوة بخطوة.", "From picking a product to delivery, payment and shipping step by step."],
+    ["/glossary.html", "قاموس المصطلحات", "Glossary", "USB-C وPD والواط وmAh بأسلوب مبسّط.", "USB-C, PD, watts and mAh explained simply."],
+    ["/charger.html", "اختيار الشاحن المناسب", "Choosing a charger", "الواط والمنفذ والكابل قبل ما تشتري شاحن.", "Watts, connector and cable before you buy a charger."],
+    ["/returns.html", "الاسترجاع والضمان", "Returns and warranty", "١٤ يوم استرجاع و٣٠ يوم ضمان على العيوب.", "14-day returns and a 30-day warranty on defects."],
+    ["/terms.html", "الشروط والأحكام", "Terms", "شروط البيع والتوصيل والدفع كاملة.", "The full terms for buying, delivery and payment."]
+  ];
+  function helpLinks() {
+    if (document.getElementById("rqArt")) return;
+    var anchor = document.getElementById("ticket");
+    if (!anchor || !anchor.parentNode) return;
+    var sec = document.createElement("section");
+    sec.className = "rq-section";
+    sec.id = "rqArt";
+    var wrap = document.createElement("div");
+    wrap.className = "rq-wrap";
+    var h = document.createElement("h2");
+    h.textContent = t("مقالات تساعدك", "Helpful pages");
+    var lead = document.createElement("p");
+    lead.className = "rq-muted";
+    lead.style.fontSize = "var(--rq-fs-sm)";
+    lead.textContent = t("شرح مختصر لكل حاجة قبل ما تسأل.", "Short explanations before you ask.");
+    var grid = document.createElement("div");
+    grid.id = "rqArtList";
+    grid.style.cssText = "display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(240px,1fr))";
+    ART.forEach(function (a) {
+      var card = document.createElement("a");
+      card.className = "rq-card";
+      card.href = a[0];
+      card.style.cssText = "display:block;text-decoration:none;color:inherit";
+      var tt = document.createElement("b");
+      tt.style.cssText = "display:block;margin-bottom:6px";
+      tt.textContent = t(a[1], a[2]);
+      var dd = document.createElement("div");
+      dd.className = "rq-muted";
+      dd.style.cssText = "font-size:var(--rq-fs-sm);line-height:1.8";
+      dd.textContent = t(a[3], a[4]);
+      card.appendChild(tt);
+      card.appendChild(dd);
+      grid.appendChild(card);
+    });
+    wrap.appendChild(h);
+    wrap.appendChild(lead);
+    wrap.appendChild(grid);
+    sec.appendChild(wrap);
+    anchor.parentNode.insertBefore(sec, anchor);
+  }
+
 /* ------------------------------------------------------------- wiring ---- */
   var pending = false;
   function refresh() {
@@ -1103,6 +1152,7 @@
     phoneHint();
     orderHint();
     helpQA();
+    helpLinks();
     offline();
     try {
       new MutationObserver(title).observe(document.documentElement, { attributes: true, attributeFilter: ["lang"] });
