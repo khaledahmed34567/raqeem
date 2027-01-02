@@ -439,7 +439,61 @@
     } catch (e) {}
   }
 
-  /* --------------------------------------------------- loading skeleton --- */
+  /* --------------------------------------------------- loading skeleton --- */  /* ------------------------------------------------ reading options --- */
+  function a11y() {
+    try {
+      var root = document.documentElement;
+      var KEY = "rq_a11y";
+      var prefs = {};
+      try { prefs = JSON.parse(localStorage.getItem(KEY) || "{}") || {}; } catch (e) { prefs = {}; }
+      if (prefs.text) root.setAttribute("data-rq-text", prefs.text);
+      if (prefs.contrast) root.setAttribute("data-rq-contrast", prefs.contrast);
+      if (document.getElementById("rqA11y")) return;
+      var f = document.querySelector("footer");
+      if (!f) return;
+      var row = document.createElement("div");
+      row.id = "rqA11y";
+      row.style.cssText = "display:flex;gap:8px;justify-content:center;align-items:center;flex-wrap:wrap;padding:10px 12px 2px;font-size:13px";
+      var lab = document.createElement("span");
+      lab.textContent = t("تسهيل القراءة:", "Reading:");
+      lab.style.opacity = ".7";
+      row.appendChild(lab);
+      function save() {
+        try { localStorage.setItem(KEY, JSON.stringify({ text: root.getAttribute("data-rq-text") || "", contrast: root.getAttribute("data-rq-contrast") || "" })); } catch (e) {}
+      }
+      if (!document.getElementById("rqA11yCss")) {
+        var st = document.createElement("style");
+        st.id = "rqA11yCss";
+        st.textContent = "html[data-rq-text=lg]{zoom:1.12}" +
+          "html[data-rq-contrast=high]{--rq-muted:#d8d1c8;--rq-line:#5a4638;--rq-line-strong:#7d6353}";
+        document.head.appendChild(st);
+      }
+      function paint(attr, on) {}
+      function mk(attr, val, ar, en) {
+        var b = document.createElement("button");
+        b.type = "button";
+        b.style.cssText = "min-height:36px;padding:6px 12px;border-radius:999px;border:1px solid var(--rq-line,#2c221d);background:transparent;color:inherit;cursor:pointer;font:inherit;line-height:1";
+        b.textContent = t(ar, en);
+        b.setAttribute("aria-pressed", root.getAttribute(attr) === val ? "true" : "false");
+        paint(attr, root.getAttribute(attr) === val);
+        b.addEventListener("click", function () {
+          if (root.getAttribute(attr) === val) root.removeAttribute(attr);
+          else root.setAttribute(attr, val);
+          var on = root.getAttribute(attr) === val;
+          paint(attr, on);
+          b.setAttribute("aria-pressed", on ? "true" : "false");
+          save();
+        });
+        row.appendChild(b);
+        return b;
+      }
+      mk("data-rq-text", "lg", "نص أكبر", "Larger text");
+      mk("data-rq-contrast", "high", "تباين أعلى", "Higher contrast");
+      f.appendChild(row);
+    } catch (e) {}
+  }
+
+
   function skeleton() {
     var g = document.getElementById("grid");
     if (!g || g.querySelector(".card")) return;
@@ -465,6 +519,7 @@
 
   function init() {
     css();
+    a11y();
     skeleton();
     watchErrors();
     registerSW();
