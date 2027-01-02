@@ -88,6 +88,9 @@
       "@media print{body.rq-printing *{visibility:hidden!important}" +
       "body.rq-printing .rq-print-target,body.rq-printing .rq-print-target *{visibility:visible!important}" +
       "body.rq-printing .rq-print-target{position:absolute!important;inset-inline-start:0!important;top:0!important;width:100%!important;box-shadow:none!important}}" +
+      "@media (max-width:480px){.rqshare,.rqask,.rqprint{width:40px;height:40px}" +
+      ".rqask{top:52px}.rqprint{top:96px}" +
+      ".rqshare svg,.rqask svg{width:18px;height:18px}.rqprint svg{width:17px;height:17px}}" +
       "@media print{.rqprint,.rqshare,.rqask,#rqTop{display:none!important}}";
     document.head.appendChild(st);
   }
