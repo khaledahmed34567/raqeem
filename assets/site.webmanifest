@@ -1,7 +1,8 @@
 {
-  "name": "رقيم | Raqeem Store",
-  "short_name": "رقيم",
-  "description": "متجر إكسسوارات اللابتوب في مصر — Raqeem laptop accessories store.",
+  "id": "/",
+  "name": "Ø±ÙÙÙ | Raqeem Store",
+  "short_name": "Ø±ÙÙÙ",
+  "description": "ÙØªØ¬Ø± Ø¥ÙØ³Ø³ÙØ§Ø±Ø§Øª Ø§ÙÙØ§Ø¨ØªÙØ¨ ÙÙ ÙØµØ± â Raqeem laptop accessories store.",
   "lang": "ar",
   "dir": "rtl",
   "start_url": "/",
@@ -10,9 +11,38 @@
   "orientation": "portrait-primary",
   "background_color": "#0b0908",
   "theme_color": "#0b0908",
-  "categories": ["shopping"],
+  "categories": [
+    "shopping"
+  ],
   "icons": [
-    { "src": "/assets/favicon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" },
-    { "src": "https://i.ibb.co/mVSZzb5r/raqeem.png", "sizes": "2062x2062", "type": "image/png", "purpose": "any maskable" }
+    {
+      "src": "/assets/favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    },
+    {
+      "src": "https://i.ibb.co/mVSZzb5r/raqeem.png",
+      "sizes": "2062x2062",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "ØªØªØ¨Ø¹ Ø·ÙØ¨Ù",
+      "short_name": "ØªØªØ¨Ø¹",
+      "url": "/track.html"
+    },
+    {
+      "name": "Ø§ÙØ¯Ø¹Ù Ø§ÙÙÙÙ",
+      "short_name": "Ø§ÙØ¯Ø¹Ù",
+      "url": "/support.html"
+    },
+    {
+      "name": "Ø§ÙØ¯ÙÙÙ",
+      "short_name": "Ø§ÙØ¯ÙÙÙ",
+      "url": "/guide.html"
+    }
   ]
 }
