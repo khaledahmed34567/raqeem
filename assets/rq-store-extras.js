@@ -413,6 +413,7 @@
   /* ------------------------------------------- footer help links --- */
   var FLINKS = [
     ["/about.html", "من نحن", "About"],
+    ["/track.html", "تتبّع طلبك", "Track your order"],
     ["/guide.html", "دليل الشراء", "Buying guide"],
     ["/glossary.html", "قاموس المصطلحات", "Glossary"],
     ["/charger.html", "اختيار الشاحن", "Choosing a charger"],
@@ -438,8 +439,33 @@
     } catch (e) {}
   }
 
+  /* --------------------------------------------------- loading skeleton --- */
+  function skeleton() {
+    var g = document.getElementById("grid");
+    if (!g || g.querySelector(".card")) return;
+    setTimeout(function () {
+      if (!g.isConnected || g.querySelector(".card") || document.getElementById("rqSk")) return;
+      var st = document.createElement("style");
+      st.id = "rqSkCss";
+      st.textContent = "#rqSk{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:14px;grid-column:1/-1;padding:4px 0}" +
+        "#rqSk i{display:block;height:190px;border-radius:14px;border:1px solid var(--rq-line,#2c221d);background:linear-gradient(100deg,rgba(255,255,255,.03),rgba(255,255,255,.10),rgba(255,255,255,.03));background-size:200% 100%;animation:rqSkSh 1.4s linear infinite}" +
+        "@keyframes rqSkSh{from{background-position:200% 0}to{background-position:-200% 0}}" +
+        "@media (prefers-reduced-motion:reduce){#rqSk i{animation:none}}";
+      document.head.appendChild(st);
+      var box = document.createElement("div");
+      box.id = "rqSk";
+      box.setAttribute("aria-hidden", "true");
+      for (var i = 0; i < 6; i++) box.appendChild(document.createElement("i"));
+      g.appendChild(box);
+      var kill = function () { var b = document.getElementById("rqSk"); if (b && b.parentNode) b.parentNode.removeChild(b); };
+      try { new MutationObserver(function () { if (g.querySelector(".card")) kill(); }).observe(g, { childList: true, subtree: true }); } catch (e) {}
+      setTimeout(kill, 8000);
+    }, 350);
+  }
+
   function init() {
     css();
+    skeleton();
     watchErrors();
     registerSW();
     footerLinks();
