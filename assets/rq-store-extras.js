@@ -540,7 +540,12 @@
   s.textContent = "#rqPay{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:8px 0 2px;font-size:12px;color:var(--rq-muted,#9b9189)}" +
   "#rqPay b{font-weight:600;color:inherit;margin-inline-end:2px}" +
   "#rqPay span.p{display:inline-flex;align-items:center;gap:4px;border:1px solid rgba(255,255,255,.12);border-radius:999px;padding:3px 8px;line-height:1.4}" +
-  "#rqPay svg{width:13px;height:13px;flex:none;opacity:.9}";
+  "#rqPay svg{width:13px;height:13px;flex:none;opacity:.9}" +
+      "#rqQA{margin:10px 0 2px;font-size:12.5px;color:var(--rq-muted,#9b9189)}" +
+      "#rqQA>b{display:block;font-weight:600;margin-bottom:6px}" +
+      "#rqQA details{border-top:1px solid rgba(255,255,255,.08);padding:6px 0}" +
+      "#rqQA summary{cursor:pointer;font-size:12.5px;color:var(--rq-text,#eee)}" +
+      "#rqQA p{margin:6px 0 0;line-height:1.7}";
   document.head.appendChild(s);
   }
   function payIcons() {
@@ -548,7 +553,7 @@
   if (!ov) return;
   var open = /(^|\s)on(\s|$)/.test(ov.className || "");
   var old = document.getElementById("rqPay");
-  if (!open) { if (old) old.remove(); return; }
+  if (!open) { if (old) old.remove(); var qa0 = document.getElementById("rqQA"); if (qa0) qa0.remove(); return; }
   if (old) return;
   payCss();
   var host = document.getElementById("pb") || ov;
@@ -569,14 +574,48 @@
   } else {
   host.appendChild(row);
   }
+  qaBlock(row);
   }
+  function qaBlock(anchorEl) {
+  var old = document.getElementById("rqQA");
+  if (old) {
+  if (anchorEl && anchorEl.nextElementSibling !== old) anchorEl.insertAdjacentElement("afterend", old);
+  return;
+  }
+  if (!anchorEl || !anchorEl.parentElement) return;
+  var wrap = document.createElement("div");
+  wrap.id = "rqQA";
+  var head = document.createElement("b");
+  head.textContent = t("أسئلة سريعة", "Quick answers");
+  wrap.appendChild(head);
+  var items = [
+  [t("التوصيل بكام؟", "How much is delivery?"),
+  t("رسوم التوصيل بتختلف حسب المركز اللي تختاره، وبتظهر في السلة قبل ما تأكد الطلب.", "The fee depends on the area you choose and is shown in the cart before you confirm.")],
+  [t("أقدر أرجّعه؟", "Can I return it?"),
+  t("١٤ يوم من الاستلام للاسترجاع، و٣٠ يوم على عيوب الصناعة، والمنتج لازم يكون بحالته وعلبته.", "14 days from delivery for returns, 30 days on manufacturing defects, in its original condition and box.")],
+  [t("الدفع إزاي؟", "How do I pay?"),
+  t("فودافون كاش أو إنستاباي أو عند الاستلام.", "Vodafone Cash, InstaPay, or cash on delivery.")]
+  ];
+  items.forEach(function (q) {
+  var d = document.createElement("details");
+  var sm = document.createElement("summary");
+  sm.textContent = q[0];
+  var pp = document.createElement("p");
+  pp.textContent = q[1];
+  d.appendChild(sm);
+  d.appendChild(pp);
+  wrap.appendChild(d);
+  });
+  anchorEl.insertAdjacentElement("afterend", wrap);
+  }
+
   function watchPay() {
   var ov = document.getElementById("ovP");
   if (!ov || ov.getAttribute("data-rqpay") === "1") return;
   ov.setAttribute("data-rqpay", "1");
   var later = null;
   var fire = function () { if (later) clearTimeout(later); later = setTimeout(function () { try { payIcons(); } catch (e) {} }, 120); };
-  try { new MutationObserver(fire).observe(ov, { attributes: true, attributeFilter: ["class"], childList: true, subtree: false }); } catch (e) {}
+  try { new MutationObserver(fire).observe(ov, { attributes: true, attributeFilter: ["class"], childList: true, subtree: true }); } catch (e) {}
   try { payIcons(); } catch (e) {}
   }
 
@@ -595,6 +634,8 @@
           if (!b && (tx.indexOf("أضف للسلة") > -1 || /add to (cart|bag)/i.test(tx))) b = x;
         });
         if (b && b.parentElement && r.previousElementSibling !== b.parentElement) b.parentElement.insertAdjacentElement("afterend", r);
+        var q = document.getElementById("rqQA");
+        if (q && r.nextElementSibling !== q) r.insertAdjacentElement("afterend", q);
       } catch (e) {}
     }, 420);
   }, true);
