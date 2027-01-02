@@ -388,6 +388,7 @@
         ? '<input id="rqTkFind" type="search" class="rq-input" style="max-width:220px" placeholder="' +
           esc(t("دوّر في تذاكرك", "Search your tickets")) + '" aria-label="' + esc(t("دوّر في تذاكرك", "Search your tickets")) + '">'
         : "") +
+      '<button class="rq-btn ghost" type="button" id="rqTkCopy">' + esc(t("انسخ الملخص", "Copy summary")) + "</button>" +
       '<button class="rq-btn ghost" type="button" id="rqTkAll">' + esc(t("نزّل الكل", "Download all")) + "</button>" +
       "</span>";
     if (bar.innerHTML === markup) return;
@@ -395,6 +396,28 @@
     var all = document.getElementById("rqTkAll");
     if (all) all.addEventListener("click", function () {
       download("raqeem-tickets.txt", read().map(asText).join("\n\n"));
+    });
+    var cp = document.getElementById("rqTkCopy");
+    if (cp) cp.addEventListener("click", function () {
+      var rem = reminders();
+      var txt = read().map(function (r) {
+        var line = r.tno + " — " + (r.subj || "") + " — " + fmt(r.at);
+        var ts = rem[r.tno] || 0;
+        if (ts && ts <= Date.now()) line += t(" (محتاجة متابعة)", " (follow-up due)");
+        return line;
+      }).join("\n");
+      if (!navigator.clipboard || !navigator.clipboard.writeText) {
+        cp.textContent = t("النسخ مش متاح هنا", "Copy is not available here");
+        setTimeout(summary, 2200);
+        return;
+      }
+      navigator.clipboard.writeText(txt).then(function () {
+        cp.textContent = t("اتنسخ", "Copied");
+        setTimeout(summary, 1800);
+      }).catch(function () {
+        cp.textContent = t("النسخ مش متاح هنا", "Copy is not available here");
+        setTimeout(summary, 2200);
+      });
     });
     var find = document.getElementById("rqTkFind");
     if (find) {
