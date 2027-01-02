@@ -218,14 +218,13 @@
     var g = document.getElementById("grid");
     if (!g || !g.parentNode) return;
     var list = readSaved();
-    var box = document.getElementById("rqSaved");
+    var box = document.getElementById("rqSavedStrip");
     if (!box) {
       box = document.createElement("div");
-      box.id = "rqSaved";
-      var shop = document.getElementById("shop");
-      var h2 = shop ? shop.querySelector("h2") : null;
-      if (shop && h2 && h2.parentNode === shop) shop.insertBefore(box, h2.nextSibling);
-      else if (shop) shop.insertBefore(box, shop.firstChild);
+      box.id = "rqSavedStrip";
+      // sit just above the shop section: the app re-renders the shop's own
+      // children, so a strip placed inside it gets wiped on the next render
+      if (shop && shop.parentNode) shop.parentNode.insertBefore(box, shop);
       else g.parentNode.insertBefore(box, g);
     }
     if (!list.length) { box.classList.remove("on"); box.innerHTML = ""; return; }
