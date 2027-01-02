@@ -1079,6 +1079,7 @@
 
   /* ------------------------------------------------ help articles --- */
   var ART = [
+    ["/track.html", "تتبّع طلبك", "Track your order", "رقم الطلب وحالاته وكل خطوة لحد التسليم.", "Order number, statuses and every step until delivery."],
     ["/guide.html", "دليل الشراء الأول", "First buying guide", "من أول ما تختار لحد ما يوصلك، والدفع والتوصيل خطوة بخطوة.", "From picking a product to delivery, payment and shipping step by step."],
     ["/glossary.html", "قاموس المصطلحات", "Glossary", "USB-C وPD والواط وmAh بأسلوب مبسّط.", "USB-C, PD, watts and mAh explained simply."],
     ["/charger.html", "اختيار الشاحن المناسب", "Choosing a charger", "الواط والمنفذ والكابل قبل ما تشتري شاحن.", "Watts, connector and cable before you buy a charger."],
