@@ -1247,6 +1247,7 @@
     receiptHelp();
     receiptRemind();
     escalate();
+    try { if ("serviceWorker" in navigator) navigator.serviceWorker.register("/sw.js").catch(function () {}); } catch (e) {}
     watchReads();
     phoneHint();
     orderHint();
