@@ -439,15 +439,27 @@
     } catch (e) {}
   }
 
-  /* --------------------------------------------------- loading skeleton --- */  /* ------------------------------------------------ reading options --- */
+  /* ------------------------------------------------ reading options --- */
+  /* --------------------------------------------------- loading skeleton --- */
   function a11y() {
     try {
       var root = document.documentElement;
-      var KEY = "rq_a11y";
-      var prefs = {};
-      try { prefs = JSON.parse(localStorage.getItem(KEY) || "{}") || {}; } catch (e) { prefs = {}; }
-      if (prefs.text) root.setAttribute("data-rq-text", prefs.text);
-      if (prefs.contrast) root.setAttribute("data-rq-contrast", prefs.contrast);
+      if (!document.getElementById("rqA11yCss")) {
+        var st = document.createElement("style");
+        st.id = "rqA11yCss";
+        st.textContent = "html[data-rq-text=lg]{zoom:1.12}" +
+          "html[data-rq-contrast=high]{--rq-muted:#d8d1c8;--rq-line:#5a4638;--rq-line-strong:#7d6353}";
+        document.head.appendChild(st);
+      }
+      function getFs() { try { return localStorage.getItem("rq_fs") || "md"; } catch (e) { return "md"; } }
+      function getHc() { try { return localStorage.getItem("rq_hc") === "1"; } catch (e) { return false; } }
+      function paint() {
+        if (getFs() === "lg") root.setAttribute("data-rq-text", "lg");
+        else root.removeAttribute("data-rq-text");
+        if (getHc()) root.setAttribute("data-rq-contrast", "high");
+        else root.removeAttribute("data-rq-contrast");
+      }
+      paint();
       if (document.getElementById("rqA11y")) return;
       var f = document.querySelector("footer");
       if (!f) return;
@@ -458,41 +470,32 @@
       lab.textContent = t("تسهيل القراءة:", "Reading:");
       lab.style.opacity = ".7";
       row.appendChild(lab);
-      function save() {
-        try { localStorage.setItem(KEY, JSON.stringify({ text: root.getAttribute("data-rq-text") || "", contrast: root.getAttribute("data-rq-contrast") || "" })); } catch (e) {}
-      }
-      if (!document.getElementById("rqA11yCss")) {
-        var st = document.createElement("style");
-        st.id = "rqA11yCss";
-        st.textContent = "html[data-rq-text=lg]{zoom:1.12}" +
-          "html[data-rq-contrast=high]{--rq-muted:#d8d1c8;--rq-line:#5a4638;--rq-line-strong:#7d6353}";
-        document.head.appendChild(st);
-      }
-      function paint(attr, on) {}
-      function mk(attr, val, ar, en) {
+      function mk(key, ar, en) {
         var b = document.createElement("button");
         b.type = "button";
         b.style.cssText = "min-height:36px;padding:6px 12px;border-radius:999px;border:1px solid var(--rq-line,#2c221d);background:transparent;color:inherit;cursor:pointer;font:inherit;line-height:1";
         b.textContent = t(ar, en);
-        b.setAttribute("aria-pressed", root.getAttribute(attr) === val ? "true" : "false");
-        paint(attr, root.getAttribute(attr) === val);
+        b.setAttribute("aria-pressed", key === "fs" ? (getFs() === "lg" ? "true" : "false") : (getHc() ? "true" : "false"));
         b.addEventListener("click", function () {
-          if (root.getAttribute(attr) === val) root.removeAttribute(attr);
-          else root.setAttribute(attr, val);
-          var on = root.getAttribute(attr) === val;
-          paint(attr, on);
-          b.setAttribute("aria-pressed", on ? "true" : "false");
-          save();
+          if (key === "fs") {
+            var on = getFs() === "lg";
+            try { localStorage.setItem("rq_fs", on ? "md" : "lg"); } catch (e) {}
+            b.setAttribute("aria-pressed", on ? "false" : "true");
+          } else {
+            var on2 = getHc();
+            try { localStorage.setItem("rq_hc", on2 ? "0" : "1"); } catch (e) {}
+            b.setAttribute("aria-pressed", on2 ? "false" : "true");
+          }
+          paint();
         });
         row.appendChild(b);
         return b;
       }
-      mk("data-rq-text", "lg", "نص أكبر", "Larger text");
-      mk("data-rq-contrast", "high", "تباين أعلى", "Higher contrast");
+      mk("fs", "نص أكبر", "Larger text");
+      mk("hc", "تباين أعلى", "Higher contrast");
       f.appendChild(row);
     } catch (e) {}
   }
-
 
   function skeleton() {
     var g = document.getElementById("grid");
