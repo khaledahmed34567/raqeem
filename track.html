@@ -52,6 +52,15 @@
       <h1>تتبّع طلبك</h1>
       <p class="rq-muted" style="max-width:70ch">كل طلب بياخد رقم يبدأ بـ <b>RQ-</b>. بالرقم ده تقدر تعرف الطلب وصل لفين من غير ما تسأل حد.</p>
 
+      <form class="rq-card" id="trkForm" style="margin:18px 0;display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end">
+        <div class="rq-field" style="flex:1 1 240px;margin:0">
+          <label for="trkNo" style="display:block;margin-bottom:6px;font-size:var(--rq-fs-sm);color:var(--rq-muted)">رقم الطلب</label>
+          <input id="trkNo" class="rq-mono" type="text" dir="ltr" inputmode="text" autocomplete="off" spellcheck="false" placeholder="RQ-YYMMDD-XXXXXX" style="width:100%">
+        </div>
+        <button class="rq-btn" type="submit">تتبّع الطلب</button>
+        <p id="trkHint" role="status" aria-live="polite" class="rq-small" style="flex:1 1 100%;margin:0;color:var(--rq-muted)"></p>
+      </form>
+
       <div class="g-step">
         <span class="n">١</span>
         <div>
@@ -125,5 +134,22 @@
     <span class="rq-row"><a href="/">المتجر</a><a href="/support.html">الدعم</a><a href="/returns.html">الاسترجاع</a><a href="/about.html">من نحن</a><a href="/privacy.html">الخصوصية</a></span>
   </div>
 </footer>
+<script>
+(function () {
+  var f = document.getElementById("trkForm"), i = document.getElementById("trkNo"), h = document.getElementById("trkHint");
+  if (!f || !i) return;
+  f.addEventListener("submit", function (e) {
+    e.preventDefault();
+    var v = (i.value || "").trim().toUpperCase().replace(/\s+/g, "");
+    if (!/^RQ-[0-9]{6}-[A-Z0-9]{4,8}$/.test(v)) {
+      h.textContent = "رقم الطلب شكله RQ-YYMMDD-XXXXXX. اتأكد منه وجرّب تاني.";
+      i.focus();
+      return;
+    }
+    h.textContent = "بندوّر على الطلب…";
+    location.href = "/support.html?no=" + encodeURIComponent(v) + "#track";
+  });
+})();
+</script>
 </body>
 </html>
