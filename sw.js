@@ -1,7 +1,7 @@
 /* رقيم — service worker للغلاف الثابت فقط.
    Raqeem service worker: caches the static shell only.
    HTML is never cached, so a returning visitor always gets the newest page. */
-const CACHE = "rq-shell-v1";
+const CACHE = "rq-shell-v2";
 const SHELL = [
   "/assets/favicon.svg",
   "/assets/site.webmanifest",
@@ -36,15 +36,16 @@ self.addEventListener("fetch", function (e) {
   if (url.origin !== self.location.origin) return;
   var accept = req.headers.get("accept") || "";
   if (req.mode === "navigate" || accept.indexOf("text/html") > -1) return;
+  // stale-while-revalidate: answer from cache, refresh in the background
   e.respondWith(
-    caches.match(req).then(function (hit) {
-      if (hit) return hit;
-      return fetch(req).then(function (res) {
-        if (res && res.ok && res.type === "basic") {
-          var copy = res.clone();
-          caches.open(CACHE).then(function (c) { c.put(req, copy); });
-        }
-        return res;
+    caches.open(CACHE).then(function (c) {
+      return c.match(req).then(function (hit) {
+        var net = fetch(req).then(function (res) {
+          if (res && res.ok && res.type === "basic") c.put(req, res.clone());
+          return res;
+        }).catch(function () { return null; });
+        if (hit) { net.then(function () {}); return hit; }
+        return net.then(function (res) { return res || Response.error(); });
       });
     })
   );
