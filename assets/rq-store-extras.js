@@ -621,6 +621,52 @@
 
   try { watchPay(); } catch (e) {}
 
+  /* ------------------------------------------------ search with no result --- */
+  var rqTotal = 0;
+  var rqHintT = null;
+  function rqNoHit() {
+    var qs = document.getElementById("qs");
+    var grid = document.getElementById("grid");
+    if (!qs || !grid) return;
+    var box = document.getElementById("rqNoHit");
+    var q = (qs.value || "").trim();
+    var cards = Array.prototype.filter.call(grid.querySelectorAll(".card"), function (c) {
+      return !c.classList.contains("sk") && !c.classList.contains("askc");
+    });
+    if (cards.length > rqTotal) rqTotal = cards.length;
+    var ql = q.toLowerCase();
+    if (q.length < 2 || !cards.length) { if (box) box.remove(); return; }
+    var hit = cards.some(function (c) { return (c.innerText || "").toLowerCase().indexOf(ql) > -1; });
+    var allShown = rqTotal > 0 && cards.length >= rqTotal;
+    if (hit || !allShown) { if (box) box.remove(); return; }
+    if (box) { var t0 = box.querySelector("b"); if (t0) t0.textContent = "«" + q + "»"; return; }
+    var bar = document.querySelector(".tbar");
+    if (!bar || !bar.parentElement) return;
+    var wrap = document.createElement("div");
+    wrap.id = "rqNoHit";
+    wrap.setAttribute("role", "status");
+    wrap.style.cssText = "margin:8px 0 0;font-size:12.5px;color:var(--rq-muted,#9b9189)";
+    var txt = document.createElement("span");
+    txt.textContent = "مفيش منتج فيه ";
+    var b = document.createElement("b");
+    b.textContent = "«" + q + "»";
+    var rest = document.createElement("span");
+    rest.textContent = ". دي كل المنتجات عندنا، ولو بتدوّر على حاجة مش موجودة كلّمنا على واتساب.";
+    wrap.appendChild(txt); wrap.appendChild(b); wrap.appendChild(rest);
+    bar.parentElement.insertBefore(wrap, bar.nextSibling);
+  }
+  function rqWatchSearchHint() {
+    var qs = document.getElementById("qs");
+    if (!qs || qs.getAttribute("data-rqhint") === "1") return;
+    qs.setAttribute("data-rqhint", "1");
+    qs.addEventListener("input", function () {
+      if (rqHintT) clearTimeout(rqHintT);
+      rqHintT = setTimeout(function () { try { rqNoHit(); } catch (e) {} }, 450);
+    });
+  }
+
+  try { rqWatchSearchHint(); } catch (e) {}
+
   /* ------------------------------------------------ more products in sheet --- */
   var rqCur = "";
   document.addEventListener("click", function (e) {
