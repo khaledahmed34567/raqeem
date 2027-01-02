@@ -461,16 +461,29 @@
       function save() {
         try { localStorage.setItem(KEY, JSON.stringify({ text: root.getAttribute("data-rq-text") || "", contrast: root.getAttribute("data-rq-contrast") || "" })); } catch (e) {}
       }
+      var CONTRAST = { "--rq-muted": "#d8d1c8", "--rq-line": "#5a4638", "--rq-line-strong": "#7d6353" };
+      function paint(attr, on) {
+        if (attr === "data-rq-text") { root.style.zoom = on ? "1.12" : ""; }
+        if (attr === "data-rq-contrast") {
+          Object.keys(CONTRAST).forEach(function (k) {
+            if (on) root.style.setProperty(k, CONTRAST[k]);
+            else root.style.removeProperty(k);
+          });
+        }
+      }
       function mk(attr, val, ar, en) {
         var b = document.createElement("button");
         b.type = "button";
         b.style.cssText = "min-height:36px;padding:6px 12px;border-radius:999px;border:1px solid var(--rq-line,#2c221d);background:transparent;color:inherit;cursor:pointer;font:inherit;line-height:1";
         b.textContent = t(ar, en);
         b.setAttribute("aria-pressed", root.getAttribute(attr) === val ? "true" : "false");
+        paint(attr, root.getAttribute(attr) === val);
         b.addEventListener("click", function () {
           if (root.getAttribute(attr) === val) root.removeAttribute(attr);
           else root.setAttribute(attr, val);
-          b.setAttribute("aria-pressed", root.getAttribute(attr) === val ? "true" : "false");
+          var on = root.getAttribute(attr) === val;
+          paint(attr, on);
+          b.setAttribute("aria-pressed", on ? "true" : "false");
           save();
         });
         row.appendChild(b);
