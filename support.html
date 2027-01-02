@@ -662,6 +662,7 @@ document.getElementById("f-files").addEventListener("change", async e=>{
   list.innerHTML = "";
   for(const f of files){
     if(f.size > 5*1024*1024){ list.innerHTML += `<li>${esc(f.name)} — ${esc(t("attBig"))}</li>`; continue; }
+    if(f.type && ["image/jpeg","image/png","image/webp"].indexOf(f.type) === -1){ list.innerHTML += `<li>${esc(f.name)} — ${esc(lang === "ar" ? "النوع مش مدعوم: JPG أو PNG أو WebP بس" : "Unsupported type: JPG, PNG or WebP only")}</li>`; continue; }
     const li = document.createElement("li");
     li.textContent = f.name + " …";
     list.appendChild(li);
