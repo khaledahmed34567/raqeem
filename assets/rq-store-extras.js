@@ -410,10 +410,39 @@
     });
   }
 
+  /* ------------------------------------------- footer help links --- */
+  var FLINKS = [
+    ["/about.html", "من نحن", "About"],
+    ["/guide.html", "دليل الشراء", "Buying guide"],
+    ["/glossary.html", "قاموس المصطلحات", "Glossary"],
+    ["/charger.html", "اختيار الشاحن", "Choosing a charger"],
+    ["/privacy.html", "الخصوصية", "Privacy"]
+  ];
+  function footerLinks() {
+    try {
+      var f = document.querySelector("footer");
+      if (!f || document.getElementById("rqFLinks")) return;
+      var row = document.createElement("div");
+      row.id = "rqFLinks";
+      row.style.cssText = "display:flex;flex-wrap:wrap;gap:10px 16px;justify-content:center;padding:14px 12px 0;font-size:13px";
+      FLINKS.forEach(function (l) {
+        var a = document.createElement("a");
+        a.href = l[0];
+        a.textContent = t(l[1], l[2]);
+        a.style.cssText = "color:inherit;opacity:.78;text-decoration:none;border-bottom:1px solid transparent";
+        a.addEventListener("mouseenter", function () { a.style.opacity = "1"; });
+        a.addEventListener("mouseleave", function () { a.style.opacity = ".78"; });
+        row.appendChild(a);
+      });
+      f.appendChild(row);
+    } catch (e) {}
+  }
+
   function init() {
     css();
     watchErrors();
     registerSW();
+    footerLinks();
     topButton();
     shortcuts();
     watchSearch();
