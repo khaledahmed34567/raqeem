@@ -223,7 +223,8 @@ footer{border-top:1px solid var(--rq-line)}
 @media (prefers-contrast:more){
   :root{--rq-muted:#c9c1b8;--rq-line:#4a3a30;--rq-line-strong:#6b5445}
 }
-html[data-rq-contrast=high]{--rq-muted:#d8d1c8;--rq-line:#5a4638;--rq-line-strong:#7d6353}
+html[data-rq-contrast=high]{--rq-muted:#d8d1c8;--rq-line:#5a4638;--rq-line-strong:#7d6353}/* accessibility: larger text — zoom scales the whole page (the store sizes type in px) */
+html[data-rq-text=lg]{zoom:1.12;--rq-fs-xs:13.5px;--rq-fs-sm:15px;--rq-fs-base:17px;--rq-fs-md:18px;--rq-lh-base:1.85}
 
 /* ------------------------------------------------------------- print --- */
 @media print{
