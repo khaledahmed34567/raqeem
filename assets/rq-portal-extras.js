@@ -295,6 +295,20 @@
  }
 
  /* ------------------------------------------------ share a tracking link --- */
+ function trackWatch() {
+ var btn = document.getElementById("lookupBtn");
+ if (!btn || btn.getAttribute("data-rqtw") === "1") return;
+ btn.setAttribute("data-rqtw", "1");
+ btn.addEventListener("click", function () {
+ var n = 0;
+ var t0 = setInterval(function () {
+ n++;
+ trackShare();
+ if (document.getElementById("rqTrackShare") || n > 20) clearInterval(t0);
+ }, 200);
+ });
+ }
+
  function trackShare() {
  var out = document.getElementById("lookupOut");
  var inp = document.getElementById("lookupNo");
@@ -1301,7 +1315,7 @@
     pending = true;
     setTimeout(function () {
       pending = false;
-      try { title(); summary(); decorate(); quick(); draft(); suggest(); recap(); guard(); receiptHelp(); receiptRemind(); escalate(); escalateCards(); trackShare(); trackPrefill(); watchReads(); phoneHint(); orderHint(); siteReport(); repaintQA(); } catch (e) {}
+      try { title(); summary(); decorate(); quick(); draft(); suggest(); recap(); guard(); receiptHelp(); receiptRemind(); escalate(); escalateCards(); trackShare(); trackPrefill(); trackWatch(); watchReads(); phoneHint(); orderHint(); siteReport(); repaintQA(); } catch (e) {}
     }, 150);
   }
 
@@ -1316,7 +1330,7 @@
     guard();
     receiptHelp();
     receiptRemind();
-    escalate(); escalateCards(); trackShare(); trackPrefill();
+    escalate(); escalateCards(); trackShare(); trackPrefill(); trackWatch();
     watchReads();
     phoneHint();
     orderHint();
