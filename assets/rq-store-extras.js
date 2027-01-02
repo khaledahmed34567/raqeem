@@ -328,8 +328,70 @@
     sync();
   }
 
+  /* --------------------------------------------------- error log --- */
+  var EKEY = "rq_err_v1", EMAX = 20;
+  function readErrs() {
+    try { return JSON.parse(localStorage.getItem(EKEY) || "[]") || []; } catch (e) { return []; }
+  }
+  function logErr(entry) {
+    try {
+      var list = readErrs();
+      var last = list[0];
+      if (last && last.m === entry.m && Math.abs(last.t - entry.t) < 5000) return;
+      list.unshift(entry);
+      localStorage.setItem(EKEY, JSON.stringify(list.slice(0, EMAX)));
+    } catch (e) {}
+  }
+  function errPanel() {
+    var old = document.getElementById("rqErrBox");
+    if (old) { old.parentNode.removeChild(old); return; }
+    var box = document.createElement("div");
+    box.id = "rqErrBox";
+    box.style.cssText = "position:fixed;inset-inline:12px;bottom:12px;z-index:99999;max-height:50vh;overflow:auto;background:#1a1310;color:#f6f3ee;border:1px solid #2c221d;border-radius:12px;padding:12px;font:12px/1.6 monospace;direction:ltr;text-align:left";
+    var list = readErrs();
+    var head = document.createElement("div");
+    head.style.cssText = "display:flex;justify-content:space-between;gap:8px;margin-bottom:8px;align-items:center";
+    head.innerHTML = '<b>' + list.length + ' errors</b>';
+    var tools_ = document.createElement("span");
+    var clr = document.createElement("button"); clr.textContent = "clear";
+    var cls = document.createElement("button"); cls.textContent = "close";
+    [clr, cls].forEach(function (b) { b.style.cssText = "cursor:pointer;margin-inline-start:6px"; });
+    clr.onclick = function () { try { localStorage.removeItem(EKEY); } catch (e) {} if (box.parentNode) box.parentNode.removeChild(box); };
+    cls.onclick = function () { if (box.parentNode) box.parentNode.removeChild(box); };
+    tools_.appendChild(clr); tools_.appendChild(cls); head.appendChild(tools_);
+    box.appendChild(head);
+    if (!list.length) {
+      var none = document.createElement("div");
+      none.textContent = "no errors logged";
+      box.appendChild(none);
+    }
+    list.forEach(function (e) {
+      var d = document.createElement("div");
+      d.style.cssText = "border-top:1px solid #2c221d;padding:6px 0;white-space:pre-wrap;word-break:break-word";
+      var when = "";
+      try { when = new Date(e.t).toLocaleString(); } catch (x) { when = String(e.t); }
+      d.textContent = when + " · " + e.m + (e.s ? " @ " + e.s + ":" + (e.l || 0) : "");
+      box.appendChild(d);
+    });
+    document.body.appendChild(box);
+  }
+  function watchErrors() {
+    window.addEventListener("error", function (ev) {
+      if (!ev) return;
+      var m = (ev.message || (ev.error && ev.error.message) || "error");
+      logErr({ t: Date.now(), m: String(m).slice(0, 300), s: String(ev.filename || "").slice(0, 120), l: ev.lineno || 0 });
+    });
+    window.addEventListener("unhandledrejection", function (ev) {
+      var r = ev && ev.reason;
+      var m = (r && (r.message || String(r))) || "rejection";
+      logErr({ t: Date.now(), m: String(m).slice(0, 300) });
+    });
+    if (/[?&]rqerr=1/.test(location.search)) setTimeout(errPanel, 600);
+  }
+
   function init() {
     css();
+    watchErrors();
     topButton();
     shortcuts();
     watchSearch();
