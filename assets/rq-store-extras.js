@@ -57,14 +57,6 @@
       "#rqRecent .it{flex:0 0 132px;cursor:pointer;border:1px solid var(--l,#2c221d);border-radius:10px;overflow:hidden;background:var(--p,#1a1310)}",
       "#rqRecent .it .im{height:86px;background-size:cover;background-position:center}",
       "#rqRecent .it .nm{font-size:11.5px;padding:7px 8px;color:var(--m,#a79e94);line-height:1.5;max-height:3em;overflow:hidden}",
-      "#rqSavedStrip{margin:18px 0 6px;display:none}",
-      "#rqSavedStrip.on{display:block}",
-      "#rqSavedStrip h3{font-size:15px;margin:0 0 10px;color:var(--t,#f6f3ee);font-weight:700;display:flex;align-items:center;gap:10px;justify-content:flex-start}",
-      "#rqSavedStrip .rqclr{font:inherit;font-size:12px;font-weight:400;background:transparent;border:1px solid var(--l,#2c221d);color:var(--m,#a79e94);border-radius:999px;padding:3px 10px;cursor:pointer}",
-      "#rqSavedStrip .row{display:flex;gap:10px;overflow-x:auto;padding-bottom:6px;scrollbar-width:thin}",
-      "#rqSavedStrip .it{flex:0 0 132px;cursor:pointer;border:1px solid var(--l,#2c221d);border-radius:10px;overflow:hidden;background:var(--p,#1a1310)}",
-      "#rqSavedStrip .it .im{height:86px;background-size:cover;background-position:center}",
-      "#rqSavedStrip .it .nm{font-size:11.5px;padding:7px 8px;color:var(--m,#a79e94);line-height:1.5;max-height:3em;overflow:hidden}",
       ".rqshare{position:absolute;inset-inline-start:8px;top:8px;z-index:3;width:32px;height:32px;border-radius:50%;",
       "border:1px solid rgba(255,255,255,.22);background:rgba(11,9,8,.72);color:#f6f3ee;display:grid;place-items:center;cursor:pointer;padding:0}",
       ".rqshare svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}",
@@ -93,15 +85,10 @@
       ".rqprint{position:absolute;inset-inline-start:8px;top:84px;z-index:3;width:32px;height:32px;border-radius:50%;" +
       "display:grid;place-items:center;cursor:pointer;background:rgba(11,9,8,.72);color:#f4f1ec;border:1px solid rgba(255,255,255,.18)}" +
       ".rqprint svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}" +
-      ".rqsaved{position:absolute;inset-inline-start:8px;top:122px;z-index:3;width:32px;height:32px;border-radius:50%;" +
-      "display:grid;place-items:center;cursor:pointer;background:rgba(11,9,8,.72);color:#f4f1ec;border:1px solid rgba(255,255,255,.18);padding:0}" +
-      ".rqsaved svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}" +
-      ".rqsaved[data-on=\"1\"]{color:#e05424;border-color:rgba(224,84,36,.55)}" +
-      ".rqsaved[data-on=\"1\"] svg{fill:currentColor}" +
       "@media print{body.rq-printing *{visibility:hidden!important}" +
       "body.rq-printing .rq-print-target,body.rq-printing .rq-print-target *{visibility:visible!important}" +
       "body.rq-printing .rq-print-target{position:absolute!important;inset-inline-start:0!important;top:0!important;width:100%!important;box-shadow:none!important}}" +
-      "@media print{.rqprint,.rqshare,.rqask,.rqsaved,#rqTop{display:none!important}}";
+      "@media print{.rqprint,.rqshare,.rqask,#rqTop{display:none!important}}";
     document.head.appendChild(st);
   }
 
@@ -167,20 +154,6 @@
     });
     ph.appendChild(pr);
 
-    var sv = document.createElement("button");
-    sv.type = "button";
-    sv.className = "rqsaved";
-    sv.setAttribute("aria-label", t("احفظ المنتج", "Save this product"));
-    sv.title = t("احفظ المنتج", "Save this product");
-    if (isSaved(info.id)) sv.setAttribute("data-on", "1");
-    sv.innerHTML = '<svg viewBox="0 0 24 24"><path d="M12 20s-7-4.4-7-9.3A4.1 4.1 0 0 1 12 8a4.1 4.1 0 0 1 7 2.7C19 15.6 12 20 12 20z"/></svg>';
-    sv.addEventListener("click", function (e) {
-      e.stopPropagation(); e.preventDefault();
-      var nowSaved = toggleSaved(info);
-      if (nowSaved) sv.setAttribute("data-on", "1"); else sv.removeAttribute("data-on");
-      renderSaved();
-    });
-    ph.appendChild(sv);
 
     var q = document.createElement("button");
     q.type = "button";
@@ -200,60 +173,6 @@
     var g = document.getElementById("grid");
     if (!g) return;
     Array.prototype.forEach.call(g.querySelectorAll(".card"), decorate);
-  }
-
-  /* ------------------------------------------------------ saved items --- */
-  var SAVED_KEY = "rq_saved";
-  function readSaved() {
-    try { var a = JSON.parse(localStorage.getItem(SAVED_KEY) || "[]"); return Array.isArray(a) ? a : []; } catch (e) { return []; }
-  }
-  function writeSaved(list) {
-    try { localStorage.setItem(SAVED_KEY, JSON.stringify(list.slice(0, 24))); } catch (e) {}
-  }
-  function isSaved(id) {
-    return readSaved().some(function (x) { return x && String(x.id) === String(id); });
-  }
-  function toggleSaved(info) {
-    var list = readSaved();
-    var at = -1;
-    list.forEach(function (x, i) { if (x && String(x.id) === String(info.id)) at = i; });
-    if (at >= 0) list.splice(at, 1);
-    else list.unshift({ id: info.id, name: info.name || "", img: info.img || "" });
-    writeSaved(list);
-    return at < 0;
-  }
-  function renderSaved() {
-    var g = document.getElementById("grid");
-    if (!g || !g.parentNode) return;
-    var list = readSaved();
-    var box = document.getElementById("rqSavedStrip");
-    if (!box) {
-      box = document.createElement("div");
-      box.id = "rqSavedStrip";
-      // sit just above the shop section: the app re-renders the shop's own
-      // children, so a strip placed inside it gets wiped on the next render
-      if (shop && shop.parentNode) shop.parentNode.insertBefore(box, shop);
-      else g.parentNode.insertBefore(box, g);
-    }
-    if (!list.length) { box.classList.remove("on"); box.innerHTML = ""; return; }
-    box.innerHTML = '<h3>' + t("محفوظاتك", "Saved items") + ' <button type="button" class="rqclr">' + t("امسح الكل", "Clear all") + "</button></h3><div class=\"row\"></div>";
-    box.querySelector(".rqclr").addEventListener("click", function () {
-      writeSaved([]);
-      renderSaved();
-      Array.prototype.forEach.call(document.querySelectorAll('.rqsaved[data-on="1"]'), function (b) { b.removeAttribute("data-on"); });
-    });
-    var row = box.querySelector(".row");
-    list.forEach(function (it) {
-      var d = document.createElement("div");
-      d.className = "it";
-      d.setAttribute("role", "button");
-      d.tabIndex = 0;
-      d.innerHTML = '<div class="im" style="background-image:url(' + (it.img || "") + ')"></div><div class="nm">' + (it.name || "") + "</div>";
-      d.addEventListener("click", function () { if (window.showP) window.showP(it.id); });
-      d.addEventListener("keydown", function (e) { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); if (window.showP) window.showP(it.id); } });
-      row.appendChild(d);
-    });
-    box.classList.add("on");
   }
 
   /* --------------------------------------------------- recently viewed --- */
@@ -416,7 +335,6 @@
     watchSearch();
     decorateAll();
     renderRecent();
-    renderSaved();
 
     var g = document.getElementById("grid");
     if (g) {
@@ -436,7 +354,7 @@
     }
     // language toggle re-renders labels
     try {
-      new MutationObserver(function () { decorateAll(); renderRecent(); renderSaved(); paintSearches(); })
+      new MutationObserver(function () { decorateAll(); renderRecent(); paintSearches(); })
         .observe(document.documentElement, { attributes: true, attributeFilter: ["lang"] });
     } catch (e) {}
   }
