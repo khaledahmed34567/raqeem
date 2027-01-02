@@ -1217,6 +1217,7 @@
     watchReads();
     phoneHint();
     orderHint();
+    siteReport();
     helpQA();
     helpLinks();
     offline();
