@@ -267,7 +267,39 @@
     });
   }
 
-  /* ------------------------------------------------------- print a ticket --- */
+  /* ----------------------------------------------------- escalate a ticket --- */
+ function escalate() {
+ var box = document.getElementById("receipt");
+ if (!box || box.hidden) return;
+ var numEl = box.querySelector(".num");
+ var tno = numEl ? numEl.textContent.trim() : "";
+ var old = document.getElementById("rqEscalate");
+ if (!tno) { if (old) old.remove(); return; }
+ if (old && old.getAttribute("data-k") === tno) return;
+ if (old) old.remove();
+ var subjEl = document.getElementById("f-subj");
+ var wrap = document.createElement("div");
+ wrap.id = "rqEscalate";
+ wrap.setAttribute("data-k", tno);
+ wrap.style.cssText = "margin-top:12px;border-top:1px solid rgba(255,255,255,.08);padding-top:12px;display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap";
+ var p = document.createElement("span");
+ p.style.cssText = "flex:1 1 240px;font-size:var(--rq-fs-sm);opacity:.85";
+ p.textContent = t("ÙØ­ØªØ§Ø¬ Ø­Ø¯ ÙÙ Ø§ÙÙØ±ÙÙ ÙØªØ§Ø¨Ø¹ Ø¨ÙÙØ³ÙØ Ø§Ø¨Ø¹Øª Ø§ÙØªØ°ÙØ±Ø© Ø¹ÙÙ ÙØ§ØªØ³Ø§Ø¨ ÙØ±ÙÙÙØ§ ÙØ¹Ø§Ù ÙÙ Ø§ÙØ±Ø³Ø§ÙØ©.",
+ "Need a person from the team to follow up? Send it on WhatsApp and the ticket number goes with the message.");
+ var a = document.createElement("a");
+ a.className = "rq-btn ghost";
+ a.href = waHref({ subj: subjEl ? subjEl.value.trim() : "" }, tno);
+ a.target = "_blank";
+ a.rel = "noopener";
+ a.textContent = t("ØªØµØ¹ÙØ¯ Ø¹ÙÙ ÙØ§ØªØ³Ø§Ø¨", "Escalate on WhatsApp");
+ a.setAttribute("aria-label", t("ØªØµØ¹ÙØ¯ Ø§ÙØªØ°ÙØ±Ø© Ø±ÙÙ ", "Escalate ticket ") + tno + t(" Ø¹ÙÙ ÙØ§ØªØ³Ø§Ø¨", " on WhatsApp"));
+ wrap.appendChild(p);
+ wrap.appendChild(a);
+ var host = box.querySelector(".recv") || box;
+ host.appendChild(wrap);
+ }
+
+ /* ------------------------------------------------------- print a ticket --- */
   function printCss() {
     if (document.getElementById("rqPrintCss")) return;
     var st = document.createElement("style");
@@ -1199,7 +1231,7 @@
     pending = true;
     setTimeout(function () {
       pending = false;
-      try { title(); summary(); decorate(); quick(); draft(); suggest(); recap(); guard(); receiptHelp(); receiptRemind(); watchReads(); phoneHint(); orderHint(); siteReport(); repaintQA(); } catch (e) {}
+      try { title(); summary(); decorate(); quick(); draft(); suggest(); recap(); guard(); receiptHelp(); receiptRemind(); escalate(); watchReads(); phoneHint(); orderHint(); siteReport(); repaintQA(); } catch (e) {}
     }, 150);
   }
 
@@ -1214,6 +1246,7 @@
     guard();
     receiptHelp();
     receiptRemind();
+    escalate();
     watchReads();
     phoneHint();
     orderHint();
