@@ -922,6 +922,52 @@
     upd();
   }
 
+  /* ------------------------------------------------- order id hint --- */
+  function orderHint() {
+    var el = document.getElementById("f-order");
+    if (!el || el.getAttribute("data-rqor") === "1") return;
+    el.setAttribute("data-rqor", "1");
+    var hint = document.createElement("div");
+    hint.className = "hint";
+    hint.id = "rqOrderHint";
+    hint.setAttribute("aria-live", "polite");
+    hint.hidden = true;
+    el.parentNode.appendChild(hint);
+
+    var arDigits = "\u0660\u0661\u0662\u0663\u0664\u0665\u0666\u0667\u0668\u0669\u06F0\u06F1\u06F2\u06F3\u06F4\u06F5\u06F6\u06F7\u06F8\u06F9";
+    var toLatin = function (v) {
+      var out = "";
+      for (var i = 0; i < v.length; i++) {
+        var c = v.charAt(i);
+        var k = arDigits.indexOf(c);
+        out += k > -1 ? String(k % 10) : c;
+      }
+      return out;
+    };
+    var clean = function (v) {
+      return toLatin(String(v || "")).replace(/\s+/g, "").toUpperCase();
+    };
+    var ok = function (v) { return /^RQ-\d{6}-[A-Z0-9]{2,12}$/.test(v); };
+
+    var tidy = function () {
+      var raw = el.value || "";
+      var c = clean(raw);
+      if (c && c !== raw) el.value = c;
+    };
+    var upd = function () {
+      var v = clean(el.value);
+      if (!v || ok(v)) { hint.hidden = true; hint.textContent = ""; return; }
+      hint.hidden = false;
+      hint.textContent = t(
+        "رقم الطلب شكله RQ-YYMMDD-XXXXXX، وهو موجود في رسالة التأكيد وفي صفحة «حسابي».",
+        "An order number looks like RQ-YYMMDD-XXXXXX, from the confirmation message or your account page."
+      );
+    };
+    el.addEventListener("blur", function () { tidy(); upd(); });
+    el.addEventListener("input", upd);
+    upd();
+  }
+
 /* ------------------------------------------------------------- wiring ---- */
   var pending = false;
   function refresh() {
@@ -929,7 +975,7 @@
     pending = true;
     setTimeout(function () {
       pending = false;
-      try { title(); summary(); decorate(); quick(); draft(); suggest(); recap(); guard(); receiptHelp(); receiptRemind(); watchReads(); phoneHint(); } catch (e) {}
+      try { title(); summary(); decorate(); quick(); draft(); suggest(); recap(); guard(); receiptHelp(); receiptRemind(); watchReads(); phoneHint(); orderHint(); } catch (e) {}
     }, 150);
   }
 
@@ -946,6 +992,7 @@
     receiptRemind();
     watchReads();
     phoneHint();
+    orderHint();
     offline();
     try {
       new MutationObserver(title).observe(document.documentElement, { attributes: true, attributeFilter: ["lang"] });
