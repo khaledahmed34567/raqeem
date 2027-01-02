@@ -413,6 +413,7 @@
   /* ------------------------------------------- footer help links --- */
   var FLINKS = [
     ["/about.html", "من نحن", "About"],
+    ["/track.html", "تتبّع طلبك", "Track your order"],
     ["/guide.html", "دليل الشراء", "Buying guide"],
     ["/glossary.html", "قاموس المصطلحات", "Glossary"],
     ["/charger.html", "اختيار الشاحن", "Choosing a charger"],
