@@ -461,16 +461,14 @@
       function save() {
         try { localStorage.setItem(KEY, JSON.stringify({ text: root.getAttribute("data-rq-text") || "", contrast: root.getAttribute("data-rq-contrast") || "" })); } catch (e) {}
       }
-      var CONTRAST = { "--rq-muted": "#d8d1c8", "--rq-line": "#5a4638", "--rq-line-strong": "#7d6353" };
-      function paint(attr, on) {
-        if (attr === "data-rq-text") { root.style.zoom = on ? "1.12" : ""; }
-        if (attr === "data-rq-contrast") {
-          Object.keys(CONTRAST).forEach(function (k) {
-            if (on) root.style.setProperty(k, CONTRAST[k]);
-            else root.style.removeProperty(k);
-          });
-        }
+      if (!document.getElementById("rqA11yCss")) {
+        var st = document.createElement("style");
+        st.id = "rqA11yCss";
+        st.textContent = "html[data-rq-text=lg]{zoom:1.12}" +
+          "html[data-rq-contrast=high]{--rq-muted:#d8d1c8;--rq-line:#5a4638;--rq-line-strong:#7d6353}";
+        document.head.appendChild(st);
       }
+      function paint(attr, on) {}
       function mk(attr, val, ar, en) {
         var b = document.createElement("button");
         b.type = "button";
