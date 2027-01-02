@@ -408,7 +408,7 @@ const KB = [
   a:"من صفحة «تتبع الطلب» في المتجر اكتب رقم الطلب، وهتشوف حالته: قيد التجهيز، خرج للتوصيل، أو وصل. رقم الطلب موجود في رسالة التأكيد.",
   aEn:"Use Track order in the store and enter your order number to see its status: preparing, out for delivery, or delivered. The number is in your confirmation message."},
  {c:"الطلبات",cat:"Order",q:"الطلب اتأخر، أعمل إيه؟",qEn:"My order is late, what now?",
-  a:"التوصيل داخل الدكلهلية عادة يوم واحد. لو عدّى يومين من غير تحديث، افتح تذكرة بنوع «مشكلة في طلب» واكتب رقم الطلب — الأولوية بتتحول عالية تلقائيًا.",
+  a:"التوصيل داخل الدقهلية عادة يوم واحد. لو عدّى يومين من غير تحديث، افتح تذكرة بنوع «مشكلة في طلب» واكتب رقم الطلب — الأولوية بتتحول عالية تلقائيًا.",
   aEn:"Delivery inside Dakahlia is usually one day. If two days pass without an update, open an order ticket with your order number — priority turns high automatically."},
  {c:"الدفع",cat:"Payment",q:"في إيه طرق دفع؟",qEn:"What payment methods are there?",
   a:"فودافون كاش أو إنستاباي أو الدفع عند الاستلام. بعد التحويل بتكتب رقم العملية وترفع صورة الإيصال من صفحة الدفع، والفاتورة تتحول «قيد المراجعة» لحد ما تتأكد.",
@@ -468,7 +468,7 @@ const KB = [
   a:"الرد بيجي على القناة اللي تختارها في التذكرة. واتساب وتيليجرام أسرع من البريد، والتذاكر بتترتب بالأولوية اللي بتتحدد من نوع المشكلة.",
   aEn:"The reply comes on the channel you pick in the ticket. WhatsApp and Telegram are faster than email, and tickets are ordered by the priority set from the problem type."},
  {c:"الاستلام",cat:"Delivery",q:"التوصيل بيغطي منطقتي؟",qEn:"Do you deliver to my area?",
-  a:"التوصيل حاليًا لمراكز الدكلهلية، والرسوم بتظهر في السلة حسب المركز. لو مركزك مش ظاهر، اكتبه في تذكرة ونشوف.",
+  a:"التوصيل حاليًا لمراكز الدقهلية، والرسوم بتظهر في السلة حسب المركز. لو مركزك مش ظاهر، اكتبه في تذكرة ونشوف.",
   aEn:"Delivery currently covers Dakahlia districts and the fee shows in the cart by district. If yours is missing, send it in a ticket."}
 ];
 let kbCat = "all", kbQuery = "";
@@ -551,7 +551,7 @@ const WIZ = [
   steps:[{q:"عدّى أكتر من يومين على الطلب؟",qEn:"Has it been more than two days?",
           yes:{out:"افتح تذكرة بنوع «مشكلة في طلب» واكتب رقم الطلب. الأولوية هتتحول عالية وهنراجع الشحنة.",
                outEn:"Open an order ticket with the number. Priority turns high and we check the shipment."},
-          no:{out:"التوصيل داخل الدكلهلية عادة يوم واحد، فاستنى لحد بكره. لو محتاج تطمن، تابع الطلب برقمه من صفحة التتبع.",
+          no:{out:"التوصيل داخل الدقهلية عادة يوم واحد، فاستنى لحد بكره. لو محتاج تطمن، تابع الطلب برقمه من صفحة التتبع.",
               outEn:"Delivery inside Dakahlia is usually one day, so give it until tomorrow. You can follow it by number from the tracking page."}}]},
  {id:"damage",title:"منتج تالف أو مختلف",titleEn:"Damaged or wrong item",
   steps:[{q:"المنتج اتفتح أو اتستخدم؟",qEn:"Have you opened or used it?",
