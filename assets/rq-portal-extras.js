@@ -199,6 +199,39 @@
     return hits.slice(0, 3);
   }
 
+  function receiptRemind() {
+    var box = document.getElementById("receipt");
+    if (!box || box.hidden) return;
+    var numEl = box.querySelector(".num");
+    var tno = numEl ? numEl.textContent.trim() : "";
+    if (!tno) return;
+    if (box.getAttribute("data-rqremind") === tno) return;
+    box.setAttribute("data-rqremind", tno);
+    var old = document.getElementById("rqRecRemind");
+    if (old) old.remove();
+    var row = document.createElement("div");
+    row.id = "rqRecRemind";
+    row.className = "rq-row";
+    row.style.cssText = "gap:8px;flex-wrap:wrap;margin-top:14px;align-items:center";
+    var b = document.createElement("button");
+    b.type = "button";
+    b.className = "rq-btn ghost";
+    b.textContent = t("فكّرني أتابع التذكرة دي بعد ٣ أيام", "Remind me to follow this ticket up in 3 days");
+    var msg = document.createElement("span");
+    msg.className = "rq-small";
+    b.addEventListener("click", function () {
+      setRemind(tno, Date.now() + REMIND_MS);
+      msg.textContent = t("تمام، هتلاقي التذكرة معلّمة «محتاجة متابعة» في «تذاكري» يوم " + new Date(Date.now() + REMIND_MS).toLocaleDateString(isAr() ? "ar-EG" : "en-GB") + ".",
+                          "Done. The ticket will be marked as due in My tickets on " + new Date(Date.now() + REMIND_MS).toLocaleDateString("en-GB") + ".");
+      b.disabled = true;
+      summary();
+    });
+    row.appendChild(b);
+    row.appendChild(msg);
+    var host = box.querySelector(".recv") || box;
+    host.appendChild(row);
+  }
+
   function receiptHelp() {
     var box = document.getElementById("receipt");
     if (!box || box.hidden) return;
@@ -896,7 +929,7 @@
     pending = true;
     setTimeout(function () {
       pending = false;
-      try { title(); summary(); decorate(); quick(); draft(); suggest(); recap(); guard(); receiptHelp(); watchReads(); phoneHint(); } catch (e) {}
+      try { title(); summary(); decorate(); quick(); draft(); suggest(); recap(); guard(); receiptHelp(); receiptRemind(); watchReads(); phoneHint(); } catch (e) {}
     }, 150);
   }
 
@@ -910,6 +943,7 @@
     recap();
     guard();
     receiptHelp();
+    receiptRemind();
     watchReads();
     phoneHint();
     offline();
