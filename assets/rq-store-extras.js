@@ -544,36 +544,30 @@
   document.head.appendChild(s);
   }
   function payIcons() {
-    var ov = document.getElementById("ovP");
-    if (!ov) return;
-    var open = /(^|\s)on(\s|$)/.test(ov.className || "");
-    var old = document.getElementById("rqPay");
-    if (!open) { if (old) old.remove(); ov.setAttribute("data-rqp", "0"); return; }
-    payCss();
-    var host = document.getElementById("pb") || ov;
-    var addBtn = null;
-    Array.prototype.forEach.call(host.querySelectorAll("button"), function (b) {
-      var tx = (b.textContent || "").trim();
-      if (!addBtn && (tx.indexOf("Ø£Ø¶Ù ÙÙØ³ÙØ©") > -1 || /add to (cart|bag)/i.test(tx))) addBtn = b;
-    });
-    var target = addBtn && addBtn.parentElement ? addBtn.parentElement : null;
-    if (old) {
-      if (target && old.previousElementSibling !== target) target.insertAdjacentElement("afterend", old);
-      return;
-    }
-    var row = document.createElement("div");
-    row.id = "rqPay";
-    row.setAttribute("role", "note");
-    row.innerHTML = "<b>" + t("Ø§ÙØ¯ÙØ¹:", "Payment:") + "</b>" +
-      '<span class="p"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><rect x="6" y="2.5" width="12" height="19" rx="2.4"/><path d="M10 18.5h4"/></svg>' + t("ÙÙØ¯Ø§ÙÙÙ ÙØ§Ø´", "Vodafone Cash") + "</span>" +
-      '<span class="p"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M4 8.5h16M4 6h16v12H4z"/><path d="M8 14h4"/></svg>' + t("Ø¥ÙØ³ØªØ§Ø¨Ø§Ù", "InstaPay") + "</span>" +
-      '<span class="p"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><rect x="2.5" y="6" width="19" height="12" rx="2"/><circle cx="12" cy="12" r="2.6"/></svg>' + t("Ø¹ÙØ¯ Ø§ÙØ§Ø³ØªÙØ§Ù", "Cash on delivery") + "</span>";
-    if (target) { target.insertAdjacentElement("afterend", row); }
-    else {
-      host.appendChild(row);
-      var tries = parseInt(ov.getAttribute("data-rqp") || "0", 10);
-      if (tries < 8) { ov.setAttribute("data-rqp", String(tries + 1)); setTimeout(function () { try { payIcons(); } catch (e) {} }, 250); }
-    }
+  var ov = document.getElementById("ovP");
+  if (!ov) return;
+  var open = /(^|\s)on(\s|$)/.test(ov.className || "");
+  var old = document.getElementById("rqPay");
+  if (!open) { if (old) old.remove(); return; }
+  if (old) return;
+  payCss();
+  var host = document.getElementById("pb") || ov;
+  var row = document.createElement("div");
+  row.id = "rqPay";
+  row.setAttribute("role", "note");
+  row.innerHTML = "<b>" + t("Ø§ÙØ¯ÙØ¹:", "Payment:") + "</b>" +
+  '<span class="p"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><rect x="6" y="2.5" width="12" height="19" rx="2.4"/><path d="M10 18.5h4"/></svg>' + t("ÙÙØ¯Ø§ÙÙÙ ÙØ§Ø´", "Vodafone Cash") + "</span>" +
+  '<span class="p"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M4 8.5h16M4 6h16v12H4z"/><path d="M8 14h4"/></svg>' + t("Ø¥ÙØ³ØªØ§Ø¨Ø§Ù", "InstaPay") + "</span>" +
+  '<span class="p"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><rect x="2.5" y="6" width="19" height="12" rx="2"/><circle cx="12" cy="12" r="2.6"/></svg>' + t("Ø¹ÙØ¯ Ø§ÙØ§Ø³ØªÙØ§Ù", "Cash on delivery") + "</span>";
+  var addBtn = null;
+  Array.prototype.forEach.call(host.querySelectorAll("button"), function (b) {
+  var tx = (b.textContent || "").trim();
+  if (!addBtn && (tx.indexOf("Ø£Ø¶Ù ÙÙØ³ÙØ©") > -1 || /add to (cart|bag)/i.test(tx))) addBtn = b;
+  });
+  if (addBtn && addBtn.parentElement && addBtn.parentElement.parentElement) {
+  addBtn.parentElement.insertAdjacentElement("afterend", row);
+  } else {
+  host.appendChild(row);
   }
   }
   function watchPay() {
