@@ -555,14 +555,14 @@
   var row = document.createElement("div");
   row.id = "rqPay";
   row.setAttribute("role", "note");
-  row.innerHTML = "<b>" + t("Ø§ÙØ¯ÙØ¹:", "Payment:") + "</b>" +
-  '<span class="p"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><rect x="6" y="2.5" width="12" height="19" rx="2.4"/><path d="M10 18.5h4"/></svg>' + t("ÙÙØ¯Ø§ÙÙÙ ÙØ§Ø´", "Vodafone Cash") + "</span>" +
-  '<span class="p"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M4 8.5h16M4 6h16v12H4z"/><path d="M8 14h4"/></svg>' + t("Ø¥ÙØ³ØªØ§Ø¨Ø§Ù", "InstaPay") + "</span>" +
-  '<span class="p"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><rect x="2.5" y="6" width="19" height="12" rx="2"/><circle cx="12" cy="12" r="2.6"/></svg>' + t("Ø¹ÙØ¯ Ø§ÙØ§Ø³ØªÙØ§Ù", "Cash on delivery") + "</span>";
+  row.innerHTML = "<b>" + t("الدفع:", "Payment:") + "</b>" +
+  '<span class="p"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><rect x="6" y="2.5" width="12" height="19" rx="2.4"/><path d="M10 18.5h4"/></svg>' + t("فودافون كاش", "Vodafone Cash") + "</span>" +
+  '<span class="p"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M4 8.5h16M4 6h16v12H4z"/><path d="M8 14h4"/></svg>' + t("إنستاباي", "InstaPay") + "</span>" +
+  '<span class="p"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><rect x="2.5" y="6" width="19" height="12" rx="2"/><circle cx="12" cy="12" r="2.6"/></svg>' + t("عند الاستلام", "Cash on delivery") + "</span>";
   var addBtn = null;
   Array.prototype.forEach.call(host.querySelectorAll("button"), function (b) {
   var tx = (b.textContent || "").trim();
-  if (!addBtn && (tx.indexOf("Ø£Ø¶Ù ÙÙØ³ÙØ©") > -1 || /add to (cart|bag)/i.test(tx))) addBtn = b;
+  if (!addBtn && (tx.indexOf("أضف للسلة") > -1 || /add to (cart|bag)/i.test(tx))) addBtn = b;
   });
   if (addBtn && addBtn.parentElement && addBtn.parentElement.parentElement) {
   addBtn.parentElement.insertAdjacentElement("afterend", row);
