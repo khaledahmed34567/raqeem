@@ -620,6 +620,90 @@
   }
 
   try { watchPay(); } catch (e) {}
+
+  /* ------------------------------------------------ more products in sheet --- */
+  var rqCur = "";
+  document.addEventListener("click", function (e) {
+    var c = e.target && e.target.closest ? e.target.closest("#grid .card") : null;
+    if (!c) return;
+    var m = (c.getAttribute("onclick") || "").match(/showP\('([^']+)'\)/);
+    if (m) rqCur = m[1];
+  }, true);
+
+  function rqAlso() {
+    var ov = document.getElementById("ovP");
+    if (!ov) return;
+    var open = /(^|\s)on(\s|$)/.test(ov.className || "");
+    var old = document.getElementById("rqAlso");
+    if (!open) { if (old) old.remove(); return; }
+    var anchor = document.getElementById("rqQA") || document.getElementById("rqPay");
+    if (!anchor || !anchor.parentElement) return;
+    var items = [];
+    Array.prototype.forEach.call(document.querySelectorAll("#grid .card"), function (c) {
+      if (c.classList.contains("sk") || c.classList.contains("askc")) return;
+      var m = (c.getAttribute("onclick") || "").match(/showP\('([^']+)'\)/);
+      if (!m || m[1] === rqCur) return;
+      var h = c.querySelector("h3");
+      var b = c.querySelector("b");
+      var ph = c.querySelector(".ph");
+      var img = "";
+      if (ph) { var sm = (ph.getAttribute("style") || "").match(/url\('?"?([^"')]+)/); if (sm) img = sm[1]; }
+      var price = b ? (b.textContent || "").trim() : "";
+      var pm = price.match(/[0-9\u0660-\u0669]+\s*ج\.م/);
+      items.push({ id: m[1], name: h ? h.textContent.trim() : "", price: pm ? pm[0] : price.slice(0, 12), img: img });
+    });
+    items = items.slice(0, 3);
+    if (!items.length) { if (old) old.remove(); return; }
+    var key = rqCur + "|" + items.map(function (i) { return i.id; }).join(",");
+    if (old && old.getAttribute("data-k") === key) return;
+    if (old) old.remove();
+    var wrap = document.createElement("div");
+    wrap.id = "rqAlso";
+    wrap.setAttribute("data-k", key);
+    wrap.style.cssText = "margin:14px 0 2px;border-top:1px solid rgba(255,255,255,.08);padding-top:12px";
+    var ttl = document.createElement("b");
+    ttl.style.cssText = "display:block;margin-bottom:8px;font-size:12.5px";
+    ttl.textContent = t("باقي المنتجات", "More products");
+    wrap.appendChild(ttl);
+    var row = document.createElement("div");
+    row.style.cssText = "display:flex;gap:8px;flex-wrap:wrap";
+    items.forEach(function (it) {
+      var a = document.createElement("button");
+      a.type = "button";
+      a.style.cssText = "display:flex;gap:8px;align-items:center;border:1px solid rgba(255,255,255,.12);background:transparent;border-radius:10px;padding:6px;cursor:pointer;max-width:100%;color:inherit;text-align:start";
+      var im = document.createElement("span");
+      im.style.cssText = "width:44px;height:44px;flex:none;border-radius:8px;background-size:cover;background-position:center";
+      if (it.img) im.style.backgroundImage = "url('" + it.img + "')";
+      var tx = document.createElement("span");
+      tx.style.cssText = "display:flex;flex-direction:column;gap:2px;font-size:12px";
+      var nm = document.createElement("span");
+      nm.textContent = it.name.slice(0, 34);
+      var pr = document.createElement("span");
+      pr.style.opacity = ".8";
+      pr.textContent = it.price;
+      tx.appendChild(nm); tx.appendChild(pr);
+      a.appendChild(im); a.appendChild(tx);
+      a.setAttribute("aria-label", it.name + " — " + it.price);
+      a.addEventListener("click", function () {
+        rqCur = it.id;
+        try { if (typeof window.showP === "function") window.showP(it.id); } catch (e) {}
+        setTimeout(function () { try { rqAlso(); } catch (e) {} }, 600);
+      });
+      row.appendChild(a);
+    });
+    wrap.appendChild(row);
+    anchor.insertAdjacentElement("afterend", wrap);
+  }
+
+  var rqAlsoT = null;
+  (function () {
+    var ov = document.getElementById("ovP");
+    if (!ov || ov.getAttribute("data-rqalso") === "1") return;
+    ov.setAttribute("data-rqalso", "1");
+    var fire = function () { if (rqAlsoT) clearTimeout(rqAlsoT); rqAlsoT = setTimeout(function () { try { rqAlso(); } catch (e) {} }, 200); };
+    try { new MutationObserver(fire).observe(ov, { attributes: true, attributeFilter: ["class"], childList: true, subtree: true }); } catch (e) {}
+  })();
+
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init);
   else init();
   /* keep the payment row right under the buy buttons */
