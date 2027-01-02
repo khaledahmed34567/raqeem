@@ -986,6 +986,24 @@
   function qaText(pair) {
     return isAr() ? [pair[0], pair[1]] : [pair[2], pair[3]];
   }
+  var QA_PAGES = [
+    [["طلب", "تتبع", "تتبّع", "شحن", "توصيل", "order", "track", "ship", "deliver"], "track.html", "تتبّع الطلب", "Order tracking"],
+    [["استرجاع", "ارجاع", "إرجاع", "ضمان", "return", "warranty", "refund"], "returns.html", "الاسترجاع والضمان", "Returns and warranty"],
+    [["شاحن", "واط", "كابل", "منفذ", "charger", "watt", "cable"], "charger.html", "اختيار الشاحن", "Choosing a charger"],
+    [["usb", "hdmi", "displayport", "mah", "hub", "dock"], "glossary.html", "قاموس المصطلحات", "Glossary"],
+    [["شراء", "اختار", "مقارنة", "دليل", "guide", "buy", "choose", "compare"], "guide.html", "دليل الشراء", "Buying guide"]
+  ];
+  function qaPage(q) {
+    var s = String(q || "").toLowerCase();
+    if (!s) return null;
+    for (var i = 0; i < QA_PAGES.length; i++) {
+      var keys = QA_PAGES[i][0];
+      for (var j = 0; j < keys.length; j++) {
+        if (s.indexOf(keys[j]) > -1) return QA_PAGES[i];
+      }
+    }
+    return null;
+  }
   function helpQA() {
     if (document.getElementById("rqHelpQA")) return;
     var anchor = document.getElementById("ticket");
@@ -1030,7 +1048,13 @@
     var none = document.createElement("div");
     none.className = "rq-muted";
     none.style.cssText = "padding:10px 0;display:none";
-    none.textContent = t("مفيش إجابة مطابقة. افتح تذكرة تحت وهنرد عليك.", "No matching answer. Open a ticket below.");
+    var noneMsg = document.createElement("div");
+    noneMsg.textContent = t("مفيش إجابة مطابقة. افتح تذكرة تحت وهنرد عليك.", "No matching answer. Open a ticket below.");
+    var sug = document.createElement("a");
+    sug.className = "rq-qasug";
+    sug.style.cssText = "display:none;margin-top:8px;font-weight:600";
+    none.appendChild(noneMsg);
+    none.appendChild(sug);
     inp.addEventListener("input", function () {
       var v = (inp.value || "").trim().toLowerCase();
       var shown = 0;
@@ -1041,6 +1065,15 @@
         if (ok) shown++;
       });
       none.style.display = shown ? "none" : "block";
+      var pg = shown ? null : qaPage(v);
+      if (pg) {
+        sug.href = "/" + pg[1];
+        sug.textContent = t("اقرأ: " + pg[2], "Read: " + pg[3]);
+        sug.style.display = "inline-block";
+      } else {
+        sug.style.display = "none";
+        sug.removeAttribute("href");
+      }
     });
     box.appendChild(inp);
     box.appendChild(list);
@@ -1075,6 +1108,12 @@
       if (sum) sum.textContent = tx[0];
       if (p) p.textContent = tx[1];
     });
+    var qin = document.getElementById("rqHelpQ");
+    if (qin && qin.value) {
+      var ev = document.createEvent("Event");
+      ev.initEvent("input", true, true);
+      qin.dispatchEvent(ev);
+    }
   }
 
   /* ------------------------------------------------ help articles --- */
